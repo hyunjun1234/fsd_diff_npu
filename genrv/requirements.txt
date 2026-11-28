@@ -1,0 +1,12 @@
+# genrv(생성형 리얼리티 뷰 G1, G2) 학습 서버 가상환경. Python 3.10 또는 3.11 을 권합니다(nuscenes-devkit 지원 범위, 확인 필요).
+# torch 는 GPU 에 맞는 CUDA 판을 먼저 따로 설치합니다. RTX PRO 6000(Blackwell)은 CUDA 12.8 이상으로 빌드된 판이 필요합니다(확인 필요).
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+numpy>=1.24
+opencv-python-headless>=4.8
+pyyaml>=6.0
+pandas>=2.0          # Argoverse 2 의 feather 파일
+pyarrow>=14          # Argoverse 2 feather, Waymo v2 parquet
+nuscenes-devkit      # nuScenes 변환기
+lpips                # 오토인코더 지각 손실(처음 실행할 때 VGG 가중치를 내려받음)
+onnx                 # 디코더를 NPU 컴파일러로 넘길 ONNX 내보내기
+pytest>=7.0
