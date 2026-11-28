@@ -1,5 +1,5 @@
 VEB netlist ERC (design.py): 119 parts, 80 nets, 70 unconnected (NC) pins
-ERRORS 0   WARNINGS 1   WAIVED 25
+ERRORS 0   WARNINGS 1   WAIVED 24
 
 == ERROR (0) ==
 (none)
@@ -7,7 +7,7 @@ ERRORS 0   WARNINGS 1   WAIVED 25
 == WARN (1) ==
 [lcsc-missing] no LCSC number: U3 C30 C31 L1 R31 J1 F1 Q1 D2 C2 C3 C4 C5 C6 J2 R1 D3 R2 R3 D4 R7 D40 JP0 R40 R41 C42 D50 JP1 R50 R51 C52 Y1 R80 L80 C83 J4 R90 R91 R92 J5
 
-== WAIVED (25) ==
+== WAIVED (24) ==
 [unconnected] U3.4 (PG): power-good not used
 [unconnected] U2.5 (Trim): trim open = 15.0 V nominal
 [unconnected] U60.3 (CLKO/SOF): output unused
@@ -25,7 +25,6 @@ ERRORS 0   WARNINGS 1   WAIVED 25
 [unconnected] U92.5 (IO4): spare TVS channel
 [power-via-series] net VIN_F is supplied through a series element (fuse/FET/inductor): [('U1', '6')]
 [power-via-series] net VIN_P is supplied through a series element (fuse/FET/inductor): [('U2', '1')]
-[output-conflict] GND: all ground sources share one reference ([('P1', '1'), ('P1', '2'), ('P1', '4'), ('P1', '7'), ('P1', '10'), ('P1', '13'), ('P1', '16'), ('P1', '19'), ('P1', '22'), ('P1', '25'), ('P1', '28'), ('P1', '37'), ('P1', '38'), ('P1', '49'), ('P1', '50'), ('P1', '61'), ('P1', '62'), ('P1', '71'), ('P1', '72'), ('P1', '75'), ('P1', '76'), ('J1', '6'), ('J1', '7'), ('J1', '8')])
 [output-conflict] SPI0_MISO: BMI088 SDO1/SDO2 are tri-state (released unless CSB low); datasheet: tie together in SPI mode ([('U70', '10'), ('U70', '15')])
 [decoupling] U1.ANODE on VIN_F: LM74700 anode is the input sense pin, TVS D1 and fuse upstream, bulk on VIN_P
 [decoupling] J5.VBUS on VBUS_A: covered by C91-C93

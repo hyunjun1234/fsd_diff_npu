@@ -63,7 +63,9 @@ jobs:
           mkdir -p out/reports out/gerbers
           kicad-cli pcb drc --severity-error --schematic-parity --format report -o out/reports/drc.rpt "$PCB" || true
           kicad-cli sch erc --severity-error -o out/reports/erc.rpt "$SCH" || true
-          tail -n 30 out/reports/drc.rpt out/reports/erc.rpt
+          echo "== DRC summary"; grep -E "^\*\* Found|^\[" out/reports/drc.rpt | sed 's/:.*//' | sort | uniq -c
+          echo "== ERC summary"; grep -E "ERC messages|^\[" out/reports/erc.rpt | sed 's/\]:.*/]/' | sort | uniq -c
+          grep -A3 -E "^\[" out/reports/erc.rpt | grep "@" | sed 's/.*: Symbol //' | sort | uniq -c | sort -rn | head -40
           kicad-cli pcb export gerbers --board-plot-params -o out/gerbers/ "$PCB"
           kicad-cli pcb export drill --format excellon -o out/gerbers/ "$PCB"
       - uses: actions/upload-artifact@v4

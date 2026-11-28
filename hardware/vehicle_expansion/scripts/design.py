@@ -75,9 +75,14 @@ J11_NAMES = {3: 'PCIE2_TX1_N', 5: 'PCIE2_TX1_P', 6: 'PCIE2_RX1_N', 8: 'PCIE2_RX1
     74: '3V3_STDB', 77: '5V', 78: 'VCC_NC', 79: '5V', 80: 'VCC_NC'}
 J11_TYPES = {'3V3': 'pwr_out', '5V': 'pwr_out', 'GND': 'pwr_out'}
 pins = {}
+_seen = set()
 for n, net in J11_MAP.items():
     name = J11_NAMES.get(n, 'GND')
     t = J11_TYPES.get(net, 'passive') if net else 'passive'
+    # one source pin per rail, the rest passive (avoids power_out-to-power_out ERC errors)
+    if t == 'pwr_out':
+        t = 'passive' if net in _seen else t
+        _seen.add(net)
     if net in ('3V3', '5V', 'GND'):
         name = net
     pins[str(n)] = (net, name, t)
@@ -137,9 +142,9 @@ R('R33', '10k', '3V3_M2', 'PCIE2_CLKREQ_N', R0402, L_10K, 'm2', note='CLKREQ# pu
 
 # ---------------------------------------------------------------- vehicle power input
 part('J1', 'Micro-Fit 2x5 R/A', 'Connector_Molex:Molex_Micro-Fit_3.0_43045-1000_2x05_P3.00mm_Horizontal',
-     {'1': ('VIN_RAW', 'VIN', 'pwr_out'), '2': ('VIN_RAW', 'VIN', 'pwr_out'), '3': ('IGN_IN', 'IGN', 'passive'),
-      '4': ('CAN0_H', 'CAN0_H', 'passive'), '5': ('CAN1_H', 'CAN1_H', 'passive'), '6': ('GND', 'GND', 'pwr_out'),
-      '7': ('GND', 'GND', 'pwr_out'), '8': ('GND', 'GND', 'pwr_out'), '9': ('CAN0_L', 'CAN0_L', 'passive'),
+     {'1': ('VIN_RAW', 'VIN', 'pwr_out'), '2': ('VIN_RAW', 'VIN', 'passive'), '3': ('IGN_IN', 'IGN', 'passive'),
+      '4': ('CAN0_H', 'CAN0_H', 'passive'), '5': ('CAN1_H', 'CAN1_H', 'passive'), '6': ('GND', 'GND', 'passive'),
+      '7': ('GND', 'GND', 'passive'), '8': ('GND', 'GND', 'passive'), '9': ('CAN0_L', 'CAN0_L', 'passive'),
       '10': ('CAN1_L', 'CAN1_L', 'passive')}, '', 'Molex 43045-1000', 'power', note='LCSC 확인 필요')
 two('F1', 'Fuse 7.5A slow 2920', 'Fuse:Fuse_2920_7451Metric', 'VIN_RAW', 'VIN_F', '', 'SMD fuse/PTC >=40V (확인 필요)', 'power')
 two('D1', 'SMBJ36CA', 'Diode_SMD:D_SMB', 'VIN_F', 'GND', 'C83326', 'SMBJ36CA (bidir)', 'power')
