@@ -24,54 +24,73 @@ FM = pcbnew.FromMM
 PL = {
     'J3': (153.0, 80.5, 90), 'H1': (144.75, 72.25, 0), 'H2': (144.75, 123.75, 0), 'H3': (248.0, 71.6, 0),
     'H4': (247.0, 125.9, 0), 'H5': (194.85, 80.5, 0), 'H6': (232.85, 80.5, 0),
-    'U2': (196.0, 115.8, 0), 'J1': (241.5, 107.0, -90), 'J5': (240.5, 86.0, 90),
+    # RPA60 (KiCad RECOM footprint, rot 270): +Vin/-Vin/CTRL at x=218.86 (y 108.18/113.26/123.42), outputs at x=173.14
+    'U2': (218.86, 108.18, 270), 'J1': (241.5, 107.0, -90),
+    # USB3 Type-A moved next to P1 (bottom edge, mating face south)
+    'J5': (151.8, 116.23, 0),
     'FID1': (133.5, 71.0, 0), 'FID2': (237.0, 71.0, 0), 'FID3': (139.5, 127.3, 0),
+    'FID4': (133.5, 89.5, 0), 'FID5': (166.0, 117.5, 0),          # bottom side
     # buck 15V -> 3V3_M2
     'U3': (155.0, 98.8, 0), 'L1': (164.0, 97.8, 90), 'C34': (159.6, 99.3, 90), 'C33': (159.6, 97.4, 90),
-    'R30': (159.6, 95.2, 270), 'R31': (156.5, 103.3, 0), 'C30': (149.8, 98.2, 90), 'C31': (149.8, 103.2, 90),
-    'C32': (153.2, 103.3, 0),
+    'R31': (159.6, 101.3, 90), 'R30': (159.6, 103.2, 90), 'C30': (151.0, 103.45, 0), 'C31': (155.6, 103.45, 0),
+    'C32': (150.55, 97.55, 90),
     'C35': (170.0, 93.4, 0), 'C36': (173.8, 93.4, 0), 'C37': (177.6, 93.4, 0), 'C38': (170.0, 96.0, 0),
-    'C39': (174.0, 95.9, 0), 'R32': (177.3, 95.9, 0), 'D30': (180.5, 95.9, 0), 'R33': (159.5, 77.5, 90),
+    'C39': (174.0, 95.9, 0), 'R32': (176.8, 95.9, 0), 'D30': (180.0, 95.9, 0), 
     'TP12': (184.6, 94.0, 0), 'TP11': (172.5, 100.0, 0),
     # 15V out
-    'C5': (163.5, 111.0, 0), 'C6': (176.0, 99.5, 90), 'J2': (152.0, 125.0, 180),
-    # CAN1 (MCP2518FD + TCAN)
-    'U60': (152.0, 112.5, 0), 'C61': (152.0, 106.6, 0), 'R60': (150.0, 118.8, 0), 'R61': (152.5, 118.8, 0),
-    'C60': (155.0, 118.8, 0), 'U50': (162.0, 120.0, 0), 'Y1': (168.2, 119.0, 0), 'C62': (168.2, 122.0, 0),
-    'C50': (159.8, 124.2, 0), 'C51': (162.2, 124.2, 0), 'C52': (166.2, 123.9, 0),
-    'R50': (159.6, 126.8, 0), 'R51': (163.0, 126.8, 0), 'JP1': (167.5, 126.6, 0),
-    # IMU
-    'U70': (190.0, 97.3, 0), 'C70': (190.0, 100.6, 0), 'C71': (193.5, 97.3, 90), 'R70': (186.0, 100.6, 0),
-    'R71': (186.0, 101.8, 0),
+    'C5': (164.6, 107.4, 90), 'C6': (176.0, 99.5, 90), 'J2': (165.1, 125.0, 180),
+    # USB VBUS switch / ESD
+    'U90': (143.0, 119.3, 0), 'C90': (139.8, 119.6, 90), 'C93': (146.0, 118.3, 0), 'R92': (146.0, 119.6, 0),
+    'C91': (150.4, 107.1, 0), 'C92': (150.4, 109.2, 0), 'R90': (153.4, 106.8, 0), 'R91': (153.4, 108.0, 0),
+    'R93': (153.4, 109.2, 0), 'TP16': (156.5, 110.0, 0), 'U91': (155.5, 106.15, 0), 'U92': (146.6, 112.9, 0),
+    # CAN1 controller + SPI1 translator (top right, freed by the USB move)
+    'U60': (242.6, 79.4, 90), 'U61': (250.1, 79.4, 90), 'Y1': (236.7, 86.8, 0), 'C62': (236.7, 89.3, 0),
+    'C60': (238.3, 74.9, 0), 'C61': (240.8, 74.9, 0), 'C63': (246.9, 75.0, 0), 'C64': (248.9, 75.0, 0),
+    'R60': (239.6, 84.4, 0), 'R61': (241.5, 84.4, 0), 'R62': (243.4, 84.4, 0), 'R64': (245.3, 84.4, 0), 'R65': (247.2, 84.4, 0), 'R66': (249.1, 84.4, 0),
+    'C4': (245.9, 91.3, 0),
+    # IMU (VDDIO 1V8)
+    # IMU, 1V8 LDO and the UART/PPS/INT translator sit on the TOP side directly above P1 (between the USB_D vertical
+    # at x 140 and the USB3 RX vertical at x 148.4): short 1.8 V runs to the J11 pins, and the IMU is over the supported end.
+    'U70': (144.3, 95.6, 0), 'C70': (142.0, 92.9, 0), 'C72': (144.0, 92.9, 0), 'C71': (145.0, 98.5, 0),
+    'R70': (143.3, 101.6, 0), 'R71': (143.3, 100.2, 0),      # R70 directly below R71: both 1V8 pads at x 142.79 (hand track)
+    'U81': (185.6, 99.0, 90), 'C84': (182.2, 97.3, 90), 'C85': (182.2, 99.5, 90), 'R63': (182.2, 101.7, 90), 'R82': (189.0, 101.7, 90),
+    'U4': (134.5, 107.5, 0), 'C10': (133.0, 110.2, 0), 'C11': (135.4, 110.2, 0),
     # GNSS
     'U80': (205.0, 97.2, 0), 'J4': (215.5, 100.0, 0), 'C83': (212.0, 100.5, 0), 'L80': (212.4, 98.6, 90),
     'R80': (215.5, 95.4, 0), 'C82': (212.5, 95.4, 90), 'C80': (197.0, 99.4, 90), 'C81': (197.0, 96.6, 90),
     'TP1': (197.0, 93.6, 0), 'TP2': (214.0, 93.0, 0),
-    # USB
-    'U91': (224.0, 90.3, 0), 'U92': (219.0, 94.5, 0), 'U90': (246.0, 93.8, 0), 'C91': (250.8, 92.0, 90),
-    'C92': (250.8, 95.6, 90), 'C93': (242.6, 91.0, 0), 'C90': (241.2, 93.0, 90), 'R93': (240.2, 96.4, 0),
-    'R90': (243.0, 96.4, 0), 'R91': (245.4, 96.4, 0), 'R92': (247.8, 96.4, 0), 'TP16': (251.5, 99.0, 0),
     # vehicle power input
     'F1': (241.0, 99.85, 180), 'Q1': (229.5, 100.0, 180), 'D1': (230.0, 94.2, 180), 'U1': (222.5, 99.5, 0),
-    'C1': (222.5, 102.0, 0), 'C2': (223.6, 106.5, 90), 'C3': (223.6, 111.4, 90), 'D2': (227.6, 108.0, 90),
-    'C4': (229.5, 123.0, 0), 'Q2': (224.0, 115.7, 0), 'R1': (228.0, 115.6, 0), 'D3': (232.2, 115.6, 0),
-    'TP10': (227.6, 113.4, 0), 'D40': (233.0, 106.3, 0), 'D50': (233.0, 110.5, 0),
-    # left column: CAN0, ignition / hold logic, LEDs, test points
-    'U40': (135.5, 109.5, 0), 'C40': (133.0, 105.4, 0), 'C41': (136.5, 105.4, 0),
-    'JP0': (133.5, 78.0, 90), 'R40': (133.0, 81.6, 0), 'R41': (133.0, 83.2, 0), 'C42': (133.0, 85.0, 0),
-    'Q3': (133.0, 95.0, 0), 'Q4': (137.2, 95.0, 0), 'Q5': (133.0, 99.5, 0), 'R2': (137.0, 98.3, 0),
+    'C1': (222.5, 102.0, 0), 'C2': (223.6, 106.5, 90), 'C3': (223.6, 111.4, 90), 'D2': (228.15, 108.45, 90),
+    'Q2': (224.0, 115.7, 0), 'R1': (228.0, 114.6, 0), 'D3': (232.2, 114.9, 0), 'C12': (232.5, 112.8, 0),
+    'TP10': (233.0, 111.0, 0),
+    # CAN transceivers, ESD and terminations next to J1 (CAN pins at x 238.5/241.5, y 116/119)
+    'U40': (225.7, 120.15, 0), 'U50': (225.7, 125.6, 0),
+    'C40': (226.9, 116.9, 0), 'C41': (228.72, 116.9, 0), 'C50': (230.54, 116.9, 0), 'C51': (232.36, 116.9, 0),
+    'D40': (231.4, 119.15, 0), 'JP0': (235.3, 119.15, 90), 'R40': (231.2, 121.6, 0), 'R41': (231.2, 123.1, 0),
+    'C42': (231.2, 124.6, 0), 'R50': (235.3, 121.6, 0), 'R51': (235.3, 123.1, 0), 'C52': (235.3, 124.6, 0),
+    'D50': (231.4, 127.05, 0), 'JP1': (235.3, 127.0, 90),
+    # left column: ignition / hold logic, LEDs, test points
+    'Q3': (133.1, 95.0, 0), 'Q4': (136.75, 95.0, 90), 'Q5': (133.0, 99.5, 0), 'R2': (137.0, 98.3, 0),
     'R3': (137.0, 100.0, 0), 'C7': (137.0, 101.3, 0), 'D4': (135.5, 103.0, 0),
     'R4': (133.0, 113.2, 0), 'R5': (136.5, 113.2, 0), 'R6': (136.5, 114.5, 0),
     'D6': (133.0, 116.5, 0), 'R8': (136.5, 116.5, 0), 'D5': (133.0, 118.5, 0), 'R7': (136.8, 118.5, 0),
     'C8': (133.0, 120.5, 0), 'C9': (136.8, 120.6, 0), 'TP13': (133.0, 123.0, 0), 'TP14': (136.5, 123.0, 0),
     'TP17': (133.0, 126.0, 0), 'TP15': (136.5, 126.0, 0),
 }
+BOTTOM = {'FID4', 'FID5'}
+for _kv in filter(None, os.environ.get('VEB_PL', '').split(';')):     # experiments only: VEB_PL='R70=143.3,101.6,0;...'
+    _r, _v = _kv.split('='); PL[_r] = tuple(float(_x) for _x in _v.split(','))
 P1_POS = (143.75, 98.75)
 
 # L3 power regions (x0,y0,x1,y1); everything else on L3 is GND
-REGIONS = {'3V3_M2': (147.8, 69.3, 186.0, 95.3), '15V': (147.8, 95.9, 176.5, 128.35),
-           'VIN_P': (217.0, 96.7, 236.6, 128.35)}
+# lists of rects; the area under the USB pairs (x<160.5, y>105) stays GND on L3
+REGIONS = {'3V3_M2': [(147.8, 69.3, 186.0, 95.3)],
+           '15V': [(147.8, 95.9, 176.5, 105.0), (160.5, 105.0, 176.5, 128.35)],
+           'VIN_P': [(217.0, 96.7, 236.6, 128.35), (238.5, 85.2, 252.7, 96.5),
+                     (233.0, 93.0, 242.0, 99.0)]}   # third rect bridges the U2-side and the C4-side regions
 FANOUT_NETS = {'GND'} | set(REGIONS)
+HV_NETS = ('VIN_RAW', 'VIN_F', 'VIN_P', '15V', 'BUCK_SW')    # netclass Power: 0.15 mm clearance (up to 53 V clamp voltage)
 
 
 def libpath(lib):
@@ -90,6 +109,7 @@ def setup_board():
     ds.m_ViasMinSize = FM(0.45); ds.m_MinThroughDrill = FM(0.3); ds.m_ViasMinAnnularWidth = FM(0.075)
     ds.m_CopperEdgeClearance = FM(0.3); ds.m_HoleToHoleMin = FM(0.25); ds.m_HoleClearance = FM(0.15)
     ds.m_MinSilkTextHeight = FM(0.6)
+    if hasattr(ds, 'm_MinResolvedSpokes'): ds.m_MinResolvedSpokes = 1   # a THT pad may keep 1 spoke on a layer (4 layers connect)
     nc = ds.m_NetSettings.m_DefaultNetClass
     nc.SetClearance(FM(0.1)); nc.SetTrackWidth(FM(0.15)); nc.SetViaDiameter(FM(0.5)); nc.SetViaDrill(FM(0.3))
     ds.SetCustomViaSize(True) if hasattr(ds, 'SetCustomViaSize') else None
@@ -122,7 +142,9 @@ def place(b):
         else:
             assert ref in PL, 'no placement for ' + ref
             x, y, r = PL[ref]
-            f.SetPosition(V2(x, y)); f.SetOrientationDegrees(r)
+            f.SetPosition(V2(x, y))
+            if ref in BOTTOM: f.Flip(f.GetPosition(), False)
+            f.SetOrientationDegrees(r)
         if p['dnp']:
             try:
                 f.SetAttributes(f.GetAttributes() | pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES)
@@ -132,6 +154,11 @@ def place(b):
             num = pad.GetNumber()
             if num in p['pins'] and p['pins'][num][0]:
                 pad.SetNet(net(p['pins'][num][0]))
+            if re.match(r'H[1-4]$', ref):      # screw holes: solid plane connection (not soldered)
+                pad.SetZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+        f.Reference().SetTextSize(pcbnew.VECTOR2I(FM(0.6), FM(0.6))); f.Reference().SetTextThickness(FM(0.1))
+        if re.match(r'(FID|H)\d', ref):        # no silk text for fiducials / holes (was clipped by the board edge)
+            f.Reference().SetVisible(False)
         fps[ref] = f
     return fps, nets
 
@@ -142,7 +169,7 @@ def check_p1(fps):
         n = pad.GetNumber()
         if not n: continue
         n = int(n); k = (n - 1) // 2
-        sx = 141.501 if n % 2 else 145.999; sy = 83.151 + 0.8 * k
+        sx = 141.85 if n % 2 else 145.65; sy = 83.151 + 0.8 * k   # ERM8 rows +-1.90 about the J11 centreline x=143.75
         err = max(err, abs(R.mm(pad.GetPosition().x) - sx), abs(R.mm(pad.GetPosition().y) - sy))
     assert err < 0.01, 'P1 pad mismatch %.3f' % err
     return err
@@ -242,7 +269,7 @@ def m2pad(n):
 
 def p1pad(n):
     k = (n - 1) // 2
-    return (141.501 if n % 2 else 145.999, 83.151 + 0.8 * k)
+    return (141.85 if n % 2 else 145.65, 83.151 + 0.8 * k)
 
 
 def build_pair(spec):
@@ -289,24 +316,31 @@ def hs_specs():
     mk('PCIE2_CLK', 'PCIE2_CLK_P', 'PCIE2_CLK_N', hp, 0.29, (140.2, 89.551), (140.2, 88.751),
        [('C', [(139.8, 89.15), (136.0, 89.15), (136.0, 76.3), (146.3, 76.3), (146.5, 76.5), (147.5, 76.5)]),
         ('X', e[0], e[1])])
-    # USB3 RX: even row pins 24 (N) / 26 (P) -> U91 pads 1/10 (N) 2/9 (P) -> J5 5 (N) / 6 (P)
+    # USB3 RX: even row pins 24 (N) / 26 (P) -> east, south along x 148.4, east along y 105.4 through U91 (pads 1/10 N,
+    # 2/9 P), south along x 158.4 -> J5 6 (P, west) / 5 (N). All F.Cu over In1 GND, one via pair.
     mk('USBSS_RX', 'USBSS_RX_P', 'USBSS_RX_N', hu, 0.26, (147.3, 92.751), (147.3, 91.951),
-       [('C', [(147.6, 92.35), (159.4, 92.35), (159.4, 89.55), (222.9, 89.55)]),
-        ('X', [(223.61, 89.8), (224.39, 89.8)], [(223.61, 89.3), (224.39, 89.3)]),
-        ('C', [(225.1, 89.55), (237.15, 89.55), (237.15, 81.2)]),
-        ('X', [(238.055, 80.5), (239.0, 80.5)], [(236.945, 79.2), (237.645, 78.5), (239.0, 78.5)])], ps=-1)
-    # USB3 TX: odd row pins 21 (N) / 23 (P) -> U91 4/7 (N) 5/6 (P) -> J5 8 (N) / 9 (P)
-    mk('USBSS_TX', 'USBSS_TX_P', 'USBSS_TX_N', hu, 0.26, (140.2, 91.951), (140.2, 91.151),
-       [('C', [(140.6, 91.55), (143.0, 91.55), (143.0, 93.75), (160.6, 93.75), (160.6, 91.05), (222.9, 91.05)]),
-        ('X', [(223.61, 91.3), (224.39, 91.3)], [(223.61, 90.8), (224.39, 90.8)]),
-        ('C', [(225.1, 91.05), (238.05, 91.05), (238.05, 87.25)]),
-        ('X', [(239.0, 86.5)], [(237.845, 85.655), (239.0, 84.5)])], ps=-1)
+       [('C', [(147.6, 92.35), (148.4, 92.35), (148.4, 105.4), (158.4, 105.4), (158.4, 113.0)]),
+        ('X', [(157.3, 113.895), (157.3, 114.73)], [(159.3, 113.695), (159.3, 114.73)])], ps=-1)
+    # USB3 TX: odd row pins 21 (N) / 23 (P) -> vias west of the row (P further west), south along x 138.85,
+    # east along y 113.65 through U92 (pads 4/7 N, 5/6 P) -> J5 9 (P, west) / 8 (N).
+    mk('USBSS_TX', 'USBSS_TX_P', 'USBSS_TX_N', hu, 0.26, (139.2, 91.951), (140.2, 91.151),
+       [('X', [(138.645, 92.506)], [(140.2, 92.3), (139.055, 93.445)]),
+        ('C', [(138.85, 93.6), (138.85, 113.65), (150.0, 113.65)]),
+        ('X', [(150.6, 113.855), (151.3, 114.555), (151.3, 114.73)], [(152.0, 113.445), (153.3, 114.745), (153.3, 114.73)])], ps=-1)
+    # USB 2.0: odd row pins 41 (N) / 43 (P) -> L-shaped B.Cu stubs to side-by-side vias (N west), south along x 140.0,
+    # east along y 112.15 through U92 (pads 1/10 P, 2/9 N) -> J5 2 (D-) / 3 (D+) between the row-2 pins.
+    mk('USB_D', 'USB_D_P', 'USB_D_N', hu, 0.26, (140.45, 100.4), (139.55, 100.4),
+       [('X', [(140.45, 100.6), (140.205, 100.845)], [(139.55, 100.6), (139.795, 100.845)]),
+        ('C', [(140.0, 100.85), (140.0, 112.15), (154.1, 112.15)]),
+        ('X', [(155.9, 111.945), (156.3, 112.345), (156.3, 116.23)], [(154.3, 112.555), (154.3, 116.23)])], ps=+1)
+    S[-1]['stubP'] = [(141.85, 99.951), (140.45, 99.951), (140.45, 100.4)]
+    S[-1]['stubN'] = [(141.85, 99.151), (139.55, 99.151), (139.55, 100.4)]
     return S
 
 
 P1PIN = {'PCIE2_TX1_N': 3, 'PCIE2_TX1_P': 5, 'PCIE2_RX1_N': 6, 'PCIE2_RX1_P': 8, 'PCIE2_TX0_N': 9, 'PCIE2_TX0_P': 11,
          'PCIE2_RX0_N': 12, 'PCIE2_RX0_P': 14, 'PCIE2_CLK_N': 15, 'PCIE2_CLK_P': 17, 'USBSS_TX_N': 21,
-         'USBSS_TX_P': 23, 'USBSS_RX_N': 24, 'USBSS_RX_P': 26}
+         'USBSS_TX_P': 23, 'USBSS_RX_N': 24, 'USBSS_RX_P': 26, 'USB_D_N': 41, 'USB_D_P': 43}
 BH, BF, BG = 0.3, 0.3, 0.3     # bump height, flat top, gap
 
 
@@ -340,7 +374,7 @@ def tune(pts, extra, side, segs=None, BH=BH):
 def route_hs(b, nets, report):
     for s in hs_specs():
         P, N = build_pair(s)
-        sp, sn = [p1pad(P1PIN[s['P']]), s['pv']], [p1pad(P1PIN[s['N']]), s['nv']]
+        sp = s.get('stubP', [p1pad(P1PIN[s['P']]), s['pv']]); sn = s.get('stubN', [p1pad(P1PIN[s['N']]), s['nv']])
         lp = plen(P) + plen(sp); ln = plen(N) + plen(sn)
         # length match: bump the shorter trace on its longest straight segment, away from the partner
         d = lp - ln
@@ -362,6 +396,7 @@ def route_hs(b, nets, report):
 # ------------------------------------------------------------------ grid building
 def build_grid(b, netid):
     g = R.Grid(BX0, BY0, BX1, BY1)
+    g.hv = {netid[n] for n in HV_NETS if n in netid}
     for f in b.GetFootprints():
         for pad in f.Pads():
             n = pad.GetNetname()
@@ -372,6 +407,11 @@ def build_grid(b, netid):
                 bb = z.GetBoundingBox()
                 x0, y0, x1, y1 = R.mm(bb.GetLeft()), R.mm(bb.GetTop()), R.mm(bb.GetRight()), R.mm(bb.GetBottom())
                 g.rect([0, 1], (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2, 255, padv=True)
+    for f in b.GetFootprints():
+        if f.GetReference().startswith('FID'):
+            x, y = R.mm(f.GetPosition().x), R.mm(f.GetPosition().y)
+            g.rect([1 if f.IsFlipped() else 0], x, y, 1.25, 1.25, 255, padv=True)
+    g.rect([0], 155.3, 122.6, 7.4, 5.7, 255, padv=False)      # J5 shell body (y 116.9-128.3) on F.Cu
     for t in b.GetTracks():
         R.add_track(g, t, netid.get(t.GetNetname(), 255))
         if t.GetClass() == 'PCB_VIA':
@@ -380,10 +420,10 @@ def build_grid(b, netid):
 
 
 def region_mask(g, name):
-    x0, y0, x1, y1 = REGIONS[name]
     m = np.zeros((g.H, g.W), bool)
-    i0, i1, j0, j1 = int((x0 + 0.4 - g.x0) / R.G), int((x1 - 0.4 - g.x0) / R.G), int((y0 + 0.4 - g.y0) / R.G), int((y1 - 0.4 - g.y0) / R.G)
-    m[j0:j1, i0:i1] = True
+    for x0, y0, x1, y1 in REGIONS[name]:
+        i0, i1, j0, j1 = int((x0 + 0.4 - g.x0) / R.G), int((x1 - 0.4 - g.x0) / R.G), int((y0 + 0.4 - g.y0) / R.G), int((y1 - 0.4 - g.y0) / R.G)
+        m[j0:j1, i0:i1] = True
     return m
 
 
@@ -393,6 +433,8 @@ def pad_cells(g, pad, i0, j0, h, w):
     hw, hh = R.mm(bb.GetWidth()) / 2 - 0.02, R.mm(bb.GetHeight()) / 2 - 0.02
     if pad.GetShape() == pcbnew.PAD_SHAPE_CIRCLE:
         hw = hh = hw / math.sqrt(2)
+    if pad.GetShape() == pcbnew.PAD_SHAPE_CUSTOM:   # H5/H6 ring: start from the anchor circle only
+        hw = hh = 0.25
     xa, xb = int(math.ceil((cx - hw - g.x0) / R.G - 0.5)), int(math.floor((cx + hw - g.x0) / R.G - 0.5))
     ya, yb = int(math.ceil((cy - hh - g.y0) / R.G - 0.5)), int(math.floor((cy + hh - g.y0) / R.G - 0.5))
     if xa > xb: xa = xb = int((cx - g.x0) / R.G)
@@ -420,9 +462,11 @@ def masks(g, k, win, width=R.W0, region=None):
         wide = []     # width levels, widest first: (width, mask)
         for wl in sorted({width, max(R.W0, round(width * 0.6, 2)), max(R.W0, round(width * 0.35, 2))}, reverse=True):
             if wl <= R.W0 + 1e-6: continue
-            r = (wl - R.W0) / 2 / R.G
+            r = (wl - R.W0) / 2 / R.G + 1.0      # +1 cell: lattice reach, so the wider track keeps the full clearance
             wide.append((wl, np.stack([R.erode(free[0], r), R.erode(free[1], r)])))
-    vr = (R.VIA_D / 2 - R.W0 / 2) / R.G
+    if k in g.hv:        # high-voltage net: keep one more cell away from foreign copper
+        free = np.stack([R.erode(free[0], 1), R.erode(free[1], 1)])
+    vr = R.VIA_ER
     vok = R.erode(free[0], vr) & R.erode(free[1], vr) & ~g.PADV[j0:j1, i0:i1]
     if region is not None:
         vok &= region[j0:j1, i0:i1]
@@ -532,6 +576,7 @@ def fanout(b, g, netid, nets, log):
                     free, wide, vok = masks(g, k, win, region=reg)
                     l = 1 if pad.IsOnLayer(pcbnew.B_Cu) and not pad.IsOnLayer(pcbnew.F_Cu) else 0
                     fr = free.copy(); fr[1 - l] = False
+                    if n != 'GND': fr[l] = R.erode(fr[l], 1.75)      # these stubs are 0.3 mm wide
                     tgt = np.zeros_like(free); tgt[l] = vok
                     st = [c for c in pad_cells(g, pad, i0, j0, j1 - j0, i1 - i0) if c[0] == l]
                     path = R.astar(fr, np.zeros_like(vok), st, tgt, [], max_exp=60000)
@@ -552,62 +597,139 @@ def fanout(b, g, netid, nets, log):
     return fails
 
 
-def route_nets(b, g, netid, nets, order, log, router_items):
-    failed = []
+def raster_items(g, k, items):
+    g.rec = k
+    for t in items:
+        R.add_track(g, t, k)
+        if t.GetClass() == 'PCB_VIA':
+            viakeep(g, R.mm(t.GetPosition().x), R.mm(t.GetPosition().y))
+    g.rec = 0
+
+
+def own_nets(g, l, Y, X, r=0):
+    sub = g.OWN[:, l, max(0, Y - r):Y + r + 1, max(0, X - r):X + r + 1]
+    v = int(np.bitwise_or.reduce(sub[0].ravel())) | (int(np.bitwise_or.reduce(sub[1].ravel())) << 64)
+    out = set(); i = 0
+    while v:
+        if v & 1: out.add(i)
+        v >>= 1; i += 1
+    return out
+
+
+MAXEXP = int(os.environ.get('VEB_MAXEXP', '2500000'))
+
+
+def route_one(b, g, netid, nets, n, pads, items, hard, allow_rip, copper=False):
+    """Route one net in Prim order. Returns ('rip', victim net ids) or ('done', [names of pads left unconnected]).
+    copper=True: connect each given pad to any existing copper of the net (pads that got no plane via in fanout)."""
+    k = netid[n]; width = 0.2 if (copper or n.startswith('USB_D')) else D.POWER_W.get(n, R.W0)
+    pc = [(R.mm(p.GetPosition().x), R.mm(p.GetPosition().y)) for p in pads]
+    inS = [] if copper else [0]; rest = list(range(0 if copper else 1, len(pads))); netcells = []; failed = []
+
+    def prep(i, win, free):
+        i0, i1, j0, j1 = win; h, w = j1 - j0, i1 - i0
+        tgt = np.zeros_like(free)
+        if copper:
+            tgt |= (g.C[:, j0:j1, i0:i1] == k) & free
+            bb = pads[i].GetBoundingBox()
+            a0, a1, c0, c1 = g.win(R.mm(bb.GetLeft()), R.mm(bb.GetTop()), R.mm(bb.GetRight()), R.mm(bb.GetBottom()))
+            tgt[:, max(c0 - j0, 0):max(c1 - j0, 0), max(a0 - i0, 0):max(a1 - i0, 0)] = False
+        for j in inS:
+            for c in pad_cells(g, pads[j], i0, j0, h, w): tgt[c[0], c[2], c[1]] = True
+        for (l, X, Y) in netcells:      # tracks of this net that are already routed are targets too
+            if i0 <= X < i1 and j0 <= Y < j1 and free[l, Y - j0, X - i0]: tgt[l, Y - j0, X - i0] = True
+        st = pad_cells(g, pads[i], i0, j0, h, w)
+        for c in st: tgt[c[0], c[2], c[1]] = False
+        hp = [(int((pc[j][0] - g.x0) / R.G) - i0, int((pc[j][1] - g.y0) / R.G) - j0) for j in inS]
+        hp.sort(key=lambda q: abs(q[0] - (pc[i][0] - g.x0) / R.G + i0) + abs(q[1] - (pc[i][1] - g.y0) / R.G + j0))
+        return tgt, st, hp
+
+    while rest:
+        i = min(rest, key=lambda r: min(math.hypot(pc[r][0] - pc[j][0], pc[r][1] - pc[j][1]) for j in inS)) if inS else rest[0]
+        rest.remove(i)
+        done = False
+        for m in (5.0, 15.0, 200.0):
+            win = window(g, [pc[i]] + [pc[j] for j in inS], m)
+            free, wide, vok = masks(g, k, win, width)
+            tgt, st, hp = prep(i, win, free)
+            path = R.astar(free, vok, st, tgt, hp, wide=wide[0][1] if wide else None, max_exp=MAXEXP if m > 100 else 300000)
+            if path:
+                i0, i1, j0, j1 = win
+                ep = None
+                for j in inS:
+                    if path[-1] in set(pad_cells(g, pads[j], i0, j0, j1 - j0, i1 - i0)): ep = pads[j]; break
+                g.rec = k
+                emit_path(b, g, k, n, nets, path, win, width, wide, items, spad=pads[i], epad=ep)
+                g.rec = 0
+                netcells += [(c[0], c[1] + i0, c[2] + j0) for c in path]
+                done = True
+                break
+        if not done and allow_rip:
+            # soft search: cells held by router-made tracks of other nets are passable at a high cost; rip those nets up
+            for m in (15.0, 200.0):
+                win = window(g, [pc[i]] + [pc[j] for j in inS], m)
+                i0, i1, j0, j1 = win
+                free, wide, vok = masks(g, k, win, R.W0)
+                hT = hard[0][:, j0:j1, i0:i1]; hfree = (hT == 0) | (hT == k)
+                vr = R.VIA_ER
+                hvok = R.erode(hfree[0], vr) & R.erode(hfree[1], vr) & ~hard[2][j0:j1, i0:i1]
+                tgt, st, hp = prep(i, win, hfree)
+                path = R.astar(hfree, hvok, st, tgt, hp, max_exp=MAXEXP if m > 100 else 500000, pen=hfree & ~free, vpen=hvok & ~vok)
+                if not path: continue
+                vict = set()
+                for q, c in enumerate(path):
+                    l, X, Y = c[0], c[1] + i0, c[2] + j0
+                    if (q > 0 and path[q - 1][0] != l) or (q + 1 < len(path) and path[q + 1][0] != l):
+                        vict |= own_nets(g, 0, Y, X, 5) | own_nets(g, 1, Y, X, 5)
+                    elif not free[l, c[2], c[1]]:
+                        vict |= own_nets(g, l, Y, X, 0)
+                vict.discard(k)
+                if vict: return 'rip', vict
+                break
+        if not done:
+            failed.append(pads[i].GetParent().GetReference() + '.' + pads[i].GetNumber())
+        inS.append(i)
+    return 'done', failed
+
+
+def route_nets(b, g, netid, nets, order, log, fan_fails=()):
+    """Sequential maze routing with rip-up and re-route. Deterministic: no random numbers, fixed net order."""
+    from collections import deque
+    hard = (g.T.copy(), g.C.copy(), g.PADV.copy())      # pads, locked high-speed tracks, fanout vias: never ripped
     pads_by_net = {}
     for f in b.GetFootprints():
         for pad in f.Pads():
             n = pad.GetNetname()
             if n: pads_by_net.setdefault(n, []).append(pad)
-    for n in order:
-        pads = pads_by_net.get(n, [])
-        if len(pads) < 2: continue
-        k = netid[n]; width = D.POWER_W.get(n, R.W0)
-        if n.startswith('USB_D'): width = 0.2
-        pc = [(R.mm(p.GetPosition().x), R.mm(p.GetPosition().y)) for p in pads]
-        # Prim order
-        inS = [0]; rest = list(range(1, len(pads))); netcells = []
-        compcells = {0: None}
-        ok_net = True
-        while rest:
-            bi, bd = None, 1e9
-            for i in rest:
-                for j in inS:
-                    d = math.hypot(pc[i][0] - pc[j][0], pc[i][1] - pc[j][1])
-                    if d < bd: bd, bi = d, i
-            i = bi; rest.remove(i)
-            done = False
-            for m in (5.0, 15.0, 200.0):
-                win = window(g, [pc[i]] + [pc[j] for j in inS], m)
-                i0, i1, j0, j1 = win
-                free, wide, vok = masks(g, k, win, width)
-                h, w = j1 - j0, i1 - i0
-                tgt = np.zeros_like(free)
-                for j in inS:
-                    for c in pad_cells(g, pads[j], i0, j0, h, w): tgt[c[0], c[2], c[1]] = True
-                # own tracks of this net already routed are targets too
-                for (l, X, Y) in netcells:
-                    if i0 <= X < i1 and j0 <= Y < j1 and free[l, Y - j0, X - i0]: tgt[l, Y - j0, X - i0] = True
-                st = pad_cells(g, pads[i], i0, j0, h, w)
-                for c in st: tgt[c[0], c[2], c[1]] = False
-                hp = []
-                for j in inS:
-                    hp.append((int((pc[j][0] - g.x0) / R.G) - i0, int((pc[j][1] - g.y0) / R.G) - j0))
-                hp.sort(key=lambda q: abs(q[0] - (pc[i][0] - g.x0) / R.G + i0) + abs(q[1] - (pc[i][1] - g.y0) / R.G + j0))
-                path = R.astar(free, vok, st, tgt, hp, wide=wide[0][1] if wide else None, max_exp=900000 if m > 100 else 300000)
-                if path:
-                    # end pad?
-                    ep = None
-                    for j in inS:
-                        if path[-1] in set(pad_cells(g, pads[j], i0, j0, h, w)): ep = pads[j]; break
-                    emit_path(b, g, k, n, nets, path, win, width, wide, router_items, spad=pads[i], epad=ep)
-                    netcells += [(c[0], c[1] + i0, c[2] + j0) for c in path]
-                    done = True
-                    break
-            if not done:
-                failed.append((n, pads[i].GetParent().GetReference() + '.' + pads[i].GetNumber()))
-                ok_net = False
-            inS.append(i)
+    extra = {}
+    for ref, num, n in fan_fails:
+        extra.setdefault(n, []).append([p for p in pads_by_net[n] if p.GetParent().GetReference() == ref and p.GetNumber() == num][0])
+    q = deque(['+' + n for n in extra] + [n for n in order if len(pads_by_net.get(n, [])) >= 2])
+    routed = {}; rips = {}; total = 0; failed = []
+    maxrip = int(os.environ.get('VEB_MAXRIP', '8')); maxtotal = int(os.environ.get('VEB_MAXTOTAL', '300'))
+    while q:
+        key = q.popleft()
+        cop = key.startswith('+'); n = key[1:] if cop else key
+        items = []
+        allow = rips.get(key, 0) < maxrip and total < maxtotal
+        res, val = route_one(b, g, netid, nets, n, extra[n] if cop else pads_by_net[n], items, hard, allow, cop)
+        if res == 'rip':
+            rips[key] = rips.get(key, 0) + 1; total += 1
+            vk = [v for v in routed if netid[v.lstrip('+')] in val]
+            for it in items: b.Remove(it)
+            for v in vk:
+                for it in routed.pop(v): b.Remove(it)
+            failed[:] = [f for f in failed if f[0] not in vk]
+            g.T[:] = hard[0]; g.C[:] = hard[1]; g.PADV[:] = hard[2]; g.OWN[:] = 0
+            for v, its in routed.items(): raster_items(g, netid[v.lstrip('+')], its)
+            for v in vk:
+                if v in q: q.remove(v)
+            q.extendleft(reversed([key] + vk))
+            if os.environ.get('VEB_VERBOSE'): print('rip', key, '->', vk, flush=True)
+            continue
+        routed[key] = items
+        failed += [(key, p) for p in val]
+    log.append('rip-ups %d' % total)
     return failed
 
 
@@ -621,7 +743,9 @@ def add_zone(b, netname, layer, rect, nets, prio=0):
         ol.Append(FM(x), FM(y))
     z.SetAssignedPriority(prio)
     z.SetLocalClearance(FM(0.2)); z.SetMinThickness(FM(0.2))
-    z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
+    # review S13: thermal reliefs on through-hole pads only (hand soldering); SMD pads and vias stay solid
+    z.SetPadConnection(pcbnew.ZONE_CONNECTION_THT_THERMAL)
+    z.SetThermalReliefGap(FM(0.3)); z.SetThermalReliefSpokeWidth(FM(1.0))
     z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
     z.SetIsFilled(False)
     b.Add(z)
@@ -632,8 +756,9 @@ def zones(b, nets):
     full = (BX0, BY0, BX1, BY1)
     add_zone(b, 'GND', pcbnew.In1_Cu, full, nets, 0)
     add_zone(b, 'GND', pcbnew.In2_Cu, full, nets, 0)
-    for n, r in REGIONS.items():
-        add_zone(b, n, pcbnew.In2_Cu, r, nets, 2)
+    for n, rs in REGIONS.items():
+        for r in rs:
+            add_zone(b, n, pcbnew.In2_Cu, r, nets, 2)
     add_zone(b, 'GND', pcbnew.F_Cu, full, nets, 0)
     add_zone(b, 'GND', pcbnew.B_Cu, full, nets, 0)
 
@@ -647,8 +772,9 @@ def drc(b, path):
     pcbnew.WriteDRCReport(b, path, pcbnew.EDA_UNITS_MILLIMETRES, True)
     s = open(path).read()
     e = re.search(r'Found (\d+) DRC violations', s); u = re.search(r'Found (\d+) unconnected pads', s)
-    errs = len(re.findall(r'; error', s)); warns = len(re.findall(r'; warning', s))
-    return (int(e.group(1)) if e else -1), (int(u.group(1)) if u else -1), errs, warns
+    viol = s.split('unconnected pads')[0]            # violations section only
+    errs = len(re.findall(r'Severity: error', viol)); warns = len(re.findall(r'Severity: warning', viol))
+    return errs, (int(u.group(1)) if u else -1), warns
 
 
 def write_project():
@@ -657,7 +783,7 @@ def write_project():
             "defaults": {"board_outline_line_width": 0.1, "copper_line_width": 0.2},
             "rules": {"min_clearance": 0.1, "min_track_width": 0.1, "min_via_diameter": 0.45, "min_through_hole_diameter": 0.3,
                       "min_via_annular_width": 0.075, "min_copper_edge_clearance": 0.3, "min_hole_to_hole": 0.25,
-                      "min_hole_clearance": 0.15, "min_silk_clearance": 0.0, "min_text_height": 0.6},
+                      "min_hole_clearance": 0.15, "min_resolved_spokes": 1, "min_silk_clearance": 0.0, "min_text_height": 0.6},
             "track_widths": [0.0, 0.15, 0.2, 0.26, 0.29, 0.5, 0.8, 1.2, 1.5, 2.0],
             "via_dimensions": [{"diameter": 0.0, "drill": 0.0}, {"diameter": 0.5, "drill": 0.3}],
             "diff_pair_dimensions": [{"gap": 0.0, "via_gap": 0.0, "width": 0.0}, {"gap": 0.15, "via_gap": 0.3, "width": 0.29},
@@ -685,7 +811,7 @@ def write_project():
             "netclass_patterns": [{"netclass": "PCIe85", "pattern": "PCIE2_TX*"}, {"netclass": "PCIe85", "pattern": "PCIE2_RX*"},
                                   {"netclass": "PCIe85", "pattern": "PCIE2_CLK_*"}, {"netclass": "USB90", "pattern": "USBSS_*"},
                                   {"netclass": "USB90", "pattern": "USB_D_*"}] +
-                                 [{"netclass": "Power", "pattern": n} for n in D.POWER_W if n != 'GND']},
+                                 [{"netclass": "Power", "pattern": n} for n in HV_NETS]},
         "pcbnew": {"last_paths": {"gencad": "", "idf": "", "netlist": "", "specctra_dsn": "", "step": "", "vrml": ""}},
         "sheets": [], "text_variables": {}}
     pp = os.path.join(KDIR, 'vehicle_expansion.kicad_pro')
@@ -701,6 +827,39 @@ def write_project():
         '(fp_lib_table\n  (version 7)\n  (lib (name "VEB")(type "KiCad")(uri "${KIPRJMOD}/VEB.pretty")(options "")(descr "VEB custom footprints"))\n)\n')
 
 
+def padxy(fps, ref, num):
+    for p in fps[ref].Pads():
+        if p.GetNumber() == num: return (R.mm(p.GetPosition().x), R.mm(p.GetPosition().y))
+    raise KeyError(ref + '.' + num)
+
+
+def hand_tracks(b, fps, nets):
+    """Locked low-speed tracks that the maze router cannot make reliably (placed before the fanout vias)."""
+    # BMI088 VDDIO: U70.11 -> C71.1. Without it the fanout puts a GND via right below the 0.25 mm pad and boxes it in.
+    a = padxy(fps, 'U70', '11'); c = padxy(fps, 'C71', '1')
+    dx = c[0] - a[0]
+    trk(b, '1V8', pcbnew.F_Cu, [a, (a[0], c[1] - 0.47 - abs(dx)), (c[0], c[1] - 0.47), c], 0.2, nets)
+    # C71.1 -> R71.1 (45 degrees across the channel between the P1 pad rows): the router loses this one to rip-up loops.
+    r = padxy(fps, 'R71', '1')
+    trk(b, '1V8', pcbnew.F_Cu, [c, (r[0] + 0.03, c[1] + (c[0] - r[0] - 0.03)), (r[0] + 0.03, r[1]), r], 0.2, nets)
+    trk(b, '1V8', pcbnew.F_Cu, [r, padxy(fps, 'R70', '1')], 0.2, nets)      # R71.1 -> R70.1 straight (R70 sits below R71)
+    F = pcbnew.F_Cu
+    # USB VBUS (1.45 A limit): U90.1 -> J5.1 direct, 0.6 mm, with a tee to C93.1. The router necked this path down to 0.15 mm between
+    # the P1 peg hole (145.25,116.15) and a GND via. y = 117.45 keeps 0.27 mm to the peg hole and 0.24 mm to C93.2.
+    a = padxy(fps, 'U90', '1'); j = padxy(fps, 'J5', '1'); c = padxy(fps, 'C93', '1'); y = 117.45
+    trk(b, 'VBUS_A', F, [a, (a[0], y + 0.5), (a[0] + 0.5, y), (j[0] - (y - j[1]), y), j], 0.6, nets)
+    trk(b, 'VBUS_A', F, [c, (c[0], y)], 0.5, nets)
+    # Input TVS D1 -> Q1 source (F1.2 side): 1.5 mm on F.Cu. The router made this link through two single vias and a 0.15 mm neck.
+    d = padxy(fps, 'D1', '1'); q = padxy(fps, 'Q1', '3')
+    trk(b, 'VIN_F', F, [d, (q[0], d[1] + (q[0] - d[0])), q], 1.5, nets)
+    # Review S5, buck U3 input loop: HF capacitor C32 tied to VIN (pin 2) and PGND (pin 1) with 0.6 mm F.Cu tracks
+    # (pad height 0.6 mm), loop about 2.0 x 1.4 mm. Before, C32 reached U3 only through vias and the In2/In1 planes.
+    v = padxy(fps, 'U3', '2'); c1 = padxy(fps, 'C32', '1')
+    trk(b, '15V', F, [v, (c1[0] + 0.75, v[1]), (c1[0] + 0.75 - abs(c1[1] - v[1]), c1[1]), c1], 0.6, nets)
+    g1 = padxy(fps, 'U3', '1'); c2 = padxy(fps, 'C32', '2')
+    trk(b, 'GND', F, [g1, (c2[0] + 0.75, g1[1]), (c2[0] + 0.75 - abs(c2[1] - g1[1]), c2[1]), c2], 0.6, nets)
+
+
 def build_once(prio, quiet=False):
     t0 = time.time()
     log = []
@@ -712,12 +871,16 @@ def build_once(prio, quiet=False):
     log.append('courtyard problems: %s' % bad)
     hs = []
     route_hs(b, nets, hs)
+    for dx in (-0.6, 0.6):                      # U3 (LMR33630) exposed pad: 6 thermal vias into In1/In2 GND
+        for dy in (-1.1, 0.0, 1.1):
+            via(b, 'GND', 155.0 + dx, 98.8 + dy, nets, lock=True)
+    hand_tracks(b, fps, nets)
     netid = {}
     for i, n in enumerate(sorted(nets)):
         netid[n] = i + 1
     assert len(netid) < 250
     g = build_grid(b, netid)
-    fanout(b, g, netid, nets, log)
+    ff = fanout(b, g, netid, nets, log)
     hsn = set(P1PIN)
     allnets = [n for n in nets if n not in hsn and n not in FANOUT_NETS]
     wide = [n for n in allnets if n in D.POWER_W]
@@ -726,20 +889,33 @@ def build_once(prio, quiet=False):
     if '--wide-first' in sys.argv:
         order = sorted(wide, key=lambda n: -D.POWER_W[n]) + [n for n in order if n not in wide]
     order = prio + [n for n in order if n not in prio]
-    items = []
-    failed = route_nets(b, g, netid, nets, order, log, items)
+    failed = route_nets(b, g, netid, nets, order, log, ff)
     log.append('route failures: %s (%.0fs)' % (failed, time.time() - t0))
     print('\n'.join(log))
     return b, nets, failed, hs
 
 
+def neck_report(b):
+    """Length of router track narrower than 0.3 mm per power net (the router necks down where the full width does not fit)."""
+    out = {}
+    for t in b.GetTracks():
+        n = t.GetNetname()
+        if t.GetClass() == 'PCB_VIA' or n not in D.POWER_W or D.POWER_W[n] < 0.5: continue
+        w = R.mm(t.GetWidth())
+        if w < 0.3:
+            o = out.setdefault(n, [0.0, 9.9]); o[0] += R.mm(t.GetLength()); o[1] = min(o[1], w)
+    return {n: (round(v[0], 2), v[1]) for n, v in out.items()}
+
+
 def main():
+    import tempfile, shutil
     t0 = time.time()
     if '--place-only' in sys.argv:
-        b = setup_board(); fps, nets = place(b); print(courtyard_check(fps)); pcbnew.SaveBoard(OUT, b); return
+        b = setup_board(); fps, nets = place(b); print(courtyard_check(fps)); return
+    force = '--force' in sys.argv
     prio = [n for n in sys.argv[1:] if not n.startswith('-')]
     best = None
-    for it in range(int(os.environ.get('VEB_ITERS', '6'))):
+    for it in range(int(os.environ.get('VEB_ITERS', '2'))):
         b, nets, failed, hs = build_once(prio)
         if best is None or len(failed) < len(best[2]):
             best = (b, nets, failed, hs)
@@ -751,20 +927,40 @@ def main():
         print('retry with priority', prio)
     b, nets, failed, hs = best
     print('using result with failures:', failed)
+    print('power tracks narrower than 0.3 mm (net: length mm, min width):', neck_report(b))
     zones(b, nets)
     write_project()
-    pcbnew.SaveBoard(OUT, b)
-    b = pcbnew.LoadBoard(OUT)
+    # candidate board is built and checked in a temporary directory; the saved board is replaced only if it is not worse
+    tmpd = tempfile.mkdtemp(prefix='veb_')
+    for fn in ('vehicle_expansion.kicad_pro', 'fp-lib-table'): shutil.copy(os.path.join(KDIR, fn), tmpd)
+    shutil.copytree(os.path.join(KDIR, 'VEB.pretty'), os.path.join(tmpd, 'VEB.pretty'))
+    cand = os.path.join(tmpd, 'vehicle_expansion.kicad_pcb')
+    pcbnew.SaveBoard(cand, b)
+    b = pcbnew.LoadBoard(cand)
     fill(b)
-    pcbnew.SaveBoard(OUT, b)
+    pcbnew.SaveBoard(cand, b)
+    rep = os.path.join(tmpd, 'drc_report.txt')
+    errs, unc, warns = drc(b, rep)
+    new = {'drc_errors': errs, 'unconnected': unc, 'drc_warnings': warns, 'route_failures': len(failed)}
+    print('candidate: DRC errors %d, unconnected %d, warnings %d' % (errs, unc, warns))
+    if '--no-save' in sys.argv:
+        print('NOT SAVED (--no-save): candidate and DRC report in %s' % tmpd)
+        print(open(rep).read().split('unconnected pads')[1][:1500])
+        return
+    stf = os.path.join(KDIR, 'build_status.json')
+    old = json.load(open(stf)) if os.path.exists(stf) and os.path.exists(OUT) else None
+    if old is not None and errs + unc > old['drc_errors'] + old['unconnected'] and not force:
+        print('REJECTED: worse than the saved board %s. Saved board kept; candidate and its DRC report are in %s '
+              '(use --force after a design change that makes the saved board obsolete)' % (old, tmpd))
+        sys.exit(2)
+    shutil.copy(cand, OUT)
     os.makedirs(FAB, exist_ok=True)
-    rep = os.path.join(FAB, 'drc_report.txt')
-    res = drc(b, rep)
-    print('DRC violations %d unconnected %d' % res[:2])
+    shutil.copy(rep, os.path.join(FAB, 'drc_report.txt'))
+    json.dump(new, open(stf, 'w'))
     with open(os.path.join(FAB, 'hs_lengths.txt'), 'w') as fh:
         fh.write('pair P_len_mm N_len_mm P-N_mm vias_P vias_N\n')
         for r in hs: fh.write(' '.join(str(x) for x in r) + '\n')
-    print('%.0fs' % (time.time() - t0))
+    print('SAVED %s: DRC errors %d, unconnected %d (%.0fs)' % (OUT, errs, unc, time.time() - t0))
 
 
 def netspan(b, n):

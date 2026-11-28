@@ -8,7 +8,9 @@ import pcbnew
 
 G = 0.1
 CLR = 0.1          # DRC clearance
-MARGIN = 0.08      # grid quantisation margin
+MARGIN = 0.035     # grid quantisation margin (worst-case track clearance 0.126 mm, via clearance 0.101 mm with VIA_ER)
+VIA_ER = 2.0       # erosion radius (cells) of the free mask for a via centre
+HV_EXTRA = 0.05    # extra clearance for the nets in Grid.hv (netclass Power, 0.15 mm)
 W0 = 0.15          # default track width
 VIA_D, VIA_H = 0.5, 0.3
 EDGE = 0.3
@@ -25,6 +27,9 @@ class Grid:
         s.T = np.zeros((2, s.H, s.W), np.uint8)
         s.C = np.zeros((2, s.H, s.W), np.uint8)
         s.PADV = np.zeros((s.H, s.W), bool)      # cells where a via would touch a pad (any net)
+        s.OWN = np.zeros((2, 2, s.H, s.W), np.uint64)   # 128-bit mask per cell: router-made nets whose halo covers it (rip-up)
+        s.rec = 0                                 # net id that _apply records into OWN (0 = off)
+        s.hv = set()                              # net ids that need HV_EXTRA clearance
         s.xs = s.x0 + G * (np.arange(s.W) + 0.5)
         s.ys = s.y0 + G * (np.arange(s.H) + 0.5)
         s.R = CLR + W0 / 2 + MARGIN             # halo radius from copper edge
@@ -43,13 +48,16 @@ class Grid:
 
     def _apply(s, layers, d, sl, k, cop):
         i0, i1, j0, j1 = sl
-        m = d < s.R
+        m = d < s.R + (HV_EXTRA if k in s.hv else 0)
         for l in layers:
             sub = s.T[l, j0:j1, i0:i1]
             cur = sub[m]
             sub[m] = np.where((cur == 0) | (cur == k), k, 255) if k != 255 else 255
             if cop is not None and k != 255:
                 s.C[l, j0:j1, i0:i1][d <= cop] = k
+        if s.rec and k != 255:
+            for l in layers:
+                s.OWN[s.rec >> 6, l, j0:j1, i0:i1][m] |= np.uint64(1 << (s.rec & 63))
 
     def rect(s, layers, cx, cy, hw, hh, k, rr=0.0, padv=False):
         pad = s.R + 0.3
@@ -60,7 +68,7 @@ class Grid:
         d = np.hypot(dx, dy)
         s._apply(layers, d, sl, k, 0.0)
         if padv:
-            s.PADV[j0:j1, i0:i1] |= d < VIA_D / 2 + CLR + MARGIN
+            s.PADV[j0:j1, i0:i1] |= d < VIA_D / 2 + CLR + MARGIN + (HV_EXTRA if k in s.hv else 0)
 
     def circle(s, layers, cx, cy, r, k, padv=False, cop=True):
         pad = s.R + 0.3
@@ -70,7 +78,7 @@ class Grid:
         d = np.maximum(np.hypot(X - cx, Y - cy) - r, 0)
         s._apply(layers, d, sl, k, 0.0 if cop else None)
         if padv:
-            s.PADV[j0:j1, i0:i1] |= d < VIA_D / 2 + CLR + MARGIN
+            s.PADV[j0:j1, i0:i1] |= d < VIA_D / 2 + CLR + MARGIN + (HV_EXTRA if k in s.hv else 0)
 
     def seg(s, layer, x1, y1, x2, y2, hw, k):
         pad = s.R + hw + 0.2
@@ -104,6 +112,8 @@ def add_pad(g, pad, k):
         return
     bb = pad.GetBoundingBox()
     hw, hh = mm(bb.GetWidth()) / 2, mm(bb.GetHeight()) / 2
+    if pad.GetShape() == pcbnew.PAD_SHAPE_CUSTOM:   # anchor is not the centre of the shape (H5/H6 solder ring)
+        cx, cy = mm(bb.GetLeft() + bb.GetRight()) / 2, mm(bb.GetTop() + bb.GetBottom()) / 2
     if pad.GetShape() == pcbnew.PAD_SHAPE_CIRCLE:
         g.circle(layers, cx, cy, hw, k, padv=True)
     else:
@@ -157,7 +167,8 @@ def _outside(h, w, dx, dy):
 DIRS = [(1, 0, 10), (-1, 0, 10), (0, 1, 10), (0, -1, 10), (1, 1, 14), (1, -1, 14), (-1, 1, 14), (-1, -1, 14)]
 
 
-def astar(free, viaok, starts, target, hpts, wide=None, via_cost=80, max_exp=1500000, layer_cost=(0, 0)):
+def astar(free, viaok, starts, target, hpts, wide=None, via_cost=80, max_exp=1500000, layer_cost=(0, 0),
+          pen=None, vpen=None, soft_cost=600):
     """free: (2,h,w) bool; viaok (h,w) bool; starts: list of (l,x,y); target (2,h,w) bool.
     Returns list of (l,x,y) or None."""
     _, h, w = free.shape
@@ -166,6 +177,8 @@ def astar(free, viaok, starts, target, hpts, wide=None, via_cost=80, max_exp=150
     tb = target.reshape(-1).tobytes()
     vb = viaok.reshape(-1).tobytes()
     wb = wide.reshape(-1).tobytes() if wide is not None else None
+    pb = pen.reshape(-1).tobytes() if pen is not None else None      # soft mode: cells occupied by rippable nets
+    vpb = vpen.reshape(-1).tobytes() if vpen is not None else None
     hp = hpts[:6]
 
     def hfun(x, y):
@@ -212,6 +225,8 @@ def astar(free, viaok, starts, target, hpts, wide=None, via_cost=80, max_exp=150
             nc = gc + c + layer_cost[l] + (3 if d0 != di and d0 >= 0 else 0)
             if wb is not None and not wb[ni]:
                 nc += 25
+            if pb is not None and pb[ni]:
+                nc += soft_cost
             if nc < g.get(ni, 1 << 40):
                 g[ni] = nc; par[ni] = idx; pdir[ni] = di
                 heapq.heappush(pq, (nc + hfun(nx, ny), nc, ni))
@@ -219,6 +234,10 @@ def astar(free, viaok, starts, target, hpts, wide=None, via_cost=80, max_exp=150
             ni = (1 - l) * N + r
             if fb[ni]:
                 nc = gc + via_cost
+                if vpb is not None and vpb[r]:
+                    nc += 3 * soft_cost
+                if pb is not None and pb[ni]:
+                    nc += soft_cost
                 if nc < g.get(ni, 1 << 40):
                     g[ni] = nc; par[ni] = idx; pdir[ni] = -1
                     heapq.heappush(pq, (nc + hfun(x, y), nc, ni))

@@ -1,15 +1,15 @@
-VEB netlist ERC (design.py): 119 parts, 80 nets, 70 unconnected (NC) pins
-ERRORS 0   WARNINGS 1   WAIVED 24
+VEB netlist ERC (design.py): 137 parts, 90 nets, 69 unconnected (NC) pins
+ERRORS 0   WARNINGS 1   WAIVED 22
 
 == ERROR (0) ==
 (none)
 
 == WARN (1) ==
-[lcsc-missing] no LCSC number: U3 C30 C31 L1 R31 J1 F1 Q1 D2 C2 C3 C4 C5 C6 J2 R1 D3 R2 R3 D4 R7 D40 JP0 R40 R41 C42 D50 JP1 R50 R51 C52 Y1 R80 L80 C83 J4 R90 R91 R92 J5
+[lcsc-missing] no LCSC number: U2 JP0 JP1 J5
 
-== WAIVED (24) ==
+== WAIVED (22) ==
 [unconnected] U3.4 (PG): power-good not used
-[unconnected] U2.5 (Trim): trim open = 15.0 V nominal
+[unconnected] U2.6 (Trim): trim open = 15.0 V nominal
 [unconnected] U60.3 (CLKO/SOF): output unused
 [unconnected] U60.5 (OSC2): external XO drives OSC1, OSC2 open (datasheet)
 [unconnected] U60.8 (INT1/GPIO1): GPIO unused (default input, internal pull)
@@ -21,28 +21,31 @@ ERRORS 0   WARNINGS 1   WAIVED 24
 [unconnected] U80.15 (Reserved): pin 15 is Reserved on MAX-M10S (leave open, u-blox datasheet)
 [unconnected] U80.16 (SDA): DDC unused
 [unconnected] U80.17 (SCL): DDC unused
-[unconnected] U92.4 (IO3): spare TVS channel
-[unconnected] U92.5 (IO4): spare TVS channel
-[power-via-series] net VIN_F is supplied through a series element (fuse/FET/inductor): [('U1', '6')]
-[power-via-series] net VIN_P is supplied through a series element (fuse/FET/inductor): [('U2', '1')]
-[output-conflict] SPI0_MISO: BMI088 SDO1/SDO2 are tri-state (released unless CSB low); datasheet: tie together in SPI mode ([('U70', '10'), ('U70', '15')])
-[decoupling] U1.ANODE on VIN_F: LM74700 anode is the input sense pin, TVS D1 and fuse upstream, bulk on VIN_P
+[unconnected] U91.4 (IO3): spare TVS channel
+[unconnected] U91.5 (IO4): spare TVS channel
 [decoupling] J5.VBUS on VBUS_A: covered by C91-C93
-[open-drain-pullup] DCDC_CTRL: Q2 pulls the module Ctrl (open = ON) low; Mornsun datasheet: Ctrl open or high = ON, low (0-1.2 V to -Vin) = OFF, so no external pull-up is needed
+[open-drain-pullup] DCDC_CTRL: Q2 pulls the module CTRL low; Traco TEN 60WIN (and XP JTL60, RECOM RPA60 /P): Remote open or 3-12 V = ON, 0-1.2 V or short = OFF, so no external pull-up is needed
+[open-drain-pullup] PCIE2_CLKREQ_N: pulled up on the Orin module (47k to 3.3 V, DS Table 12); a VEB pull-up from 3V3_M2 is forbidden by DG 6.1
 [i2c-pullup] no I2C net is used on this board (SDA/SCL pins left open)
+[io-domain] checked 18 1.8 V and 4 3.3 V J11 signal nets
 [can-termination] CAN0: split termination 120.8 ohm + 4.7nF to GND, behind solder jumper JP0 (open by default)
 [can-termination] CAN1: split termination 120.8 ohm + 4.7nF to GND, behind solder jumper JP1 (open by default)
 
 == decoupling inventory (info) ==
 U3 on 15V: 5 cap(s) on net (C30,C31,C32,C5,C6)
-U1 on VIN_F: 0 cap(s) on net ()
 U2 on VIN_P: 3 cap(s) on net (C2,C3,C4)
-U40 on 3V3: 10 cap(s) on net (C8,C41,C51,C60,C61,C62)
+U4 on 3V3: 13 cap(s) on net (C8,C10,C41,C51,C60,C61)
+U40 on 3V3: 13 cap(s) on net (C8,C10,C41,C51,C60,C61)
 U40 on 5V: 4 cap(s) on net (C9,C40,C50,C90)
-U50 on 3V3: 10 cap(s) on net (C8,C41,C51,C60,C61,C62)
+U50 on 3V3: 13 cap(s) on net (C8,C10,C41,C51,C60,C61)
 U50 on 5V: 4 cap(s) on net (C9,C40,C50,C90)
-U60 on 3V3: 10 cap(s) on net (C8,C41,C51,C60,C61,C62)
-Y1 on 3V3: 10 cap(s) on net (C8,C41,C51,C60,C61,C62)
-U70 on 3V3: 10 cap(s) on net (C8,C41,C51,C60,C61,C62)
-U80 on 3V3: 10 cap(s) on net (C8,C41,C51,C60,C61,C62)
+U60 on 3V3: 13 cap(s) on net (C8,C10,C41,C51,C60,C61)
+Y1 on 3V3: 13 cap(s) on net (C8,C10,C41,C51,C60,C61)
+U61 on 1V8: 4 cap(s) on net (C11,C63,C71,C84)
+U61 on 3V3: 13 cap(s) on net (C8,C10,C41,C51,C60,C61)
+U70 on 1V8: 4 cap(s) on net (C11,C63,C71,C84)
+U70 on 3V3: 13 cap(s) on net (C8,C10,C41,C51,C60,C61)
+U80 on 3V3: 13 cap(s) on net (C8,C10,C41,C51,C60,C61)
+U81 on 1V8: 4 cap(s) on net (C11,C63,C71,C84)
+U81 on 3V3: 13 cap(s) on net (C8,C10,C41,C51,C60,C61)
 U90 on 5V: 4 cap(s) on net (C9,C40,C50,C90)

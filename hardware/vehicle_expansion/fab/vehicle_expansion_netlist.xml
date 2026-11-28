@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>/home/user/fsd_diff_npu/hardware/vehicle_expansion/kicad/vehicle_expansion.kicad_sch</source>
-    <date>Sat Nov 28 17:33:16 2026</date>
+    <date>Sat Nov 28 20:20:04 2026</date>
     <tool>Eeschema 7.0.11+dfsg-1build4</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -185,8 +185,11 @@
     <comp ref="C2">
       <value>10uF/50V</value>
       <footprint>Capacitor_SMD:C_1206_3216Metric</footprint>
+      <fields>
+        <field name="LCSC">C13585</field>
+      </fields>
       <libsource lib="VEB" part="P2_1_2" description=""/>
-      <property name="LCSC" value=""/>
+      <property name="LCSC" value="C13585"/>
       <property name="MPN" value=""/>
       <property name="Sheetname" value="power"/>
       <property name="Sheetfile" value="vehicle_expansion_power.kicad_sch"/>
@@ -196,8 +199,11 @@
     <comp ref="C3">
       <value>10uF/50V</value>
       <footprint>Capacitor_SMD:C_1206_3216Metric</footprint>
+      <fields>
+        <field name="LCSC">C13585</field>
+      </fields>
       <libsource lib="VEB" part="P2_1_2" description=""/>
-      <property name="LCSC" value=""/>
+      <property name="LCSC" value="C13585"/>
       <property name="MPN" value=""/>
       <property name="Sheetname" value="power"/>
       <property name="Sheetfile" value="vehicle_expansion_power.kicad_sch"/>
@@ -208,25 +214,27 @@
       <value>100uF/63V</value>
       <footprint>Capacitor_SMD:CP_Elec_10x10.5</footprint>
       <fields>
-        <field name="MPN">Alu 100uF 63V 10x10.5</field>
+        <field name="LCSC">C88801</field>
+        <field name="MPN">Rubycon 63SEV100M10X10.5</field>
       </fields>
       <libsource lib="VEB" part="P2_x_x" description=""/>
-      <property name="LCSC" value=""/>
-      <property name="MPN" value="Alu 100uF 63V 10x10.5"/>
+      <property name="LCSC" value="C88801"/>
+      <property name="MPN" value="Rubycon 63SEV100M10X10.5"/>
       <property name="Sheetname" value="power"/>
       <property name="Sheetfile" value="vehicle_expansion_power.kicad_sch"/>
       <sheetpath names="/power/" tstamps="/269c022e-8588-5ee1-91c0-98c0c8c8bfe4/"/>
       <tstamps>29870ac9-ab5a-51cc-88a9-d1daefc19bb6</tstamps>
     </comp>
     <comp ref="C5">
-      <value>220uF/25V</value>
-      <footprint>Capacitor_SMD:CP_Elec_10x10.5</footprint>
+      <value>100uF/25V</value>
+      <footprint>Capacitor_SMD:CP_Elec_6.3x7.7</footprint>
       <fields>
-        <field name="MPN">Alu 220uF 25V 10x10.5</field>
+        <field name="LCSC">C189265</field>
+        <field name="MPN">Huawei VD1E101ME077000CE0</field>
       </fields>
       <libsource lib="VEB" part="P2_x_x" description=""/>
-      <property name="LCSC" value=""/>
-      <property name="MPN" value="Alu 220uF 25V 10x10.5"/>
+      <property name="LCSC" value="C189265"/>
+      <property name="MPN" value="Huawei VD1E101ME077000CE0"/>
       <property name="Sheetname" value="power"/>
       <property name="Sheetfile" value="vehicle_expansion_power.kicad_sch"/>
       <sheetpath names="/power/" tstamps="/269c022e-8588-5ee1-91c0-98c0c8c8bfe4/"/>
@@ -235,8 +243,11 @@
     <comp ref="C6">
       <value>10uF/50V</value>
       <footprint>Capacitor_SMD:C_1206_3216Metric</footprint>
+      <fields>
+        <field name="LCSC">C13585</field>
+      </fields>
       <libsource lib="VEB" part="P2_1_2" description=""/>
-      <property name="LCSC" value=""/>
+      <property name="LCSC" value="C13585"/>
       <property name="MPN" value=""/>
       <property name="Sheetname" value="power"/>
       <property name="Sheetfile" value="vehicle_expansion_power.kicad_sch"/>
@@ -285,6 +296,48 @@
       <sheetpath names="/power/" tstamps="/269c022e-8588-5ee1-91c0-98c0c8c8bfe4/"/>
       <tstamps>03bdddd8-fe55-5fe9-aa97-c17e77c70f10</tstamps>
     </comp>
+    <comp ref="C10">
+      <value>1uF</value>
+      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C52923</field>
+      </fields>
+      <libsource lib="VEB" part="P2_1_2" description=""/>
+      <property name="LCSC" value="C52923"/>
+      <property name="MPN" value=""/>
+      <property name="Sheetname" value="power"/>
+      <property name="Sheetfile" value="vehicle_expansion_power.kicad_sch"/>
+      <sheetpath names="/power/" tstamps="/269c022e-8588-5ee1-91c0-98c0c8c8bfe4/"/>
+      <tstamps>4bbefd34-f604-59d0-8fcf-ba266ccd2566</tstamps>
+    </comp>
+    <comp ref="C11">
+      <value>1uF</value>
+      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C52923</field>
+      </fields>
+      <libsource lib="VEB" part="P2_1_2" description=""/>
+      <property name="LCSC" value="C52923"/>
+      <property name="MPN" value=""/>
+      <property name="Sheetname" value="power"/>
+      <property name="Sheetfile" value="vehicle_expansion_power.kicad_sch"/>
+      <sheetpath names="/power/" tstamps="/269c022e-8588-5ee1-91c0-98c0c8c8bfe4/"/>
+      <tstamps>a1bb867b-fbc8-5d3d-bffc-a67bb7f06405</tstamps>
+    </comp>
+    <comp ref="C12">
+      <value>100nF</value>
+      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C1525</field>
+      </fields>
+      <libsource lib="VEB" part="P2_1_2" description=""/>
+      <property name="LCSC" value="C1525"/>
+      <property name="MPN" value=""/>
+      <property name="Sheetname" value="power"/>
+      <property name="Sheetfile" value="vehicle_expansion_power.kicad_sch"/>
+      <sheetpath names="/power/" tstamps="/269c022e-8588-5ee1-91c0-98c0c8c8bfe4/"/>
+      <tstamps>1398d98e-7cbc-5b3b-a8da-ac6ad123ac9f</tstamps>
+    </comp>
     <comp ref="D1">
       <value>SMBJ36CA</value>
       <footprint>Diode_SMD:D_SMB</footprint>
@@ -301,14 +354,15 @@
       <tstamps>3b7d8958-4a5e-534b-a77e-dfb2d6ee5a09</tstamps>
     </comp>
     <comp ref="D2">
-      <value>SMBJ30A</value>
-      <footprint>Diode_SMD:D_SMB</footprint>
+      <value>SMCJ33A</value>
+      <footprint>Diode_SMD:D_SMC</footprint>
       <fields>
-        <field name="MPN">SMBJ30A (uni, K=VIN_P)</field>
+        <field name="LCSC">C332239</field>
+        <field name="MPN">DOWO SMCJ33A (uni 1.5 kW, K=VIN_P)</field>
       </fields>
       <libsource lib="VEB" part="P2_K_A" description=""/>
-      <property name="LCSC" value=""/>
-      <property name="MPN" value="SMBJ30A (uni, K=VIN_P)"/>
+      <property name="LCSC" value="C332239"/>
+      <property name="MPN" value="DOWO SMCJ33A (uni 1.5 kW, K=VIN_P)"/>
       <property name="Sheetname" value="power"/>
       <property name="Sheetfile" value="vehicle_expansion_power.kicad_sch"/>
       <sheetpath names="/power/" tstamps="/269c022e-8588-5ee1-91c0-98c0c8c8bfe4/"/>
@@ -318,10 +372,11 @@
       <value>BZT52C12</value>
       <footprint>Diode_SMD:D_SOD-123</footprint>
       <fields>
+        <field name="LCSC">C353560</field>
         <field name="MPN">BZT52C12 12V zener</field>
       </fields>
       <libsource lib="VEB" part="P2_K_A" description=""/>
-      <property name="LCSC" value=""/>
+      <property name="LCSC" value="C353560"/>
       <property name="MPN" value="BZT52C12 12V zener"/>
       <property name="Sheetname" value="power"/>
       <property name="Sheetfile" value="vehicle_expansion_power.kicad_sch"/>
@@ -332,10 +387,11 @@
       <value>BZT52C5V1</value>
       <footprint>Diode_SMD:D_SOD-123</footprint>
       <fields>
+        <field name="LCSC">C2117</field>
         <field name="MPN">BZT52C5V1 zener</field>
       </fields>
       <libsource lib="VEB" part="P2_K_A" description=""/>
-      <property name="LCSC" value=""/>
+      <property name="LCSC" value="C2117"/>
       <property name="MPN" value="BZT52C5V1 zener"/>
       <property name="Sheetname" value="power"/>
       <property name="Sheetfile" value="vehicle_expansion_power.kicad_sch"/>
@@ -371,14 +427,15 @@
       <tstamps>1195a651-5042-59b8-9b4a-b2a777a7a9b6</tstamps>
     </comp>
     <comp ref="F1">
-      <value>Fuse 7.5A slow 2920</value>
-      <footprint>Fuse:Fuse_2920_7451Metric</footprint>
+      <value>Fuse T10A 2410</value>
+      <footprint>VEB:Fuse_2410_6125Metric</footprint>
       <fields>
-        <field name="MPN">SMD fuse/PTC &gt;=40V (확인 필요)</field>
+        <field name="LCSC">C5220749</field>
+        <field name="MPN">JKSEMI 2410 T10A/250V (slow blow)</field>
       </fields>
       <libsource lib="VEB" part="P2_1_2" description=""/>
-      <property name="LCSC" value=""/>
-      <property name="MPN" value="SMD fuse/PTC &gt;=40V (확인 필요)"/>
+      <property name="LCSC" value="C5220749"/>
+      <property name="MPN" value="JKSEMI 2410 T10A/250V (slow blow)"/>
       <property name="Sheetname" value="power"/>
       <property name="Sheetfile" value="vehicle_expansion_power.kicad_sch"/>
       <sheetpath names="/power/" tstamps="/269c022e-8588-5ee1-91c0-98c0c8c8bfe4/"/>
@@ -388,10 +445,11 @@
       <value>Micro-Fit 2x5 R/A</value>
       <footprint>Connector_Molex:Molex_Micro-Fit_3.0_43045-1000_2x05_P3.00mm_Horizontal</footprint>
       <fields>
+        <field name="LCSC">C122421</field>
         <field name="MPN">Molex 43045-1000</field>
       </fields>
       <libsource lib="VEB" part="Molex_43045_1000" description=""/>
-      <property name="LCSC" value=""/>
+      <property name="LCSC" value="C122421"/>
       <property name="MPN" value="Molex 43045-1000"/>
       <property name="Sheetname" value="power"/>
       <property name="Sheetfile" value="vehicle_expansion_power.kicad_sch"/>
@@ -402,10 +460,11 @@
       <value>Nano-Fit 1x2 15V OUT</value>
       <footprint>Connector_Molex:Molex_Nano-Fit_105309-xx02_1x02_P2.50mm_Vertical</footprint>
       <fields>
+        <field name="LCSC">C586233</field>
         <field name="MPN">Molex 105309-1202</field>
       </fields>
       <libsource lib="VEB" part="Molex_105309_1202" description=""/>
-      <property name="LCSC" value=""/>
+      <property name="LCSC" value="C586233"/>
       <property name="MPN" value="Molex 105309-1202"/>
       <property name="Sheetname" value="power"/>
       <property name="Sheetfile" value="vehicle_expansion_power.kicad_sch"/>
@@ -416,11 +475,12 @@
       <value>N-MOSFET 60V</value>
       <footprint>Package_TO_SOT_SMD:TO-252-2</footprint>
       <fields>
-        <field name="MPN">60V N-FET DPAK, Rds&lt;10mR (e.g. IPD50N06S4L-12, 확인 필요)</field>
+        <field name="LCSC">C7428997</field>
+        <field name="MPN">IPD50N06S4L-12-VB (VBsemi, 60 V 50 A DPAK; Infineon IPD50N06S4L-12 equivalent)</field>
       </fields>
-      <libsource lib="VEB" part="60V_N_FET_DPAK__Rds_10mR" description=""/>
-      <property name="LCSC" value=""/>
-      <property name="MPN" value="60V N-FET DPAK, Rds&lt;10mR (e.g. IPD50N06S4L-12, 확인 필요)"/>
+      <libsource lib="VEB" part="IPD50N06S4L_12_VB__VBsem" description=""/>
+      <property name="LCSC" value="C7428997"/>
+      <property name="MPN" value="IPD50N06S4L-12-VB (VBsemi, 60 V 50 A DPAK; Infineon IPD50N06S4L-12 equivalent)"/>
       <property name="Sheetname" value="power"/>
       <property name="Sheetfile" value="vehicle_expansion_power.kicad_sch"/>
       <sheetpath names="/power/" tstamps="/269c022e-8588-5ee1-91c0-98c0c8c8bfe4/"/>
@@ -472,15 +532,15 @@
       <tstamps>d833ea45-dcd7-5ee0-b5a9-af46e7215552</tstamps>
     </comp>
     <comp ref="Q5">
-      <value>2N7002</value>
+      <value>MMBT3904</value>
       <footprint>Package_TO_SOT_SMD:SOT-23</footprint>
       <fields>
-        <field name="LCSC">C8545</field>
-        <field name="MPN">2N7002</field>
+        <field name="LCSC">C20526</field>
+        <field name="MPN">MMBT3904</field>
       </fields>
-      <libsource lib="VEB" part="2N7002" description=""/>
-      <property name="LCSC" value="C8545"/>
-      <property name="MPN" value="2N7002"/>
+      <libsource lib="VEB" part="MMBT3904" description=""/>
+      <property name="LCSC" value="C20526"/>
+      <property name="MPN" value="MMBT3904"/>
       <property name="Sheetname" value="power"/>
       <property name="Sheetfile" value="vehicle_expansion_power.kicad_sch"/>
       <sheetpath names="/power/" tstamps="/269c022e-8588-5ee1-91c0-98c0c8c8bfe4/"/>
@@ -489,8 +549,11 @@
     <comp ref="R1">
       <value>220k</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="LCSC">C22961</field>
+      </fields>
       <libsource lib="VEB" part="P2_1_2" description=""/>
-      <property name="LCSC" value=""/>
+      <property name="LCSC" value="C22961"/>
       <property name="MPN" value=""/>
       <property name="Sheetname" value="power"/>
       <property name="Sheetfile" value="vehicle_expansion_power.kicad_sch"/>
@@ -500,8 +563,11 @@
     <comp ref="R2">
       <value>47k</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="LCSC">C25819</field>
+      </fields>
       <libsource lib="VEB" part="P2_1_2" description=""/>
-      <property name="LCSC" value=""/>
+      <property name="LCSC" value="C25819"/>
       <property name="MPN" value=""/>
       <property name="Sheetname" value="power"/>
       <property name="Sheetfile" value="vehicle_expansion_power.kicad_sch"/>
@@ -511,8 +577,11 @@
     <comp ref="R3">
       <value>47k</value>
       <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C25792</field>
+      </fields>
       <libsource lib="VEB" part="P2_1_2" description=""/>
-      <property name="LCSC" value=""/>
+      <property name="LCSC" value="C25792"/>
       <property name="MPN" value=""/>
       <property name="Sheetname" value="power"/>
       <property name="Sheetfile" value="vehicle_expansion_power.kicad_sch"/>
@@ -534,13 +603,13 @@
       <tstamps>f4173695-b708-5420-86a5-a1d132040e8e</tstamps>
     </comp>
     <comp ref="R5">
-      <value>1k</value>
+      <value>10k</value>
       <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
       <fields>
-        <field name="LCSC">C11702</field>
+        <field name="LCSC">C25744</field>
       </fields>
       <libsource lib="VEB" part="P2_1_2" description=""/>
-      <property name="LCSC" value="C11702"/>
+      <property name="LCSC" value="C25744"/>
       <property name="MPN" value=""/>
       <property name="Sheetname" value="power"/>
       <property name="Sheetfile" value="vehicle_expansion_power.kicad_sch"/>
@@ -564,8 +633,11 @@
     <comp ref="R7">
       <value>15k</value>
       <footprint>Resistor_SMD:R_0805_2012Metric</footprint>
+      <fields>
+        <field name="LCSC">C17475</field>
+      </fields>
       <libsource lib="VEB" part="P2_1_2" description=""/>
-      <property name="LCSC" value=""/>
+      <property name="LCSC" value="C17475"/>
       <property name="MPN" value=""/>
       <property name="Sheetname" value="power"/>
       <property name="Sheetfile" value="vehicle_expansion_power.kicad_sch"/>
@@ -602,25 +674,42 @@
       <tstamps>6de762df-23b7-5c78-880f-765414c1fd89</tstamps>
     </comp>
     <comp ref="U2">
-      <value>URB2415LD-60WR3</value>
-      <footprint>VEB:DCDC_2x1inch_URB_LD-60W</footprint>
+      <value>TEN 60-2413WIN</value>
+      <footprint>VEB:DCDC_2x1in_Traco_TEN60WIN</footprint>
       <fields>
-        <field name="LCSC">C42389623</field>
-        <field name="MPN">URB2415LD-60WR3</field>
+        <field name="MPN">Traco TEN 60-2413WIN (2nd source XP Power JTL6024S15)</field>
       </fields>
-      <libsource lib="VEB" part="URB2415LD_60WR3" description=""/>
-      <property name="LCSC" value="C42389623"/>
-      <property name="MPN" value="URB2415LD-60WR3"/>
+      <libsource lib="VEB" part="Traco_TEN_60_2413WIN__2n" description=""/>
+      <property name="LCSC" value=""/>
+      <property name="MPN" value="Traco TEN 60-2413WIN (2nd source XP Power JTL6024S15)"/>
       <property name="Sheetname" value="power"/>
       <property name="Sheetfile" value="vehicle_expansion_power.kicad_sch"/>
       <sheetpath names="/power/" tstamps="/269c022e-8588-5ee1-91c0-98c0c8c8bfe4/"/>
       <tstamps>eb51e3d9-07c6-55e5-929a-8012e8ae03a2</tstamps>
     </comp>
+    <comp ref="U4">
+      <value>XC6206P182MR</value>
+      <footprint>Package_TO_SOT_SMD:SOT-23</footprint>
+      <fields>
+        <field name="LCSC">C347373</field>
+        <field name="MPN">XC6206P182MR (UMW)</field>
+      </fields>
+      <libsource lib="VEB" part="XC6206P182MR__UMW_" description=""/>
+      <property name="LCSC" value="C347373"/>
+      <property name="MPN" value="XC6206P182MR (UMW)"/>
+      <property name="Sheetname" value="power"/>
+      <property name="Sheetfile" value="vehicle_expansion_power.kicad_sch"/>
+      <sheetpath names="/power/" tstamps="/269c022e-8588-5ee1-91c0-98c0c8c8bfe4/"/>
+      <tstamps>af54456f-2d12-51b9-b1d4-39c49500969f</tstamps>
+    </comp>
     <comp ref="C30">
       <value>10uF/50V</value>
       <footprint>Capacitor_SMD:C_1206_3216Metric</footprint>
+      <fields>
+        <field name="LCSC">C13585</field>
+      </fields>
       <libsource lib="VEB" part="P2_1_2" description=""/>
-      <property name="LCSC" value=""/>
+      <property name="LCSC" value="C13585"/>
       <property name="MPN" value=""/>
       <property name="Sheetname" value="m2"/>
       <property name="Sheetfile" value="vehicle_expansion_m2.kicad_sch"/>
@@ -630,8 +719,11 @@
     <comp ref="C31">
       <value>10uF/50V</value>
       <footprint>Capacitor_SMD:C_1206_3216Metric</footprint>
+      <fields>
+        <field name="LCSC">C13585</field>
+      </fields>
       <libsource lib="VEB" part="P2_1_2" description=""/>
-      <property name="LCSC" value=""/>
+      <property name="LCSC" value="C13585"/>
       <property name="MPN" value=""/>
       <property name="Sheetname" value="m2"/>
       <property name="Sheetfile" value="vehicle_expansion_m2.kicad_sch"/>
@@ -765,14 +857,14 @@
       <tstamps>9ba0f931-ffa3-589e-9f78-361ddb5bf4ca</tstamps>
     </comp>
     <comp ref="H5">
-      <value>M2_standoff_2242</value>
-      <footprint>VEB:M2_Standoff_Hole</footprint>
+      <value>M2_standoff_2242 H2.5</value>
+      <footprint>VEB:Wurth_SMSI_M2_H2.5mm_9774025243</footprint>
       <fields>
-        <field name="MPN">M2 standoff (hand)</field>
+        <field name="MPN">Wurth 9774025243R (SMT, M2, 2.5 mm)</field>
       </fields>
       <libsource lib="VEB" part="P2_MH" description=""/>
       <property name="LCSC" value=""/>
-      <property name="MPN" value="M2 standoff (hand)"/>
+      <property name="MPN" value="Wurth 9774025243R (SMT, M2, 2.5 mm)"/>
       <property name="Sheetname" value="m2"/>
       <property name="Sheetfile" value="vehicle_expansion_m2.kicad_sch"/>
       <property name="exclude_from_bom"/>
@@ -780,14 +872,14 @@
       <tstamps>0a0462ed-8fc1-5bdb-9485-d85e127a981f</tstamps>
     </comp>
     <comp ref="H6">
-      <value>M2_standoff_2280</value>
-      <footprint>VEB:M2_Standoff_Hole</footprint>
+      <value>M2_standoff_2280 H2.5</value>
+      <footprint>VEB:Wurth_SMSI_M2_H2.5mm_9774025243</footprint>
       <fields>
-        <field name="MPN">M2 standoff (hand)</field>
+        <field name="MPN">Wurth 9774025243R (SMT, M2, 2.5 mm)</field>
       </fields>
       <libsource lib="VEB" part="P2_MH" description=""/>
       <property name="LCSC" value=""/>
-      <property name="MPN" value="M2 standoff (hand)"/>
+      <property name="MPN" value="Wurth 9774025243R (SMT, M2, 2.5 mm)"/>
       <property name="Sheetname" value="m2"/>
       <property name="Sheetfile" value="vehicle_expansion_m2.kicad_sch"/>
       <property name="exclude_from_bom"/>
@@ -798,12 +890,12 @@
       <value>M.2_M-key_2280</value>
       <footprint>VEB:M.2_M-Key_TE_1-2199230</footprint>
       <fields>
-        <field name="LCSC">C590854</field>
-        <field name="MPN">TE 1-2199230-5</field>
+        <field name="LCSC">C4710843</field>
+        <field name="MPN">TE 1-2199230-6</field>
       </fields>
-      <libsource lib="VEB" part="TE_1_2199230_5" description=""/>
-      <property name="LCSC" value="C590854"/>
-      <property name="MPN" value="TE 1-2199230-5"/>
+      <libsource lib="VEB" part="TE_1_2199230_6" description=""/>
+      <property name="LCSC" value="C4710843"/>
+      <property name="MPN" value="TE 1-2199230-6"/>
       <property name="Sheetname" value="m2"/>
       <property name="Sheetfile" value="vehicle_expansion_m2.kicad_sch"/>
       <sheetpath names="/m2/" tstamps="/548dee61-1d94-5c65-af8a-179a8b5822fc/"/>
@@ -813,11 +905,12 @@
       <value>6.8uH/6A</value>
       <footprint>Inductor_SMD:L_Bourns_SRP7028A_7.3x6.6mm</footprint>
       <fields>
-        <field name="MPN">Bourns SRP7028A-6R8M</field>
+        <field name="LCSC">C128690</field>
+        <field name="MPN">SXN SMMS0630-6R8M</field>
       </fields>
       <libsource lib="VEB" part="P2_1_2_2" description=""/>
-      <property name="LCSC" value=""/>
-      <property name="MPN" value="Bourns SRP7028A-6R8M"/>
+      <property name="LCSC" value="C128690"/>
+      <property name="MPN" value="SXN SMMS0630-6R8M"/>
       <property name="Sheetname" value="m2"/>
       <property name="Sheetfile" value="vehicle_expansion_m2.kicad_sch"/>
       <sheetpath names="/m2/" tstamps="/548dee61-1d94-5c65-af8a-179a8b5822fc/"/>
@@ -840,8 +933,11 @@
     <comp ref="R31">
       <value>43.2k 1%</value>
       <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C25894</field>
+      </fields>
       <libsource lib="VEB" part="P2_1_2" description=""/>
-      <property name="LCSC" value=""/>
+      <property name="LCSC" value="C25894"/>
       <property name="MPN" value=""/>
       <property name="Sheetname" value="m2"/>
       <property name="Sheetfile" value="vehicle_expansion_m2.kicad_sch"/>
@@ -862,28 +958,15 @@
       <sheetpath names="/m2/" tstamps="/548dee61-1d94-5c65-af8a-179a8b5822fc/"/>
       <tstamps>053405dc-6e7a-5369-92f1-894a669a3d02</tstamps>
     </comp>
-    <comp ref="R33">
-      <value>10k</value>
-      <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
-      <fields>
-        <field name="LCSC">C25744</field>
-      </fields>
-      <libsource lib="VEB" part="P2_1_2" description=""/>
-      <property name="LCSC" value="C25744"/>
-      <property name="MPN" value=""/>
-      <property name="Sheetname" value="m2"/>
-      <property name="Sheetfile" value="vehicle_expansion_m2.kicad_sch"/>
-      <sheetpath names="/m2/" tstamps="/548dee61-1d94-5c65-af8a-179a8b5822fc/"/>
-      <tstamps>cd0a4bda-e50d-563d-96f7-eb7a2df9e029</tstamps>
-    </comp>
     <comp ref="U3">
       <value>LMR33630ADDAR</value>
       <footprint>Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.3mm</footprint>
       <fields>
+        <field name="LCSC">C841384</field>
         <field name="MPN">LMR33630ADDAR</field>
       </fields>
       <libsource lib="VEB" part="LMR33630ADDAR" description=""/>
-      <property name="LCSC" value=""/>
+      <property name="LCSC" value="C841384"/>
       <property name="MPN" value="LMR33630ADDAR"/>
       <property name="Sheetname" value="m2"/>
       <property name="Sheetfile" value="vehicle_expansion_m2.kicad_sch"/>
@@ -921,8 +1004,11 @@
     <comp ref="C42">
       <value>4.7nF</value>
       <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <fields>
+        <field name="LCSC">C53987</field>
+      </fields>
       <libsource lib="VEB" part="P2_1_2" description=""/>
-      <property name="LCSC" value=""/>
+      <property name="LCSC" value="C53987"/>
       <property name="MPN" value=""/>
       <property name="Sheetname" value="can"/>
       <property name="Sheetfile" value="vehicle_expansion_can.kicad_sch"/>
@@ -960,8 +1046,11 @@
     <comp ref="C52">
       <value>4.7nF</value>
       <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <fields>
+        <field name="LCSC">C53987</field>
+      </fields>
       <libsource lib="VEB" part="P2_1_2" description=""/>
-      <property name="LCSC" value=""/>
+      <property name="LCSC" value="C53987"/>
       <property name="MPN" value=""/>
       <property name="Sheetname" value="can"/>
       <property name="Sheetfile" value="vehicle_expansion_can.kicad_sch"/>
@@ -1010,29 +1099,59 @@
       <sheetpath names="/can/" tstamps="/83c694d6-208b-5cc4-aaac-a2ccc93e409b/"/>
       <tstamps>8238e92c-6fab-58b1-a5ba-1203ae3621ff</tstamps>
     </comp>
+    <comp ref="C63">
+      <value>100nF</value>
+      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C1525</field>
+      </fields>
+      <libsource lib="VEB" part="P2_1_2" description=""/>
+      <property name="LCSC" value="C1525"/>
+      <property name="MPN" value=""/>
+      <property name="Sheetname" value="can"/>
+      <property name="Sheetfile" value="vehicle_expansion_can.kicad_sch"/>
+      <sheetpath names="/can/" tstamps="/83c694d6-208b-5cc4-aaac-a2ccc93e409b/"/>
+      <tstamps>b2e020de-5fc7-5e73-9fda-0e1d24e17d45</tstamps>
+    </comp>
+    <comp ref="C64">
+      <value>100nF</value>
+      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C1525</field>
+      </fields>
+      <libsource lib="VEB" part="P2_1_2" description=""/>
+      <property name="LCSC" value="C1525"/>
+      <property name="MPN" value=""/>
+      <property name="Sheetname" value="can"/>
+      <property name="Sheetfile" value="vehicle_expansion_can.kicad_sch"/>
+      <sheetpath names="/can/" tstamps="/83c694d6-208b-5cc4-aaac-a2ccc93e409b/"/>
+      <tstamps>593b48b3-4fdc-5453-b120-10206e6b9e10</tstamps>
+    </comp>
     <comp ref="D40">
-      <value>ESD CAN</value>
+      <value>PESD2CANFD24LT-QR</value>
       <footprint>Package_TO_SOT_SMD:SOT-23</footprint>
       <fields>
-        <field name="MPN">PESD2CANFD24LT-Q (확인 필요)</field>
+        <field name="LCSC">C6952426</field>
+        <field name="MPN">Nexperia PESD2CANFD24LT-QR</field>
       </fields>
-      <libsource lib="VEB" part="PESD2CANFD24LT_Q__확인_필요_" description=""/>
-      <property name="LCSC" value=""/>
-      <property name="MPN" value="PESD2CANFD24LT-Q (확인 필요)"/>
+      <libsource lib="VEB" part="Nexperia_PESD2CANFD24LT_" description=""/>
+      <property name="LCSC" value="C6952426"/>
+      <property name="MPN" value="Nexperia PESD2CANFD24LT-QR"/>
       <property name="Sheetname" value="can"/>
       <property name="Sheetfile" value="vehicle_expansion_can.kicad_sch"/>
       <sheetpath names="/can/" tstamps="/83c694d6-208b-5cc4-aaac-a2ccc93e409b/"/>
       <tstamps>ba671152-796e-5a63-8b87-83108ca14aa2</tstamps>
     </comp>
     <comp ref="D50">
-      <value>ESD CAN</value>
+      <value>PESD2CANFD24LT-QR</value>
       <footprint>Package_TO_SOT_SMD:SOT-23</footprint>
       <fields>
-        <field name="MPN">PESD2CANFD24LT-Q (확인 필요)</field>
+        <field name="LCSC">C6952426</field>
+        <field name="MPN">Nexperia PESD2CANFD24LT-QR</field>
       </fields>
-      <libsource lib="VEB" part="PESD2CANFD24LT_Q__확인_필요_" description=""/>
-      <property name="LCSC" value=""/>
-      <property name="MPN" value="PESD2CANFD24LT-Q (확인 필요)"/>
+      <libsource lib="VEB" part="Nexperia_PESD2CANFD24LT_" description=""/>
+      <property name="LCSC" value="C6952426"/>
+      <property name="MPN" value="Nexperia PESD2CANFD24LT-QR"/>
       <property name="Sheetname" value="can"/>
       <property name="Sheetfile" value="vehicle_expansion_can.kicad_sch"/>
       <sheetpath names="/can/" tstamps="/83c694d6-208b-5cc4-aaac-a2ccc93e409b/"/>
@@ -1063,8 +1182,11 @@
     <comp ref="R40">
       <value>60.4R</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="LCSC">C403298</field>
+      </fields>
       <libsource lib="VEB" part="P2_1_2" description=""/>
-      <property name="LCSC" value=""/>
+      <property name="LCSC" value="C403298"/>
       <property name="MPN" value=""/>
       <property name="Sheetname" value="can"/>
       <property name="Sheetfile" value="vehicle_expansion_can.kicad_sch"/>
@@ -1074,8 +1196,11 @@
     <comp ref="R41">
       <value>60.4R</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="LCSC">C403298</field>
+      </fields>
       <libsource lib="VEB" part="P2_1_2" description=""/>
-      <property name="LCSC" value=""/>
+      <property name="LCSC" value="C403298"/>
       <property name="MPN" value=""/>
       <property name="Sheetname" value="can"/>
       <property name="Sheetfile" value="vehicle_expansion_can.kicad_sch"/>
@@ -1085,8 +1210,11 @@
     <comp ref="R50">
       <value>60.4R</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="LCSC">C403298</field>
+      </fields>
       <libsource lib="VEB" part="P2_1_2" description=""/>
-      <property name="LCSC" value=""/>
+      <property name="LCSC" value="C403298"/>
       <property name="MPN" value=""/>
       <property name="Sheetname" value="can"/>
       <property name="Sheetfile" value="vehicle_expansion_can.kicad_sch"/>
@@ -1096,8 +1224,11 @@
     <comp ref="R51">
       <value>60.4R</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="LCSC">C403298</field>
+      </fields>
       <libsource lib="VEB" part="P2_1_2" description=""/>
-      <property name="LCSC" value=""/>
+      <property name="LCSC" value="C403298"/>
       <property name="MPN" value=""/>
       <property name="Sheetname" value="can"/>
       <property name="Sheetfile" value="vehicle_expansion_can.kicad_sch"/>
@@ -1131,6 +1262,76 @@
       <property name="Sheetfile" value="vehicle_expansion_can.kicad_sch"/>
       <sheetpath names="/can/" tstamps="/83c694d6-208b-5cc4-aaac-a2ccc93e409b/"/>
       <tstamps>c16c3dbd-2fce-5973-84e8-cbaa8d628f8d</tstamps>
+    </comp>
+    <comp ref="R62">
+      <value>10k</value>
+      <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C25744</field>
+      </fields>
+      <libsource lib="VEB" part="P2_1_2" description=""/>
+      <property name="LCSC" value="C25744"/>
+      <property name="MPN" value=""/>
+      <property name="Sheetname" value="can"/>
+      <property name="Sheetfile" value="vehicle_expansion_can.kicad_sch"/>
+      <sheetpath names="/can/" tstamps="/83c694d6-208b-5cc4-aaac-a2ccc93e409b/"/>
+      <tstamps>39954948-ba9a-5aa3-84db-8565673563c6</tstamps>
+    </comp>
+    <comp ref="R63">
+      <value>4.7k</value>
+      <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C25900</field>
+      </fields>
+      <libsource lib="VEB" part="P2_1_2" description=""/>
+      <property name="LCSC" value="C25900"/>
+      <property name="MPN" value=""/>
+      <property name="Sheetname" value="can"/>
+      <property name="Sheetfile" value="vehicle_expansion_can.kicad_sch"/>
+      <sheetpath names="/can/" tstamps="/83c694d6-208b-5cc4-aaac-a2ccc93e409b/"/>
+      <tstamps>d5d37f0c-1662-5538-b307-e0c80887d9ad</tstamps>
+    </comp>
+    <comp ref="R64">
+      <value>100k</value>
+      <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C25741</field>
+      </fields>
+      <libsource lib="VEB" part="P2_1_2" description=""/>
+      <property name="LCSC" value="C25741"/>
+      <property name="MPN" value=""/>
+      <property name="Sheetname" value="can"/>
+      <property name="Sheetfile" value="vehicle_expansion_can.kicad_sch"/>
+      <sheetpath names="/can/" tstamps="/83c694d6-208b-5cc4-aaac-a2ccc93e409b/"/>
+      <tstamps>280d80f0-94de-529c-a05b-7a484eb23ecb</tstamps>
+    </comp>
+    <comp ref="R65">
+      <value>100k</value>
+      <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C25741</field>
+      </fields>
+      <libsource lib="VEB" part="P2_1_2" description=""/>
+      <property name="LCSC" value="C25741"/>
+      <property name="MPN" value=""/>
+      <property name="Sheetname" value="can"/>
+      <property name="Sheetfile" value="vehicle_expansion_can.kicad_sch"/>
+      <sheetpath names="/can/" tstamps="/83c694d6-208b-5cc4-aaac-a2ccc93e409b/"/>
+      <tstamps>aa3814df-ef15-5f99-a909-ababba32a322</tstamps>
+    </comp>
+    <comp ref="R66">
+      <value>100k</value>
+      <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C25741</field>
+      </fields>
+      <libsource lib="VEB" part="P2_1_2" description=""/>
+      <property name="LCSC" value="C25741"/>
+      <property name="MPN" value=""/>
+      <property name="Sheetname" value="can"/>
+      <property name="Sheetfile" value="vehicle_expansion_can.kicad_sch"/>
+      <sheetpath names="/can/" tstamps="/83c694d6-208b-5cc4-aaac-a2ccc93e409b/"/>
+      <tstamps>2d97b002-b5b6-5a62-baa5-ecc085505b4d</tstamps>
     </comp>
     <comp ref="U40">
       <value>TCAN1044AVDRQ1</value>
@@ -1177,15 +1378,31 @@
       <sheetpath names="/can/" tstamps="/83c694d6-208b-5cc4-aaac-a2ccc93e409b/"/>
       <tstamps>ddee92d4-85d0-5349-a0c8-4bf0d88bb041</tstamps>
     </comp>
+    <comp ref="U61">
+      <value>SN74AXC4T774PWR</value>
+      <footprint>Package_SO:TSSOP-16_4.4x5mm_P0.65mm</footprint>
+      <fields>
+        <field name="LCSC">C1849453</field>
+        <field name="MPN">SN74AXC4T774PWR</field>
+      </fields>
+      <libsource lib="VEB" part="SN74AXC4T774PWR" description=""/>
+      <property name="LCSC" value="C1849453"/>
+      <property name="MPN" value="SN74AXC4T774PWR"/>
+      <property name="Sheetname" value="can"/>
+      <property name="Sheetfile" value="vehicle_expansion_can.kicad_sch"/>
+      <sheetpath names="/can/" tstamps="/83c694d6-208b-5cc4-aaac-a2ccc93e409b/"/>
+      <tstamps>68dacf09-7e16-5622-9677-53eb23c2afa8</tstamps>
+    </comp>
     <comp ref="Y1">
       <value>40MHz XO 3.3V</value>
       <footprint>Oscillator:Oscillator_SMD_Kyocera_KC2520Z-4Pin_2.5x2.0mm</footprint>
       <fields>
-        <field name="MPN">40MHz CMOS XO 2520, +-50ppm (확인 필요)</field>
+        <field name="LCSC">C669071</field>
+        <field name="MPN">YXC OT252040MJBA4SL 40 MHz 2520 XO (3.3 V option 확인 필요)</field>
       </fields>
-      <libsource lib="VEB" part="40MHz_CMOS_XO_2520____50" description=""/>
-      <property name="LCSC" value=""/>
-      <property name="MPN" value="40MHz CMOS XO 2520, +-50ppm (확인 필요)"/>
+      <libsource lib="VEB" part="YXC_OT252040MJBA4SL_40_M" description=""/>
+      <property name="LCSC" value="C669071"/>
+      <property name="MPN" value="YXC OT252040MJBA4SL 40 MHz 2520 XO (3.3 V option 확인 필요)"/>
       <property name="Sheetname" value="can"/>
       <property name="Sheetfile" value="vehicle_expansion_can.kicad_sch"/>
       <sheetpath names="/can/" tstamps="/83c694d6-208b-5cc4-aaac-a2ccc93e409b/"/>
@@ -1219,6 +1436,20 @@
       <sheetpath names="/imu/" tstamps="/112be492-5347-5226-afb2-ddf12c1f0bb2/"/>
       <tstamps>4120dc8d-bb38-5c88-9311-05deab475228</tstamps>
     </comp>
+    <comp ref="C72">
+      <value>100nF</value>
+      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C1525</field>
+      </fields>
+      <libsource lib="VEB" part="P2_1_2" description=""/>
+      <property name="LCSC" value="C1525"/>
+      <property name="MPN" value=""/>
+      <property name="Sheetname" value="imu"/>
+      <property name="Sheetfile" value="vehicle_expansion_imu.kicad_sch"/>
+      <sheetpath names="/imu/" tstamps="/112be492-5347-5226-afb2-ddf12c1f0bb2/"/>
+      <tstamps>a9cf7c59-7bc8-59ee-84ff-5510d9bf547b</tstamps>
+    </comp>
     <comp ref="R70">
       <value>10k</value>
       <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
@@ -1249,7 +1480,7 @@
     </comp>
     <comp ref="U70">
       <value>BMI088</value>
-      <footprint>VEB:Bosch_LGA-16_3x4.5mm_P0.5mm</footprint>
+      <footprint>VEB:Bosch_LGA-16_4.5x3mm_P0.5mm_ClockwisePinNumbering</footprint>
       <fields>
         <field name="LCSC">C194919</field>
         <field name="MPN">BMI088</field>
@@ -1307,23 +1538,55 @@
     <comp ref="C83">
       <value>47pF</value>
       <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C1567</field>
+      </fields>
       <libsource lib="VEB" part="P2_1_2" description=""/>
-      <property name="LCSC" value=""/>
+      <property name="LCSC" value="C1567"/>
       <property name="MPN" value=""/>
       <property name="Sheetname" value="gnss"/>
       <property name="Sheetfile" value="vehicle_expansion_gnss.kicad_sch"/>
       <sheetpath names="/gnss/" tstamps="/5a57e9eb-3b38-5d59-b48d-c253b7c53173/"/>
       <tstamps>ff9da282-d9c2-5c09-a69d-2b53cef2eca8</tstamps>
     </comp>
+    <comp ref="C84">
+      <value>100nF</value>
+      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C1525</field>
+      </fields>
+      <libsource lib="VEB" part="P2_1_2" description=""/>
+      <property name="LCSC" value="C1525"/>
+      <property name="MPN" value=""/>
+      <property name="Sheetname" value="gnss"/>
+      <property name="Sheetfile" value="vehicle_expansion_gnss.kicad_sch"/>
+      <sheetpath names="/gnss/" tstamps="/5a57e9eb-3b38-5d59-b48d-c253b7c53173/"/>
+      <tstamps>6a4231f5-9ac6-580e-8752-e52e8f5803ed</tstamps>
+    </comp>
+    <comp ref="C85">
+      <value>100nF</value>
+      <footprint>Capacitor_SMD:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C1525</field>
+      </fields>
+      <libsource lib="VEB" part="P2_1_2" description=""/>
+      <property name="LCSC" value="C1525"/>
+      <property name="MPN" value=""/>
+      <property name="Sheetname" value="gnss"/>
+      <property name="Sheetfile" value="vehicle_expansion_gnss.kicad_sch"/>
+      <sheetpath names="/gnss/" tstamps="/5a57e9eb-3b38-5d59-b48d-c253b7c53173/"/>
+      <tstamps>9f73cf10-71e4-5bed-a103-ca7496da9f01</tstamps>
+    </comp>
     <comp ref="J4">
       <value>U.FL GNSS</value>
       <footprint>Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical</footprint>
       <fields>
-        <field name="MPN">Hirose U.FL-R-SMT-1</field>
+        <field name="LCSC">C88373</field>
+        <field name="MPN">Hirose U.FL-R-SMT-1(10)</field>
       </fields>
       <libsource lib="VEB" part="P2_SIG_GND" description=""/>
-      <property name="LCSC" value=""/>
-      <property name="MPN" value="Hirose U.FL-R-SMT-1"/>
+      <property name="LCSC" value="C88373"/>
+      <property name="MPN" value="Hirose U.FL-R-SMT-1(10)"/>
       <property name="Sheetname" value="gnss"/>
       <property name="Sheetfile" value="vehicle_expansion_gnss.kicad_sch"/>
       <sheetpath names="/gnss/" tstamps="/5a57e9eb-3b38-5d59-b48d-c253b7c53173/"/>
@@ -1333,11 +1596,12 @@
       <value>47nH</value>
       <footprint>Inductor_SMD:L_0402_1005Metric</footprint>
       <fields>
-        <field name="MPN">Murata LQG15HS47NJ02 (확인 필요)</field>
+        <field name="LCSC">C97998</field>
+        <field name="MPN">Murata LQG15HS47NJ02D</field>
       </fields>
       <libsource lib="VEB" part="P2_1_2" description=""/>
-      <property name="LCSC" value=""/>
-      <property name="MPN" value="Murata LQG15HS47NJ02 (확인 필요)"/>
+      <property name="LCSC" value="C97998"/>
+      <property name="MPN" value="Murata LQG15HS47NJ02D"/>
       <property name="Sheetname" value="gnss"/>
       <property name="Sheetfile" value="vehicle_expansion_gnss.kicad_sch"/>
       <sheetpath names="/gnss/" tstamps="/5a57e9eb-3b38-5d59-b48d-c253b7c53173/"/>
@@ -1346,13 +1610,30 @@
     <comp ref="R80">
       <value>47R 1206</value>
       <footprint>Resistor_SMD:R_1206_3216Metric</footprint>
+      <fields>
+        <field name="LCSC">C17969</field>
+      </fields>
       <libsource lib="VEB" part="P2_1_2" description=""/>
-      <property name="LCSC" value=""/>
+      <property name="LCSC" value="C17969"/>
       <property name="MPN" value=""/>
       <property name="Sheetname" value="gnss"/>
       <property name="Sheetfile" value="vehicle_expansion_gnss.kicad_sch"/>
       <sheetpath names="/gnss/" tstamps="/5a57e9eb-3b38-5d59-b48d-c253b7c53173/"/>
       <tstamps>e8a318ca-b364-51a4-9b5b-01e5803f277c</tstamps>
+    </comp>
+    <comp ref="R82">
+      <value>100k</value>
+      <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C25741</field>
+      </fields>
+      <libsource lib="VEB" part="P2_1_2" description=""/>
+      <property name="LCSC" value="C25741"/>
+      <property name="MPN" value=""/>
+      <property name="Sheetname" value="gnss"/>
+      <property name="Sheetfile" value="vehicle_expansion_gnss.kicad_sch"/>
+      <sheetpath names="/gnss/" tstamps="/5a57e9eb-3b38-5d59-b48d-c253b7c53173/"/>
+      <tstamps>89d438d9-1f30-59fb-baf3-e2b1ddf3f0be</tstamps>
     </comp>
     <comp ref="TP1">
       <value>TP</value>
@@ -1392,6 +1673,21 @@
       <property name="Sheetfile" value="vehicle_expansion_gnss.kicad_sch"/>
       <sheetpath names="/gnss/" tstamps="/5a57e9eb-3b38-5d59-b48d-c253b7c53173/"/>
       <tstamps>ab4d98b6-0593-5c90-a2ef-8190e8602804</tstamps>
+    </comp>
+    <comp ref="U81">
+      <value>SN74AXC4T774PWR</value>
+      <footprint>Package_SO:TSSOP-16_4.4x5mm_P0.65mm</footprint>
+      <fields>
+        <field name="LCSC">C1849453</field>
+        <field name="MPN">SN74AXC4T774PWR</field>
+      </fields>
+      <libsource lib="VEB" part="SN74AXC4T774PWR_2" description=""/>
+      <property name="LCSC" value="C1849453"/>
+      <property name="MPN" value="SN74AXC4T774PWR"/>
+      <property name="Sheetname" value="gnss"/>
+      <property name="Sheetfile" value="vehicle_expansion_gnss.kicad_sch"/>
+      <sheetpath names="/gnss/" tstamps="/5a57e9eb-3b38-5d59-b48d-c253b7c53173/"/>
+      <tstamps>81afb740-0689-54d4-bffa-c4d4f7dc4cfe</tstamps>
     </comp>
     <comp ref="C90">
       <value>10uF</value>
@@ -1464,10 +1760,13 @@
       <tstamps>e6ba3a98-b4d7-5f31-bee5-e7693ed4b1eb</tstamps>
     </comp>
     <comp ref="R90">
-      <value>0R</value>
+      <value>10k</value>
       <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C25744</field>
+      </fields>
       <libsource lib="VEB" part="P2_1_2" description=""/>
-      <property name="LCSC" value=""/>
+      <property name="LCSC" value="C25744"/>
       <property name="MPN" value=""/>
       <property name="Sheetname" value="usb"/>
       <property name="Sheetfile" value="vehicle_expansion_usb.kicad_sch"/>
@@ -1475,22 +1774,27 @@
       <tstamps>a0079656-1d9a-56c4-b4de-14b292c3bf62</tstamps>
     </comp>
     <comp ref="R91">
-      <value>0R</value>
+      <value>100k</value>
       <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C25741</field>
+      </fields>
       <libsource lib="VEB" part="P2_1_2" description=""/>
-      <property name="LCSC" value=""/>
+      <property name="LCSC" value="C25741"/>
       <property name="MPN" value=""/>
       <property name="Sheetname" value="usb"/>
       <property name="Sheetfile" value="vehicle_expansion_usb.kicad_sch"/>
-      <property name="dnp"/>
       <sheetpath names="/usb/" tstamps="/a00f9d1f-78ee-58f2-9d1f-0237428f7858/"/>
       <tstamps>49db997a-a3d5-5e45-b56f-9b08b676979c</tstamps>
     </comp>
     <comp ref="R92">
       <value>4.7k 1%</value>
       <footprint>Resistor_SMD:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="LCSC">C25900</field>
+      </fields>
       <libsource lib="VEB" part="P2_1_2" description=""/>
-      <property name="LCSC" value=""/>
+      <property name="LCSC" value="C25900"/>
       <property name="MPN" value=""/>
       <property name="Sheetname" value="usb"/>
       <property name="Sheetfile" value="vehicle_expansion_usb.kicad_sch"/>
@@ -1606,6 +1910,30 @@
       <property name="exclude_from_bom"/>
       <sheetpath names="/misc/" tstamps="/e9904dbc-8952-54b7-af1f-eaeffff3c876/"/>
       <tstamps>4baea2a4-b620-5066-9fae-aa2f4d377f6d</tstamps>
+    </comp>
+    <comp ref="FID4">
+      <value>Fiducial</value>
+      <footprint>Fiducial:Fiducial_1mm_Mask2mm</footprint>
+      <libsource lib="VEB" part="P2_" description=""/>
+      <property name="LCSC" value=""/>
+      <property name="MPN" value=""/>
+      <property name="Sheetname" value="misc"/>
+      <property name="Sheetfile" value="vehicle_expansion_misc.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <sheetpath names="/misc/" tstamps="/e9904dbc-8952-54b7-af1f-eaeffff3c876/"/>
+      <tstamps>1fde49d2-c70b-508e-9957-bada55a02e38</tstamps>
+    </comp>
+    <comp ref="FID5">
+      <value>Fiducial</value>
+      <footprint>Fiducial:Fiducial_1mm_Mask2mm</footprint>
+      <libsource lib="VEB" part="P2_" description=""/>
+      <property name="LCSC" value=""/>
+      <property name="MPN" value=""/>
+      <property name="Sheetname" value="misc"/>
+      <property name="Sheetfile" value="vehicle_expansion_misc.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <sheetpath names="/misc/" tstamps="/e9904dbc-8952-54b7-af1f-eaeffff3c876/"/>
+      <tstamps>80d206f5-242c-5ac4-87db-1a9ec87baa04</tstamps>
     </comp>
     <comp ref="H1">
       <value>M2.5 hole</value>
@@ -1766,33 +2094,6 @@
         <pin num="3" name="D" type="passive"/>
       </pins>
     </libpart>
-    <libpart lib="VEB" part="40MHz_CMOS_XO_2520____50">
-      <docs>~</docs>
-      <fields>
-        <field name="Reference">U</field>
-        <field name="Value">40MHz_CMOS_XO_2520____50</field>
-        <field name="Datasheet">~</field>
-      </fields>
-      <pins>
-        <pin num="1" name="OE" type="input"/>
-        <pin num="2" name="GND" type="power_in"/>
-        <pin num="3" name="OUT" type="output"/>
-        <pin num="4" name="VDD" type="power_in"/>
-      </pins>
-    </libpart>
-    <libpart lib="VEB" part="60V_N_FET_DPAK__Rds_10mR">
-      <docs>~</docs>
-      <fields>
-        <field name="Reference">U</field>
-        <field name="Value">60V_N_FET_DPAK__Rds_10mR</field>
-        <field name="Datasheet">~</field>
-      </fields>
-      <pins>
-        <pin num="1" name="G" type="input"/>
-        <pin num="2" name="D" type="passive"/>
-        <pin num="3" name="S" type="passive"/>
-      </pins>
-    </libpart>
     <libpart lib="VEB" part="AP22615AWU_7">
       <docs>~</docs>
       <fields>
@@ -1826,12 +2127,12 @@
         <pin num="7" name="PS" type="input"/>
         <pin num="8" name="SCK" type="input"/>
         <pin num="9" name="SDI" type="input"/>
-        <pin num="10" name="SDO2" type="output"/>
+        <pin num="10" name="SDO2" type="tri_state"/>
         <pin num="11" name="VDDIO" type="power_in"/>
         <pin num="12" name="INT3" type="output"/>
         <pin num="13" name="INT4" type="output"/>
         <pin num="14" name="CSB1" type="input"/>
-        <pin num="15" name="SDO1" type="output"/>
+        <pin num="15" name="SDO1" type="tri_state"/>
         <pin num="16" name="INT1" type="output"/>
       </pins>
     </libpart>
@@ -1926,6 +2227,19 @@
         <pin num="MH1" name="NPTH" type="passive"/>
       </pins>
     </libpart>
+    <libpart lib="VEB" part="IPD50N06S4L_12_VB__VBsem">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">IPD50N06S4L_12_VB__VBsem</field>
+        <field name="Datasheet">~</field>
+      </fields>
+      <pins>
+        <pin num="1" name="G" type="input"/>
+        <pin num="2" name="D" type="power_out"/>
+        <pin num="3" name="S" type="passive"/>
+      </pins>
+    </libpart>
     <libpart lib="VEB" part="LM74700QDBVRQ1">
       <docs>~</docs>
       <fields>
@@ -1939,7 +2253,7 @@
         <pin num="3" name="EN" type="input"/>
         <pin num="4" name="CATHODE" type="passive"/>
         <pin num="5" name="GATE" type="output"/>
-        <pin num="6" name="ANODE" type="power_in"/>
+        <pin num="6" name="ANODE" type="passive"/>
       </pins>
     </libpart>
     <libpart lib="VEB" part="LMR33630ADDAR">
@@ -2013,6 +2327,19 @@
         <pin num="14" name="VDD" type="power_in"/>
       </pins>
     </libpart>
+    <libpart lib="VEB" part="MMBT3904">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">MMBT3904</field>
+        <field name="Datasheet">~</field>
+      </fields>
+      <pins>
+        <pin num="1" name="B" type="input"/>
+        <pin num="2" name="E" type="passive"/>
+        <pin num="3" name="C" type="passive"/>
+      </pins>
+    </libpart>
     <libpart lib="VEB" part="Molex_105309_1202">
       <docs>~</docs>
       <fields>
@@ -2064,6 +2391,19 @@
         <pin num="8" name="SSTX-" type="input"/>
         <pin num="9" name="SSTX+" type="input"/>
         <pin num="10" name="SHIELD" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="VEB" part="Nexperia_PESD2CANFD24LT_">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">Nexperia_PESD2CANFD24LT_</field>
+        <field name="Datasheet">~</field>
+      </fields>
+      <pins>
+        <pin num="1" name="K1" type="passive"/>
+        <pin num="2" name="K2" type="passive"/>
+        <pin num="3" name="A" type="passive"/>
       </pins>
     </libpart>
     <libpart lib="VEB" part="P2_">
@@ -2156,17 +2496,56 @@
         <pin num="2" name="-" type="passive"/>
       </pins>
     </libpart>
-    <libpart lib="VEB" part="PESD2CANFD24LT_Q__확인_필요_">
+    <libpart lib="VEB" part="SN74AXC4T774PWR">
       <docs>~</docs>
       <fields>
         <field name="Reference">U</field>
-        <field name="Value">PESD2CANFD24LT_Q__확인_필요_</field>
+        <field name="Value">SN74AXC4T774PWR</field>
         <field name="Datasheet">~</field>
       </fields>
       <pins>
-        <pin num="1" name="K1" type="passive"/>
-        <pin num="2" name="K2" type="passive"/>
-        <pin num="3" name="A" type="passive"/>
+        <pin num="1" name="DIR1" type="input"/>
+        <pin num="2" name="DIR2" type="input"/>
+        <pin num="3" name="A1" type="input"/>
+        <pin num="4" name="A2" type="input"/>
+        <pin num="5" name="A3" type="input"/>
+        <pin num="6" name="A4" type="output"/>
+        <pin num="7" name="DIR3" type="input"/>
+        <pin num="8" name="DIR4" type="input"/>
+        <pin num="9" name="OE" type="input"/>
+        <pin num="10" name="GND" type="power_in"/>
+        <pin num="11" name="B4" type="input"/>
+        <pin num="12" name="B3" type="output"/>
+        <pin num="13" name="B2" type="output"/>
+        <pin num="14" name="B1" type="output"/>
+        <pin num="15" name="VCCB" type="power_in"/>
+        <pin num="16" name="VCCA" type="power_in"/>
+      </pins>
+    </libpart>
+    <libpart lib="VEB" part="SN74AXC4T774PWR_2">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">SN74AXC4T774PWR_2</field>
+        <field name="Datasheet">~</field>
+      </fields>
+      <pins>
+        <pin num="1" name="DIR1" type="input"/>
+        <pin num="2" name="DIR2" type="input"/>
+        <pin num="3" name="A1" type="input"/>
+        <pin num="4" name="A2" type="output"/>
+        <pin num="5" name="A3" type="output"/>
+        <pin num="6" name="A4" type="output"/>
+        <pin num="7" name="DIR3" type="input"/>
+        <pin num="8" name="DIR4" type="input"/>
+        <pin num="9" name="OE" type="input"/>
+        <pin num="10" name="GND" type="power_in"/>
+        <pin num="11" name="B4" type="input"/>
+        <pin num="12" name="B3" type="input"/>
+        <pin num="13" name="B2" type="input"/>
+        <pin num="14" name="B1" type="output"/>
+        <pin num="15" name="VCCB" type="power_in"/>
+        <pin num="16" name="VCCA" type="power_in"/>
       </pins>
     </libpart>
     <libpart lib="VEB" part="TCAN1044AVDRQ1">
@@ -2187,11 +2566,11 @@
         <pin num="8" name="STB" type="input"/>
       </pins>
     </libpart>
-    <libpart lib="VEB" part="TE_1_2199230_5">
+    <libpart lib="VEB" part="TE_1_2199230_6">
       <docs>~</docs>
       <fields>
         <field name="Reference">U</field>
-        <field name="Value">TE_1_2199230_5</field>
+        <field name="Value">TE_1_2199230_6</field>
         <field name="Datasheet">~</field>
       </fields>
       <pins>
@@ -2286,58 +2665,109 @@
         <pin num="10" name="NC" type="passive"/>
       </pins>
     </libpart>
-    <libpart lib="VEB" part="URB2415LD_60WR3">
+    <libpart lib="VEB" part="Traco_TEN_60_2413WIN__2n">
       <docs>~</docs>
       <fields>
         <field name="Reference">U</field>
-        <field name="Value">URB2415LD_60WR3</field>
+        <field name="Value">Traco_TEN_60_2413WIN__2n</field>
         <field name="Datasheet">~</field>
       </fields>
       <pins>
         <pin num="1" name="+Vin" type="power_in"/>
         <pin num="2" name="-Vin" type="power_in"/>
-        <pin num="3" name="Ctrl" type="input"/>
-        <pin num="4" name="+Vo" type="power_out"/>
-        <pin num="5" name="Trim" type="passive"/>
-        <pin num="6" name="-Vo" type="power_in"/>
+        <pin num="3" name="Remote" type="input"/>
+        <pin num="4" name="+Vout" type="power_out"/>
+        <pin num="5" name="-Vout" type="power_in"/>
+        <pin num="6" name="Trim" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="VEB" part="XC6206P182MR__UMW_">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">XC6206P182MR__UMW_</field>
+        <field name="Datasheet">~</field>
+      </fields>
+      <pins>
+        <pin num="1" name="VSS" type="power_in"/>
+        <pin num="2" name="VOUT" type="power_out"/>
+        <pin num="3" name="VIN" type="power_in"/>
+      </pins>
+    </libpart>
+    <libpart lib="VEB" part="YXC_OT252040MJBA4SL_40_M">
+      <docs>~</docs>
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">YXC_OT252040MJBA4SL_40_M</field>
+        <field name="Datasheet">~</field>
+      </fields>
+      <pins>
+        <pin num="1" name="OE" type="input"/>
+        <pin num="2" name="GND" type="power_in"/>
+        <pin num="3" name="OUT" type="output"/>
+        <pin num="4" name="VDD" type="power_in"/>
       </pins>
     </libpart>
   </libparts>
   <libraries/>
   <nets>
-    <net code="1" name="3V3">
+    <net code="1" name="1V8">
+      <node ref="C11" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="C63" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="C71" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="C84" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R4" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R62" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R63" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R70" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R71" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R82" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="U4" pin="2" pinfunction="VOUT" pintype="power_out"/>
+      <node ref="U61" pin="1" pinfunction="DIR1" pintype="input"/>
+      <node ref="U61" pin="16" pinfunction="VCCA" pintype="power_in"/>
+      <node ref="U61" pin="2" pinfunction="DIR2" pintype="input"/>
+      <node ref="U61" pin="7" pinfunction="DIR3" pintype="input"/>
+      <node ref="U70" pin="11" pinfunction="VDDIO" pintype="power_in"/>
+      <node ref="U81" pin="1" pinfunction="DIR1" pintype="input"/>
+      <node ref="U81" pin="16" pinfunction="VCCA" pintype="power_in"/>
+    </net>
+    <net code="2" name="3V3">
+      <node ref="C10" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C41" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C51" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C60" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C61" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C62" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="C64" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C70" pin="1" pinfunction="1" pintype="passive"/>
-      <node ref="C71" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="C72" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C8" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C80" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C81" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="C85" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="P1" pin="67" pinfunction="3V3" pintype="power_out"/>
       <node ref="P1" pin="69" pinfunction="3V3" pintype="passive"/>
-      <node ref="R4" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R60" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R61" pin="1" pinfunction="1" pintype="passive"/>
-      <node ref="R70" pin="1" pinfunction="1" pintype="passive"/>
-      <node ref="R71" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R8" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R90" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R93" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="TP13" pin="1" pinfunction="TP" pintype="passive"/>
+      <node ref="U3" pin="3" pinfunction="EN" pintype="input"/>
+      <node ref="U4" pin="3" pinfunction="VIN" pintype="power_in"/>
       <node ref="U40" pin="5" pinfunction="VIO" pintype="power_in"/>
       <node ref="U50" pin="5" pinfunction="VIO" pintype="power_in"/>
       <node ref="U60" pin="14" pinfunction="VDD" pintype="power_in"/>
-      <node ref="U70" pin="11" pinfunction="VDDIO" pintype="power_in"/>
+      <node ref="U61" pin="15" pinfunction="VCCB" pintype="power_in"/>
       <node ref="U70" pin="3" pinfunction="VDD" pintype="power_in"/>
       <node ref="U80" pin="6" pinfunction="V_BCKP" pintype="power_in"/>
       <node ref="U80" pin="7" pinfunction="VCC_IO" pintype="power_in"/>
       <node ref="U80" pin="8" pinfunction="VCC" pintype="power_in"/>
+      <node ref="U81" pin="15" pinfunction="VCCB" pintype="power_in"/>
       <node ref="Y1" pin="1" pinfunction="OE" pintype="input"/>
       <node ref="Y1" pin="4" pinfunction="VDD" pintype="power_in"/>
     </net>
-    <net code="2" name="3V3_M2">
+    <net code="3" name="3V3_M2">
       <node ref="C35" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C36" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C37" pin="1" pinfunction="1" pintype="passive"/>
@@ -2355,23 +2785,21 @@
       <node ref="L1" pin="2" pinfunction="2" pintype="power_out"/>
       <node ref="R30" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R32" pin="1" pinfunction="1" pintype="passive"/>
-      <node ref="R33" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="TP12" pin="1" pinfunction="TP" pintype="passive"/>
     </net>
-    <net code="3" name="5V">
+    <net code="4" name="5V">
       <node ref="C40" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C50" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C9" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C90" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="P1" pin="77" pinfunction="5V" pintype="power_out"/>
       <node ref="P1" pin="79" pinfunction="5V" pintype="passive"/>
-      <node ref="R90" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="TP14" pin="1" pinfunction="TP" pintype="passive"/>
       <node ref="U40" pin="3" pinfunction="VCC" pintype="power_in"/>
       <node ref="U50" pin="3" pinfunction="VCC" pintype="power_in"/>
       <node ref="U90" pin="6" pinfunction="IN" pintype="power_in"/>
     </net>
-    <net code="4" name="15V">
+    <net code="5" name="15V">
       <node ref="C30" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C31" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C32" pin="1" pinfunction="1" pintype="passive"/>
@@ -2379,108 +2807,111 @@
       <node ref="C6" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="J2" pin="1" pinfunction="15V" pintype="passive"/>
       <node ref="TP11" pin="1" pinfunction="TP" pintype="passive"/>
-      <node ref="U2" pin="4" pinfunction="+Vo" pintype="power_out"/>
+      <node ref="U2" pin="4" pinfunction="+Vout" pintype="power_out"/>
       <node ref="U3" pin="2" pinfunction="VIN" pintype="power_in"/>
-      <node ref="U3" pin="3" pinfunction="EN" pintype="input"/>
     </net>
-    <net code="5" name="ANT">
+    <net code="6" name="ANT">
       <node ref="C83" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="J4" pin="1" pinfunction="SIG" pintype="passive"/>
       <node ref="L80" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="6" name="ANT_BIAS">
+    <net code="7" name="ANT_BIAS">
       <node ref="C82" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="L80" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R80" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="7" name="BUCK_BOOT">
+    <net code="8" name="BUCK_BOOT">
       <node ref="C33" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U3" pin="7" pinfunction="BOOT" pintype="passive"/>
     </net>
-    <net code="8" name="BUCK_FB">
+    <net code="9" name="BUCK_FB">
       <node ref="R30" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R31" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U3" pin="5" pinfunction="FB" pintype="input"/>
     </net>
-    <net code="9" name="BUCK_SW">
+    <net code="10" name="BUCK_SW">
       <node ref="C33" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="L1" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U3" pin="8" pinfunction="SW" pintype="power_out"/>
     </net>
-    <net code="10" name="BUCK_VCC">
+    <net code="11" name="BUCK_VCC">
       <node ref="C34" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U3" pin="6" pinfunction="VCC" pintype="power_out"/>
     </net>
-    <net code="11" name="CAN0_H">
+    <net code="12" name="CAN0_H">
       <node ref="D40" pin="1" pinfunction="K1" pintype="passive"/>
       <node ref="J1" pin="4" pinfunction="CAN0_H" pintype="passive"/>
       <node ref="JP0" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U40" pin="7" pinfunction="CANH" pintype="bidirectional"/>
     </net>
-    <net code="12" name="CAN0_HT">
+    <net code="13" name="CAN0_HT">
       <node ref="JP0" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R40" pin="1" pinfunction="1" pintype="passive"/>
     </net>
-    <net code="13" name="CAN0_L">
+    <net code="14" name="CAN0_L">
       <node ref="D40" pin="2" pinfunction="K2" pintype="passive"/>
       <node ref="J1" pin="9" pinfunction="CAN0_L" pintype="passive"/>
       <node ref="R41" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U40" pin="6" pinfunction="CANL" pintype="bidirectional"/>
     </net>
-    <net code="14" name="CAN0_MID">
+    <net code="15" name="CAN0_MID">
       <node ref="C42" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R40" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R41" pin="1" pinfunction="1" pintype="passive"/>
     </net>
-    <net code="15" name="CAN0_RXD">
+    <net code="16" name="CAN0_RXD">
       <node ref="P1" pin="68" pinfunction="CAN_RX" pintype="passive"/>
       <node ref="U40" pin="4" pinfunction="RXD" pintype="output"/>
     </net>
-    <net code="16" name="CAN0_TXD">
+    <net code="17" name="CAN0_TXD">
       <node ref="P1" pin="70" pinfunction="CAN_TX" pintype="passive"/>
       <node ref="U40" pin="1" pinfunction="TXD" pintype="input"/>
     </net>
-    <net code="17" name="CAN1_H">
+    <net code="18" name="CAN1_H">
       <node ref="D50" pin="1" pinfunction="K1" pintype="passive"/>
       <node ref="J1" pin="5" pinfunction="CAN1_H" pintype="passive"/>
       <node ref="JP1" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U50" pin="7" pinfunction="CANH" pintype="bidirectional"/>
     </net>
-    <net code="18" name="CAN1_HT">
+    <net code="19" name="CAN1_HT">
       <node ref="JP1" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R50" pin="1" pinfunction="1" pintype="passive"/>
     </net>
-    <net code="19" name="CAN1_L">
+    <net code="20" name="CAN1_L">
       <node ref="D50" pin="2" pinfunction="K2" pintype="passive"/>
       <node ref="J1" pin="10" pinfunction="CAN1_L" pintype="passive"/>
       <node ref="R51" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U50" pin="6" pinfunction="CANL" pintype="bidirectional"/>
     </net>
-    <net code="20" name="CAN1_MID">
+    <net code="21" name="CAN1_MID">
       <node ref="C52" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R50" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R51" pin="1" pinfunction="1" pintype="passive"/>
     </net>
-    <net code="21" name="CAN1_RXD">
+    <net code="22" name="CAN1_RXD">
       <node ref="U50" pin="4" pinfunction="RXD" pintype="output"/>
       <node ref="U60" pin="2" pinfunction="RXCAN" pintype="input"/>
     </net>
-    <net code="22" name="CAN1_TXD">
+    <net code="23" name="CAN1_TXD">
       <node ref="U50" pin="1" pinfunction="TXD" pintype="input"/>
       <node ref="U60" pin="1" pinfunction="TXCAN" pintype="output"/>
     </net>
-    <net code="23" name="DCDC_CTRL">
+    <net code="24" name="DCDC_CTRL">
       <node ref="Q2" pin="3" pinfunction="D" pintype="passive"/>
-      <node ref="U2" pin="3" pinfunction="Ctrl" pintype="input"/>
+      <node ref="U2" pin="3" pinfunction="Remote" pintype="input"/>
     </net>
-    <net code="24" name="EN_N">
+    <net code="25" name="EN_N">
+      <node ref="C12" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="D3" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="Q2" pin="1" pinfunction="G" pintype="input"/>
       <node ref="Q3" pin="3" pinfunction="D" pintype="passive"/>
-      <node ref="Q5" pin="3" pinfunction="D" pintype="passive"/>
+      <node ref="Q5" pin="3" pinfunction="C" pintype="passive"/>
       <node ref="R1" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="25" name="GND">
+    <net code="26" name="GND">
+      <node ref="C10" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C11" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C12" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C2" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C3" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C30" pin="2" pinfunction="2" pintype="passive"/>
@@ -2504,13 +2935,18 @@
       <node ref="C60" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C61" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C62" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C63" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C64" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C7" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C70" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C71" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C72" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C8" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C80" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C81" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C82" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C84" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C85" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C9" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C90" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C91" pin="2" pinfunction="2" pintype="passive"/>
@@ -2579,29 +3015,39 @@
       <node ref="Q2" pin="2" pinfunction="S" pintype="passive"/>
       <node ref="Q3" pin="2" pinfunction="S" pintype="passive"/>
       <node ref="Q4" pin="2" pinfunction="S" pintype="passive"/>
-      <node ref="Q5" pin="2" pinfunction="S" pintype="passive"/>
+      <node ref="Q5" pin="2" pinfunction="E" pintype="passive"/>
       <node ref="R3" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R31" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R6" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R64" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R65" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R66" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R91" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R92" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="TP15" pin="1" pinfunction="TP" pintype="passive"/>
       <node ref="U1" pin="2" pinfunction="GND" pintype="power_in"/>
       <node ref="U2" pin="2" pinfunction="-Vin" pintype="power_in"/>
-      <node ref="U2" pin="6" pinfunction="-Vo" pintype="power_in"/>
+      <node ref="U2" pin="5" pinfunction="-Vout" pintype="power_in"/>
       <node ref="U3" pin="1" pinfunction="PGND" pintype="power_in"/>
       <node ref="U3" pin="9" pinfunction="EP" pintype="power_in"/>
+      <node ref="U4" pin="1" pinfunction="VSS" pintype="power_in"/>
       <node ref="U40" pin="2" pinfunction="GND" pintype="power_in"/>
       <node ref="U40" pin="8" pinfunction="STB" pintype="input"/>
       <node ref="U50" pin="2" pinfunction="GND" pintype="power_in"/>
       <node ref="U50" pin="8" pinfunction="STB" pintype="input"/>
       <node ref="U60" pin="7" pinfunction="VSS" pintype="power_in"/>
+      <node ref="U61" pin="10" pinfunction="GND" pintype="power_in"/>
+      <node ref="U61" pin="8" pinfunction="DIR4" pintype="input"/>
       <node ref="U70" pin="4" pinfunction="GNDA" pintype="power_in"/>
       <node ref="U70" pin="6" pinfunction="GNDIO" pintype="power_in"/>
       <node ref="U70" pin="7" pinfunction="PS" pintype="input"/>
       <node ref="U80" pin="1" pinfunction="GND" pintype="power_in"/>
       <node ref="U80" pin="10" pinfunction="GND" pintype="power_in"/>
       <node ref="U80" pin="12" pinfunction="GND" pintype="power_in"/>
+      <node ref="U81" pin="10" pinfunction="GND" pintype="power_in"/>
+      <node ref="U81" pin="2" pinfunction="DIR2" pintype="input"/>
+      <node ref="U81" pin="7" pinfunction="DIR3" pintype="input"/>
+      <node ref="U81" pin="8" pinfunction="DIR4" pintype="input"/>
       <node ref="U90" pin="2" pinfunction="GND" pintype="power_in"/>
       <node ref="U91" pin="3" pinfunction="GND" pintype="power_in"/>
       <node ref="U91" pin="8" pinfunction="GND" pintype="power_in"/>
@@ -2609,32 +3055,44 @@
       <node ref="U92" pin="8" pinfunction="GND" pintype="power_in"/>
       <node ref="Y1" pin="2" pinfunction="GND" pintype="power_in"/>
     </net>
-    <net code="26" name="GNSS_PPS">
+    <net code="27" name="GNSS_PPS">
       <node ref="P1" pin="40" pinfunction="GPIO12" pintype="passive"/>
-      <node ref="U80" pin="4" pinfunction="TIMEPULSE" pintype="output"/>
+      <node ref="U81" pin="5" pinfunction="A3" pintype="output"/>
     </net>
-    <net code="27" name="GNSS_RF">
+    <net code="28" name="GNSS_PPS_3V3">
+      <node ref="U80" pin="4" pinfunction="TIMEPULSE" pintype="output"/>
+      <node ref="U81" pin="12" pinfunction="B3" pintype="input"/>
+    </net>
+    <net code="29" name="GNSS_RF">
       <node ref="C83" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U80" pin="11" pinfunction="RF_IN" pintype="input"/>
     </net>
-    <net code="28" name="GNSS_RST_N">
+    <net code="30" name="GNSS_RST_N">
       <node ref="TP1" pin="1" pinfunction="TP" pintype="passive"/>
       <node ref="U80" pin="9" pinfunction="~{RESET}" pintype="input"/>
     </net>
-    <net code="29" name="GNSS_SAFEBOOT_N">
+    <net code="31" name="GNSS_RXD_3V3">
+      <node ref="U80" pin="3" pinfunction="RXD" pintype="input"/>
+      <node ref="U81" pin="14" pinfunction="B1" pintype="output"/>
+    </net>
+    <net code="32" name="GNSS_SAFEBOOT_N">
       <node ref="TP2" pin="1" pinfunction="TP" pintype="passive"/>
       <node ref="U80" pin="18" pinfunction="~{SAFEBOOT}" pintype="input"/>
     </net>
-    <net code="30" name="GNSS_VCCRF">
+    <net code="33" name="GNSS_TXD_3V3">
+      <node ref="U80" pin="2" pinfunction="TXD" pintype="output"/>
+      <node ref="U81" pin="13" pinfunction="B2" pintype="input"/>
+    </net>
+    <net code="34" name="GNSS_VCCRF">
       <node ref="R80" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U80" pin="14" pinfunction="VCC_RF" pintype="power_out"/>
     </net>
-    <net code="31" name="HOLD_G">
-      <node ref="Q5" pin="1" pinfunction="G" pintype="input"/>
+    <net code="35" name="HOLD_G">
+      <node ref="Q5" pin="1" pinfunction="B" pintype="input"/>
       <node ref="R5" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R6" pin="1" pinfunction="1" pintype="passive"/>
     </net>
-    <net code="32" name="IGN_DIV">
+    <net code="36" name="IGN_DIV">
       <node ref="C7" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="D4" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="Q3" pin="1" pinfunction="G" pintype="input"/>
@@ -2642,205 +3100,229 @@
       <node ref="R2" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R3" pin="1" pinfunction="1" pintype="passive"/>
     </net>
-    <net code="33" name="IGN_IN">
+    <net code="37" name="IGN_IN">
       <node ref="J1" pin="3" pinfunction="IGN" pintype="passive"/>
       <node ref="R2" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R7" pin="1" pinfunction="1" pintype="passive"/>
     </net>
-    <net code="34" name="IGN_SENSE_N">
+    <net code="38" name="IGN_SENSE_N">
       <node ref="P1" pin="35" pinfunction="GPIO09" pintype="passive"/>
       <node ref="Q4" pin="3" pinfunction="D" pintype="passive"/>
       <node ref="R4" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="TP17" pin="1" pinfunction="TP" pintype="passive"/>
     </net>
-    <net code="35" name="IMU_ACC_INT">
+    <net code="39" name="IMU_ACC_INT">
       <node ref="P1" pin="33" pinfunction="GPIO07" pintype="passive"/>
       <node ref="U70" pin="16" pinfunction="INT1" pintype="output"/>
     </net>
-    <net code="36" name="IMU_GYR_INT">
+    <net code="40" name="IMU_GYR_INT">
       <node ref="P1" pin="42" pinfunction="GPIO11" pintype="passive"/>
       <node ref="U70" pin="12" pinfunction="INT3" pintype="output"/>
     </net>
-    <net code="37" name="LED_3V3_A">
+    <net code="41" name="LED_3V3_A">
       <node ref="D6" pin="2" pinfunction="A" pintype="passive"/>
       <node ref="R8" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="38" name="LED_IGN_A">
+    <net code="42" name="LED_IGN_A">
       <node ref="D5" pin="2" pinfunction="A" pintype="passive"/>
       <node ref="R7" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="39" name="LED_M2_A">
+    <net code="43" name="LED_M2_A">
       <node ref="D30" pin="2" pinfunction="A" pintype="passive"/>
       <node ref="R32" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="40" name="LM_GATE">
+    <net code="44" name="LM_GATE">
       <node ref="Q1" pin="1" pinfunction="G" pintype="input"/>
       <node ref="U1" pin="5" pinfunction="GATE" pintype="output"/>
     </net>
-    <net code="41" name="LM_VCAP">
+    <net code="45" name="LM_VCAP">
       <node ref="C1" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U1" pin="1" pinfunction="VCAP" pintype="passive"/>
     </net>
-    <net code="42" name="MCP_INT_N">
-      <node ref="P1" pin="31" pinfunction="GPIO01" pintype="passive"/>
+    <net code="46" name="MCP_INT_3V3_N">
       <node ref="R60" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U60" pin="4" pinfunction="INT" pintype="output"/>
+      <node ref="U81" pin="11" pinfunction="B4" pintype="input"/>
     </net>
-    <net code="43" name="MCP_OSC">
+    <net code="47" name="MCP_INT_N">
+      <node ref="P1" pin="31" pinfunction="GPIO01" pintype="passive"/>
+      <node ref="U81" pin="6" pinfunction="A4" pintype="output"/>
+    </net>
+    <net code="48" name="MCP_OSC">
       <node ref="U60" pin="6" pinfunction="OSC1" pintype="input"/>
       <node ref="Y1" pin="3" pinfunction="OUT" pintype="output"/>
     </net>
-    <net code="44" name="PCIE2_CLKREQ_N">
+    <net code="49" name="PCIE2_CLKREQ_N">
       <node ref="J3" pin="52" pinfunction="CLKREQ#" pintype="open_collector"/>
       <node ref="P1" pin="29" pinfunction="PCIE2_CLKREQ*" pintype="passive"/>
-      <node ref="R33" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="45" name="PCIE2_CLK_N">
+    <net code="50" name="PCIE2_CLK_N">
       <node ref="J3" pin="53" pinfunction="REFCLKn" pintype="input"/>
       <node ref="P1" pin="15" pinfunction="PCIE2_CLK_N" pintype="passive"/>
     </net>
-    <net code="46" name="PCIE2_CLK_P">
+    <net code="51" name="PCIE2_CLK_P">
       <node ref="J3" pin="55" pinfunction="REFCLKp" pintype="input"/>
       <node ref="P1" pin="17" pinfunction="PCIE2_CLK_P" pintype="passive"/>
     </net>
-    <net code="47" name="PCIE2_RST_N">
+    <net code="52" name="PCIE2_RST_N">
       <node ref="J3" pin="50" pinfunction="PERST#" pintype="input"/>
       <node ref="P1" pin="27" pinfunction="PCIE2_RST*" pintype="passive"/>
     </net>
-    <net code="48" name="PCIE2_RX0_N">
+    <net code="53" name="PCIE2_RX0_N">
       <node ref="J3" pin="41" pinfunction="PETn0" pintype="output"/>
       <node ref="P1" pin="12" pinfunction="PCIE2_RX0_N" pintype="passive"/>
     </net>
-    <net code="49" name="PCIE2_RX0_P">
+    <net code="54" name="PCIE2_RX0_P">
       <node ref="J3" pin="43" pinfunction="PETp0" pintype="output"/>
       <node ref="P1" pin="14" pinfunction="PCIE2_RX0_P" pintype="passive"/>
     </net>
-    <net code="50" name="PCIE2_RX1_N">
+    <net code="55" name="PCIE2_RX1_N">
       <node ref="J3" pin="29" pinfunction="PETn1" pintype="output"/>
       <node ref="P1" pin="6" pinfunction="PCIE2_RX1_N" pintype="passive"/>
     </net>
-    <net code="51" name="PCIE2_RX1_P">
+    <net code="56" name="PCIE2_RX1_P">
       <node ref="J3" pin="31" pinfunction="PETp1" pintype="output"/>
       <node ref="P1" pin="8" pinfunction="PCIE2_RX1_P" pintype="passive"/>
     </net>
-    <net code="52" name="PCIE2_TX0_N">
+    <net code="57" name="PCIE2_TX0_N">
       <node ref="J3" pin="47" pinfunction="PERn0" pintype="input"/>
       <node ref="P1" pin="9" pinfunction="PCIE2_TX0_N" pintype="passive"/>
     </net>
-    <net code="53" name="PCIE2_TX0_P">
+    <net code="58" name="PCIE2_TX0_P">
       <node ref="J3" pin="49" pinfunction="PERp0" pintype="input"/>
       <node ref="P1" pin="11" pinfunction="PCIE2_TX0_P" pintype="passive"/>
     </net>
-    <net code="54" name="PCIE2_TX1_N">
+    <net code="59" name="PCIE2_TX1_N">
       <node ref="J3" pin="35" pinfunction="PERn1" pintype="input"/>
       <node ref="P1" pin="3" pinfunction="PCIE2_TX1_N" pintype="passive"/>
     </net>
-    <net code="55" name="PCIE2_TX1_P">
+    <net code="60" name="PCIE2_TX1_P">
       <node ref="J3" pin="37" pinfunction="PERp1" pintype="input"/>
       <node ref="P1" pin="5" pinfunction="PCIE2_TX1_P" pintype="passive"/>
     </net>
-    <net code="56" name="PWR_HOLD">
+    <net code="61" name="PWR_HOLD">
       <node ref="P1" pin="36" pinfunction="GPIO13" pintype="passive"/>
       <node ref="R5" pin="1" pinfunction="1" pintype="passive"/>
     </net>
-    <net code="57" name="SPI0_CS0_N">
+    <net code="62" name="SPI0_CS0_N">
       <node ref="P1" pin="57" pinfunction="SPI0_CS0*" pintype="passive"/>
       <node ref="R70" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U70" pin="14" pinfunction="CSB1" pintype="input"/>
     </net>
-    <net code="58" name="SPI0_CS1_N">
+    <net code="63" name="SPI0_CS1_N">
       <node ref="P1" pin="59" pinfunction="SPI0_CS1*" pintype="passive"/>
       <node ref="R71" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U70" pin="5" pinfunction="CSB2" pintype="input"/>
     </net>
-    <net code="59" name="SPI0_MISO">
+    <net code="64" name="SPI0_MISO">
       <node ref="P1" pin="55" pinfunction="SPI0_MISO" pintype="passive"/>
-      <node ref="U70" pin="10" pinfunction="SDO2" pintype="output"/>
-      <node ref="U70" pin="15" pinfunction="SDO1" pintype="output"/>
+      <node ref="U70" pin="10" pinfunction="SDO2" pintype="tri_state"/>
+      <node ref="U70" pin="15" pinfunction="SDO1" pintype="tri_state"/>
     </net>
-    <net code="60" name="SPI0_MOSI">
+    <net code="65" name="SPI0_MOSI">
       <node ref="P1" pin="53" pinfunction="SPI0_MOSI" pintype="passive"/>
       <node ref="U70" pin="9" pinfunction="SDI" pintype="input"/>
     </net>
-    <net code="61" name="SPI0_SCK">
+    <net code="66" name="SPI0_SCK">
       <node ref="P1" pin="51" pinfunction="SPI0_SCK" pintype="passive"/>
       <node ref="U70" pin="8" pinfunction="SCK" pintype="input"/>
     </net>
-    <net code="62" name="SPI1_CS0_N">
+    <net code="67" name="SPI1_CS0_N">
       <node ref="P1" pin="58" pinfunction="SPI1_CS0*" pintype="passive"/>
+      <node ref="R62" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="U61" pin="5" pinfunction="A3" pintype="input"/>
+    </net>
+    <net code="68" name="SPI1_CS_3V3_N">
       <node ref="R61" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U60" pin="13" pinfunction="nCS" pintype="input"/>
+      <node ref="U61" pin="12" pinfunction="B3" pintype="output"/>
     </net>
-    <net code="63" name="SPI1_MISO">
+    <net code="69" name="SPI1_MISO">
       <node ref="P1" pin="56" pinfunction="SPI1_MISO" pintype="passive"/>
+      <node ref="U61" pin="6" pinfunction="A4" pintype="output"/>
+    </net>
+    <net code="70" name="SPI1_MISO_3V3">
+      <node ref="R66" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U60" pin="12" pinfunction="SDO" pintype="output"/>
+      <node ref="U61" pin="11" pinfunction="B4" pintype="input"/>
     </net>
-    <net code="64" name="SPI1_MOSI">
+    <net code="71" name="SPI1_MOSI">
       <node ref="P1" pin="54" pinfunction="SPI1_MOSI" pintype="passive"/>
+      <node ref="R65" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="U61" pin="4" pinfunction="A2" pintype="input"/>
+    </net>
+    <net code="72" name="SPI1_MOSI_3V3">
       <node ref="U60" pin="11" pinfunction="SDI" pintype="input"/>
+      <node ref="U61" pin="13" pinfunction="B2" pintype="output"/>
     </net>
-    <net code="65" name="SPI1_SCK">
+    <net code="73" name="SPI1_SCK">
       <node ref="P1" pin="52" pinfunction="SPI1_SCK" pintype="passive"/>
+      <node ref="R64" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="U61" pin="3" pinfunction="A1" pintype="input"/>
+    </net>
+    <net code="74" name="SPI1_SCK_3V3">
       <node ref="U60" pin="10" pinfunction="SCK" pintype="input"/>
+      <node ref="U61" pin="14" pinfunction="B1" pintype="output"/>
     </net>
-    <net code="66" name="UART1_RXD">
+    <net code="75" name="UART1_RXD">
       <node ref="P1" pin="39" pinfunction="UART1_RXD" pintype="passive"/>
-      <node ref="U80" pin="2" pinfunction="TXD" pintype="output"/>
+      <node ref="U81" pin="4" pinfunction="A2" pintype="output"/>
     </net>
-    <net code="67" name="UART1_TXD">
+    <net code="76" name="UART1_TXD">
       <node ref="P1" pin="44" pinfunction="UART1_TXD" pintype="passive"/>
-      <node ref="U80" pin="3" pinfunction="RXD" pintype="input"/>
+      <node ref="R82" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="U81" pin="3" pinfunction="A1" pintype="input"/>
     </net>
-    <net code="68" name="USBSS_RX_N">
+    <net code="77" name="USBSS_RX_N">
       <node ref="J5" pin="5" pinfunction="SSRX-" pintype="output"/>
       <node ref="P1" pin="24" pinfunction="USBSS1_RX_N" pintype="passive"/>
       <node ref="U91" pin="1" pinfunction="IO1" pintype="passive"/>
       <node ref="U91" pin="10" pinfunction="NC" pintype="passive"/>
     </net>
-    <net code="69" name="USBSS_RX_P">
+    <net code="78" name="USBSS_RX_P">
       <node ref="J5" pin="6" pinfunction="SSRX+" pintype="output"/>
       <node ref="P1" pin="26" pinfunction="USBSS1_RX_P" pintype="passive"/>
       <node ref="U91" pin="2" pinfunction="IO2" pintype="passive"/>
       <node ref="U91" pin="9" pinfunction="NC" pintype="passive"/>
     </net>
-    <net code="70" name="USBSS_TX_N">
+    <net code="79" name="USBSS_TX_N">
       <node ref="J5" pin="8" pinfunction="SSTX-" pintype="input"/>
       <node ref="P1" pin="21" pinfunction="USBSS_TX_N" pintype="passive"/>
-      <node ref="U91" pin="4" pinfunction="IO3" pintype="passive"/>
-      <node ref="U91" pin="7" pinfunction="NC" pintype="passive"/>
+      <node ref="U92" pin="4" pinfunction="IO3" pintype="passive"/>
+      <node ref="U92" pin="7" pinfunction="NC" pintype="passive"/>
     </net>
-    <net code="71" name="USBSS_TX_P">
+    <net code="80" name="USBSS_TX_P">
       <node ref="J5" pin="9" pinfunction="SSTX+" pintype="input"/>
       <node ref="P1" pin="23" pinfunction="USBSS_TX_P" pintype="passive"/>
-      <node ref="U91" pin="5" pinfunction="IO4" pintype="passive"/>
-      <node ref="U91" pin="6" pinfunction="NC" pintype="passive"/>
+      <node ref="U92" pin="5" pinfunction="IO4" pintype="passive"/>
+      <node ref="U92" pin="6" pinfunction="NC" pintype="passive"/>
     </net>
-    <net code="72" name="USB_D_N">
+    <net code="81" name="USB_D_N">
       <node ref="J5" pin="2" pinfunction="D-" pintype="bidirectional"/>
       <node ref="P1" pin="41" pinfunction="USB1_D_N" pintype="passive"/>
-      <node ref="U92" pin="1" pinfunction="IO1" pintype="passive"/>
-      <node ref="U92" pin="10" pinfunction="NC" pintype="passive"/>
-    </net>
-    <net code="73" name="USB_D_P">
-      <node ref="J5" pin="3" pinfunction="D+" pintype="bidirectional"/>
-      <node ref="P1" pin="43" pinfunction="USB1_D_P" pintype="passive"/>
       <node ref="U92" pin="2" pinfunction="IO2" pintype="passive"/>
       <node ref="U92" pin="9" pinfunction="NC" pintype="passive"/>
     </net>
-    <net code="74" name="USB_EN">
+    <net code="82" name="USB_D_P">
+      <node ref="J5" pin="3" pinfunction="D+" pintype="bidirectional"/>
+      <node ref="P1" pin="43" pinfunction="USB1_D_P" pintype="passive"/>
+      <node ref="U92" pin="1" pinfunction="IO1" pintype="passive"/>
+      <node ref="U92" pin="10" pinfunction="NC" pintype="passive"/>
+    </net>
+    <net code="83" name="USB_EN">
       <node ref="R90" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R91" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U90" pin="4" pinfunction="EN" pintype="input"/>
     </net>
-    <net code="75" name="USB_FLG_N">
+    <net code="84" name="USB_FLG_N">
       <node ref="R93" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U90" pin="3" pinfunction="FLG" pintype="open_collector"/>
     </net>
-    <net code="76" name="USB_ISET">
+    <net code="85" name="USB_ISET">
       <node ref="R92" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U90" pin="5" pinfunction="ISET" pintype="passive"/>
     </net>
-    <net code="77" name="VBUS_A">
+    <net code="86" name="VBUS_A">
       <node ref="C91" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C92" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C93" pin="1" pinfunction="1" pintype="passive"/>
@@ -2848,239 +3330,242 @@
       <node ref="TP16" pin="1" pinfunction="TP" pintype="passive"/>
       <node ref="U90" pin="1" pinfunction="OUT" pintype="power_out"/>
     </net>
-    <net code="78" name="VIN_F">
+    <net code="87" name="VIN_F">
       <node ref="C1" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="D1" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="F1" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="Q1" pin="3" pinfunction="S" pintype="passive"/>
       <node ref="U1" pin="3" pinfunction="EN" pintype="input"/>
-      <node ref="U1" pin="6" pinfunction="ANODE" pintype="power_in"/>
+      <node ref="U1" pin="6" pinfunction="ANODE" pintype="passive"/>
     </net>
-    <net code="79" name="VIN_P">
+    <net code="88" name="VIN_P">
       <node ref="C2" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C3" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C4" pin="1" pinfunction="+" pintype="passive"/>
       <node ref="D2" pin="1" pinfunction="K" pintype="passive"/>
-      <node ref="Q1" pin="2" pinfunction="D" pintype="passive"/>
+      <node ref="Q1" pin="2" pinfunction="D" pintype="power_out"/>
       <node ref="R1" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="TP10" pin="1" pinfunction="TP" pintype="passive"/>
       <node ref="U1" pin="4" pinfunction="CATHODE" pintype="passive"/>
       <node ref="U2" pin="1" pinfunction="+Vin" pintype="power_in"/>
     </net>
-    <net code="80" name="VIN_RAW">
+    <net code="89" name="VIN_RAW">
       <node ref="F1" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="J1" pin="1" pinfunction="VIN" pintype="power_out"/>
       <node ref="J1" pin="2" pinfunction="VIN" pintype="passive"/>
     </net>
-    <net code="81" name="unconnected-(J2-PadMP)">
+    <net code="90" name="XLT_OE_N">
+      <node ref="P1" pin="46" pinfunction="I2S0_SCLK" pintype="passive"/>
+      <node ref="R63" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="U61" pin="9" pinfunction="OE" pintype="input"/>
+      <node ref="U81" pin="9" pinfunction="OE" pintype="input"/>
+    </net>
+    <net code="91" name="unconnected-(J2-PadMP)">
       <node ref="J2" pin="MP" pinfunction="MP" pintype="passive+no_connect"/>
     </net>
-    <net code="82" name="unconnected-(J3-ALERT#-Pad44)">
+    <net code="92" name="unconnected-(J3-ALERT#-Pad44)">
       <node ref="J3" pin="44" pinfunction="ALERT#" pintype="passive+no_connect"/>
     </net>
-    <net code="83" name="unconnected-(J3-DEVSLP-Pad38)">
+    <net code="93" name="unconnected-(J3-DEVSLP-Pad38)">
       <node ref="J3" pin="38" pinfunction="DEVSLP" pintype="passive+no_connect"/>
     </net>
-    <net code="84" name="unconnected-(J3-LED1#-Pad10)">
+    <net code="94" name="unconnected-(J3-LED1#-Pad10)">
       <node ref="J3" pin="10" pinfunction="LED1#" pintype="passive+no_connect"/>
     </net>
-    <net code="85" name="unconnected-(J3-NC-Pad6)">
+    <net code="95" name="unconnected-(J3-NC-Pad6)">
       <node ref="J3" pin="6" pinfunction="NC" pintype="passive+no_connect"/>
     </net>
-    <net code="86" name="unconnected-(J3-NC-Pad8)">
+    <net code="96" name="unconnected-(J3-NC-Pad8)">
       <node ref="J3" pin="8" pinfunction="NC" pintype="passive+no_connect"/>
     </net>
-    <net code="87" name="unconnected-(J3-NC-Pad20)">
+    <net code="97" name="unconnected-(J3-NC-Pad20)">
       <node ref="J3" pin="20" pinfunction="NC" pintype="passive+no_connect"/>
     </net>
-    <net code="88" name="unconnected-(J3-NC-Pad22)">
+    <net code="98" name="unconnected-(J3-NC-Pad22)">
       <node ref="J3" pin="22" pinfunction="NC" pintype="passive+no_connect"/>
     </net>
-    <net code="89" name="unconnected-(J3-NC-Pad24)">
+    <net code="99" name="unconnected-(J3-NC-Pad24)">
       <node ref="J3" pin="24" pinfunction="NC" pintype="passive+no_connect"/>
     </net>
-    <net code="90" name="unconnected-(J3-NC-Pad26)">
+    <net code="100" name="unconnected-(J3-NC-Pad26)">
       <node ref="J3" pin="26" pinfunction="NC" pintype="passive+no_connect"/>
     </net>
-    <net code="91" name="unconnected-(J3-NC-Pad28)">
+    <net code="101" name="unconnected-(J3-NC-Pad28)">
       <node ref="J3" pin="28" pinfunction="NC" pintype="passive+no_connect"/>
     </net>
-    <net code="92" name="unconnected-(J3-NC-Pad30)">
+    <net code="102" name="unconnected-(J3-NC-Pad30)">
       <node ref="J3" pin="30" pinfunction="NC" pintype="passive+no_connect"/>
     </net>
-    <net code="93" name="unconnected-(J3-NC-Pad32)">
+    <net code="103" name="unconnected-(J3-NC-Pad32)">
       <node ref="J3" pin="32" pinfunction="NC" pintype="passive+no_connect"/>
     </net>
-    <net code="94" name="unconnected-(J3-NC-Pad34)">
+    <net code="104" name="unconnected-(J3-NC-Pad34)">
       <node ref="J3" pin="34" pinfunction="NC" pintype="passive+no_connect"/>
     </net>
-    <net code="95" name="unconnected-(J3-NC-Pad36)">
+    <net code="105" name="unconnected-(J3-NC-Pad36)">
       <node ref="J3" pin="36" pinfunction="NC" pintype="passive+no_connect"/>
     </net>
-    <net code="96" name="unconnected-(J3-NC-Pad46)">
+    <net code="106" name="unconnected-(J3-NC-Pad46)">
       <node ref="J3" pin="46" pinfunction="NC" pintype="passive+no_connect"/>
     </net>
-    <net code="97" name="unconnected-(J3-NC-Pad48)">
+    <net code="107" name="unconnected-(J3-NC-Pad48)">
       <node ref="J3" pin="48" pinfunction="NC" pintype="passive+no_connect"/>
     </net>
-    <net code="98" name="unconnected-(J3-NC-Pad56)">
+    <net code="108" name="unconnected-(J3-NC-Pad56)">
       <node ref="J3" pin="56" pinfunction="NC" pintype="passive+no_connect"/>
     </net>
-    <net code="99" name="unconnected-(J3-NC-Pad58)">
+    <net code="109" name="unconnected-(J3-NC-Pad58)">
       <node ref="J3" pin="58" pinfunction="NC" pintype="passive+no_connect"/>
     </net>
-    <net code="100" name="unconnected-(J3-NC-Pad67)">
+    <net code="110" name="unconnected-(J3-NC-Pad67)">
       <node ref="J3" pin="67" pinfunction="NC" pintype="passive+no_connect"/>
     </net>
-    <net code="101" name="unconnected-(J3-PEDET-Pad69)">
+    <net code="111" name="unconnected-(J3-PEDET-Pad69)">
       <node ref="J3" pin="69" pinfunction="PEDET" pintype="passive+no_connect"/>
     </net>
-    <net code="102" name="unconnected-(J3-PERn2-Pad23)">
+    <net code="112" name="unconnected-(J3-PERn2-Pad23)">
       <node ref="J3" pin="23" pinfunction="PERn2" pintype="passive+no_connect"/>
     </net>
-    <net code="103" name="unconnected-(J3-PERn3-Pad11)">
+    <net code="113" name="unconnected-(J3-PERn3-Pad11)">
       <node ref="J3" pin="11" pinfunction="PERn3" pintype="passive+no_connect"/>
     </net>
-    <net code="104" name="unconnected-(J3-PERp2-Pad25)">
+    <net code="114" name="unconnected-(J3-PERp2-Pad25)">
       <node ref="J3" pin="25" pinfunction="PERp2" pintype="passive+no_connect"/>
     </net>
-    <net code="105" name="unconnected-(J3-PERp3-Pad13)">
+    <net code="115" name="unconnected-(J3-PERp3-Pad13)">
       <node ref="J3" pin="13" pinfunction="PERp3" pintype="passive+no_connect"/>
     </net>
-    <net code="106" name="unconnected-(J3-PETn2-Pad17)">
+    <net code="116" name="unconnected-(J3-PETn2-Pad17)">
       <node ref="J3" pin="17" pinfunction="PETn2" pintype="passive+no_connect"/>
     </net>
-    <net code="107" name="unconnected-(J3-PETn3-Pad5)">
+    <net code="117" name="unconnected-(J3-PETn3-Pad5)">
       <node ref="J3" pin="5" pinfunction="PETn3" pintype="passive+no_connect"/>
     </net>
-    <net code="108" name="unconnected-(J3-PETp2-Pad19)">
+    <net code="118" name="unconnected-(J3-PETp2-Pad19)">
       <node ref="J3" pin="19" pinfunction="PETp2" pintype="passive+no_connect"/>
     </net>
-    <net code="109" name="unconnected-(J3-PETp3-Pad7)">
+    <net code="119" name="unconnected-(J3-PETp3-Pad7)">
       <node ref="J3" pin="7" pinfunction="PETp3" pintype="passive+no_connect"/>
     </net>
-    <net code="110" name="unconnected-(J3-PEWAKE#-Pad54)">
+    <net code="120" name="unconnected-(J3-PEWAKE#-Pad54)">
       <node ref="J3" pin="54" pinfunction="PEWAKE#" pintype="passive+no_connect"/>
     </net>
-    <net code="111" name="unconnected-(J3-SMB_CLK-Pad40)">
+    <net code="121" name="unconnected-(J3-SMB_CLK-Pad40)">
       <node ref="J3" pin="40" pinfunction="SMB_CLK" pintype="passive+no_connect"/>
     </net>
-    <net code="112" name="unconnected-(J3-SMB_DATA-Pad42)">
+    <net code="122" name="unconnected-(J3-SMB_DATA-Pad42)">
       <node ref="J3" pin="42" pinfunction="SMB_DATA" pintype="passive+no_connect"/>
     </net>
-    <net code="113" name="unconnected-(J3-SUSCLK-Pad68)">
+    <net code="123" name="unconnected-(J3-SUSCLK-Pad68)">
       <node ref="J3" pin="68" pinfunction="SUSCLK" pintype="passive+no_connect"/>
     </net>
-    <net code="114" name="unconnected-(P1-1V8-Pad73)">
+    <net code="124" name="unconnected-(P1-1V8-Pad73)">
       <node ref="P1" pin="73" pinfunction="1V8" pintype="passive+no_connect"/>
     </net>
-    <net code="115" name="unconnected-(P1-3V3_STDB-Pad74)">
+    <net code="125" name="unconnected-(P1-3V3_STDB-Pad74)">
       <node ref="P1" pin="74" pinfunction="3V3_STDB" pintype="passive+no_connect"/>
     </net>
-    <net code="116" name="unconnected-(P1-I2C2_SCL-Pad66)">
+    <net code="126" name="unconnected-(P1-I2C2_SCL-Pad66)">
       <node ref="P1" pin="66" pinfunction="I2C2_SCL" pintype="passive+no_connect"/>
     </net>
-    <net code="117" name="unconnected-(P1-I2C2_SDA-Pad64)">
+    <net code="127" name="unconnected-(P1-I2C2_SDA-Pad64)">
       <node ref="P1" pin="64" pinfunction="I2C2_SDA" pintype="passive+no_connect"/>
     </net>
-    <net code="118" name="unconnected-(P1-I2S0_LRCK-Pad47)">
+    <net code="128" name="unconnected-(P1-I2S0_LRCK-Pad47)">
       <node ref="P1" pin="47" pinfunction="I2S0_LRCK" pintype="passive+no_connect"/>
     </net>
-    <net code="119" name="unconnected-(P1-I2S0_SCLK-Pad46)">
-      <node ref="P1" pin="46" pinfunction="I2S0_SCLK" pintype="passive+no_connect"/>
-    </net>
-    <net code="120" name="unconnected-(P1-I2S0_SDIN-Pad45)">
+    <net code="129" name="unconnected-(P1-I2S0_SDIN-Pad45)">
       <node ref="P1" pin="45" pinfunction="I2S0_SDIN" pintype="passive+no_connect"/>
     </net>
-    <net code="121" name="unconnected-(P1-I2S0_SDOUT-Pad48)">
+    <net code="130" name="unconnected-(P1-I2S0_SDOUT-Pad48)">
       <node ref="P1" pin="48" pinfunction="I2S0_SDOUT" pintype="passive+no_connect"/>
     </net>
-    <net code="122" name="unconnected-(P1-NPTH-PadMH1)">
+    <net code="131" name="unconnected-(P1-NPTH-PadMH1)">
       <node ref="P1" pin="MH1" pinfunction="NPTH" pintype="passive+no_connect"/>
     </net>
-    <net code="123" name="unconnected-(P1-PCIE3_CLKREQ*-Pad32)">
+    <net code="132" name="unconnected-(P1-PCIE3_CLKREQ*-Pad32)">
       <node ref="P1" pin="32" pinfunction="PCIE3_CLKREQ*" pintype="passive+no_connect"/>
     </net>
-    <net code="124" name="unconnected-(P1-PCIE3_CLK_N-Pad18)">
+    <net code="133" name="unconnected-(P1-PCIE3_CLK_N-Pad18)">
       <node ref="P1" pin="18" pinfunction="PCIE3_CLK_N" pintype="passive+no_connect"/>
     </net>
-    <net code="125" name="unconnected-(P1-PCIE3_CLK_P-Pad20)">
+    <net code="134" name="unconnected-(P1-PCIE3_CLK_P-Pad20)">
       <node ref="P1" pin="20" pinfunction="PCIE3_CLK_P" pintype="passive+no_connect"/>
     </net>
-    <net code="126" name="unconnected-(P1-PCIE3_RST*-Pad30)">
+    <net code="135" name="unconnected-(P1-PCIE3_RST*-Pad30)">
       <node ref="P1" pin="30" pinfunction="PCIE3_RST*" pintype="passive+no_connect"/>
     </net>
-    <net code="127" name="unconnected-(P1-PCIE_WAKE_SEL_EXT-Pad34)">
+    <net code="136" name="unconnected-(P1-PCIE_WAKE_SEL_EXT-Pad34)">
       <node ref="P1" pin="34" pinfunction="PCIE_WAKE_SEL_EXT" pintype="passive+no_connect"/>
     </net>
-    <net code="128" name="unconnected-(P1-SPI1_CS1*-Pad60)">
+    <net code="137" name="unconnected-(P1-SPI1_CS1*-Pad60)">
       <node ref="P1" pin="60" pinfunction="SPI1_CS1*" pintype="passive+no_connect"/>
     </net>
-    <net code="129" name="unconnected-(P1-SYS_SCL-Pad65)">
+    <net code="138" name="unconnected-(P1-SYS_SCL-Pad65)">
       <node ref="P1" pin="65" pinfunction="SYS_SCL" pintype="passive+no_connect"/>
     </net>
-    <net code="130" name="unconnected-(P1-SYS_SDA-Pad63)">
+    <net code="139" name="unconnected-(P1-SYS_SDA-Pad63)">
       <node ref="P1" pin="63" pinfunction="SYS_SDA" pintype="passive+no_connect"/>
     </net>
-    <net code="131" name="unconnected-(P1-VCC_NC-Pad78)">
+    <net code="140" name="unconnected-(P1-VCC_NC-Pad78)">
       <node ref="P1" pin="78" pinfunction="VCC_NC" pintype="passive+no_connect"/>
     </net>
-    <net code="132" name="unconnected-(P1-VCC_NC-Pad80)">
+    <net code="141" name="unconnected-(P1-VCC_NC-Pad80)">
       <node ref="P1" pin="80" pinfunction="VCC_NC" pintype="passive+no_connect"/>
     </net>
-    <net code="133" name="unconnected-(U2-Trim-Pad5)">
-      <node ref="U2" pin="5" pinfunction="Trim" pintype="passive+no_connect"/>
+    <net code="142" name="unconnected-(U2-Trim-Pad6)">
+      <node ref="U2" pin="6" pinfunction="Trim" pintype="passive+no_connect"/>
     </net>
-    <net code="134" name="unconnected-(U3-PG-Pad4)">
+    <net code="143" name="unconnected-(U3-PG-Pad4)">
       <node ref="U3" pin="4" pinfunction="PG" pintype="open_collector+no_connect"/>
     </net>
-    <net code="135" name="unconnected-(U60-CLKO{slash}SOF-Pad3)">
+    <net code="144" name="unconnected-(U60-CLKO{slash}SOF-Pad3)">
       <node ref="U60" pin="3" pinfunction="CLKO/SOF" pintype="output+no_connect"/>
     </net>
-    <net code="136" name="unconnected-(U60-INT0{slash}GPIO0{slash}XSTBY-Pad9)">
+    <net code="145" name="unconnected-(U60-INT0{slash}GPIO0{slash}XSTBY-Pad9)">
       <node ref="U60" pin="9" pinfunction="INT0/GPIO0/XSTBY" pintype="bidirectional+no_connect"/>
     </net>
-    <net code="137" name="unconnected-(U60-INT1{slash}GPIO1-Pad8)">
+    <net code="146" name="unconnected-(U60-INT1{slash}GPIO1-Pad8)">
       <node ref="U60" pin="8" pinfunction="INT1/GPIO1" pintype="bidirectional+no_connect"/>
     </net>
-    <net code="138" name="unconnected-(U60-OSC2-Pad5)">
+    <net code="147" name="unconnected-(U60-OSC2-Pad5)">
       <node ref="U60" pin="5" pinfunction="OSC2" pintype="passive+no_connect"/>
     </net>
-    <net code="139" name="unconnected-(U70-INT2-Pad1)">
+    <net code="148" name="unconnected-(U70-INT2-Pad1)">
       <node ref="U70" pin="1" pinfunction="INT2" pintype="output+no_connect"/>
     </net>
-    <net code="140" name="unconnected-(U70-INT4-Pad13)">
+    <net code="149" name="unconnected-(U70-INT4-Pad13)">
       <node ref="U70" pin="13" pinfunction="INT4" pintype="output+no_connect"/>
     </net>
-    <net code="141" name="unconnected-(U70-NC-Pad2)">
+    <net code="150" name="unconnected-(U70-NC-Pad2)">
       <node ref="U70" pin="2" pinfunction="NC" pintype="passive+no_connect"/>
     </net>
-    <net code="142" name="unconnected-(U80-EXTINT-Pad5)">
+    <net code="151" name="unconnected-(U80-EXTINT-Pad5)">
       <node ref="U80" pin="5" pinfunction="EXTINT" pintype="input+no_connect"/>
     </net>
-    <net code="143" name="unconnected-(U80-LNA_EN-Pad13)">
+    <net code="152" name="unconnected-(U80-LNA_EN-Pad13)">
       <node ref="U80" pin="13" pinfunction="LNA_EN" pintype="output+no_connect"/>
     </net>
-    <net code="144" name="unconnected-(U80-Reserved-Pad15)">
+    <net code="153" name="unconnected-(U80-Reserved-Pad15)">
       <node ref="U80" pin="15" pinfunction="Reserved" pintype="passive+no_connect"/>
     </net>
-    <net code="145" name="unconnected-(U80-SCL-Pad17)">
+    <net code="154" name="unconnected-(U80-SCL-Pad17)">
       <node ref="U80" pin="17" pinfunction="SCL" pintype="input+no_connect"/>
     </net>
-    <net code="146" name="unconnected-(U80-SDA-Pad16)">
+    <net code="155" name="unconnected-(U80-SDA-Pad16)">
       <node ref="U80" pin="16" pinfunction="SDA" pintype="bidirectional+no_connect"/>
     </net>
-    <net code="147" name="unconnected-(U92-IO3-Pad4)">
-      <node ref="U92" pin="4" pinfunction="IO3" pintype="passive+no_connect"/>
+    <net code="156" name="unconnected-(U91-IO3-Pad4)">
+      <node ref="U91" pin="4" pinfunction="IO3" pintype="passive+no_connect"/>
     </net>
-    <net code="148" name="unconnected-(U92-IO4-Pad5)">
-      <node ref="U92" pin="5" pinfunction="IO4" pintype="passive+no_connect"/>
+    <net code="157" name="unconnected-(U91-IO4-Pad5)">
+      <node ref="U91" pin="5" pinfunction="IO4" pintype="passive+no_connect"/>
     </net>
-    <net code="149" name="unconnected-(U92-NC-Pad6)">
-      <node ref="U92" pin="6" pinfunction="NC" pintype="passive+no_connect"/>
+    <net code="158" name="unconnected-(U91-NC-Pad6)">
+      <node ref="U91" pin="6" pinfunction="NC" pintype="passive+no_connect"/>
     </net>
-    <net code="150" name="unconnected-(U92-NC-Pad7)">
-      <node ref="U92" pin="7" pinfunction="NC" pintype="passive+no_connect"/>
+    <net code="159" name="unconnected-(U91-NC-Pad7)">
+      <node ref="U91" pin="7" pinfunction="NC" pintype="passive+no_connect"/>
     </net>
   </nets>
 </export>

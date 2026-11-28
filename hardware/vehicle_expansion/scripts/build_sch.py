@@ -18,7 +18,7 @@ def f(x):
 
 PITCH = 2.54; PINLEN = 5.08; WIRE = 2.54; CH = 1.27
 ETYPE = {'pwr_in': 'power_in', 'pwr_out': 'power_out', 'in': 'input', 'out': 'output', 'bidi': 'bidirectional',
-         'oc': 'open_collector', 'passive': 'passive'}
+         'oc': 'open_collector', 'tri': 'tri_state', 'passive': 'passive'}
 SHEETS = ['power', 'm2', 'can', 'imu', 'gnss', 'usb', 'j11', 'misc']
 TITLES = {'power': 'Vehicle power input, ideal diode, DC/DC, enable logic', 'm2': 'M.2 M-key socket and 3V3 buck',
           'can': 'CAN FD x2 (TCAN1044AV, MCP2518FD)', 'imu': 'BMI088 IMU (SPI0)', 'gnss': 'MAX-M10S GNSS',

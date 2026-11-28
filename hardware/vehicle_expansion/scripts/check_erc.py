@@ -13,7 +13,7 @@ def add(sev, rule, msg): res[sev].append('[%s] %s' % (rule, msg))
 parts = {p['ref']: p for p in design.P}
 nets = design.nets()
 GND = 'GND'
-SRC = ('out', 'pwr_out', 'bidi', 'oc')
+SRC = ('out', 'pwr_out', 'bidi', 'oc', 'tri')
 
 # -- series conduction elements that carry a supply from one net to another (for power-source tracing)
 BRIDGES = [('F1', '1', '2'), ('Q1', '3', '2'), ('L1', '1', '2')]   # fuse, pass FET (S->D), buck inductor
@@ -43,7 +43,7 @@ UNUSED_OK = {  # (ref, pin name) -> reason
     ('U70', 'INT2'): 'accel INT2 unused', ('U70', 'INT4'): 'gyro INT4 unused',
     ('U80', 'EXTINT'): 'unused input (internal pull-up)', ('U80', 'LNA_EN'): 'output unused',
     ('U80', 'Reserved'): 'pin 15 is Reserved on MAX-M10S (leave open, u-blox datasheet)', ('U80', 'SDA'): 'DDC unused', ('U80', 'SCL'): 'DDC unused',
-    ('U2', 'Trim'): 'trim open = 15.0 V nominal', ('U92', 'IO3'): 'spare TVS channel', ('U92', 'IO4'): 'spare TVS channel',
+    ('U2', 'Trim'): 'trim open = 15.0 V nominal', ('U91', 'IO3'): 'spare TVS channel', ('U91', 'IO4'): 'spare TVS channel',
 }
 nc_total = 0
 for p in design.P:
@@ -165,7 +165,7 @@ for p in ics:
         dec_info.append('%s on %s: %d cap(s) on net (%s)' % (p['ref'], n, len(caps_on[n]), ','.join(caps_on[n][:6])))
 
 # 6 ---- pull-ups on open-drain / FET-drain / I2C lines
-RAILS = {'3V3', '5V', '15V', 'VIN_P', '3V3_M2', 'VBUS_A'}
+RAILS = {'3V3', '5V', '15V', 'VIN_P', '3V3_M2', 'VBUS_A', '1V8'}
 def pulled_up(net):
     for r, pad, nm, t in nets.get(net, []):
         p = parts[r]
@@ -177,8 +177,9 @@ od_nets = set()
 for n, l in nets.items():
     if any(t == 'oc' for _, _, _, t in l): od_nets.add(n)
     for r, pad, nm, t in l:
-        if r.startswith('Q') and nm == 'D': od_nets.add(n)
-OD_WAIVE = {'DCDC_CTRL': 'Q2 pulls the module Ctrl (open = ON) low; Mornsun datasheet: Ctrl open or high = ON, low (0-1.2 V to -Vin) = OFF, so no external pull-up is needed',
+        if r.startswith('Q') and nm in ('D', 'C'): od_nets.add(n)
+OD_WAIVE = {'PCIE2_CLKREQ_N': 'pulled up on the Orin module (47k to 3.3 V, DS Table 12); a VEB pull-up from 3V3_M2 is forbidden by DG 6.1',
+            'DCDC_CTRL': 'Q2 pulls the module CTRL low; Traco TEN 60WIN (and XP JTL60, RECOM RPA60 /P): Remote open or 3-12 V = ON, 0-1.2 V or short = OFF, so no external pull-up is needed',
             'LM_GATE': None}
 for n in sorted(od_nets):
     if n in OD_WAIVE and OD_WAIVE[n]:
@@ -194,8 +195,54 @@ if i2c:
 else:
     add('WAIVED', 'i2c-pullup', 'no I2C net is used on this board (SDA/SCL pins left open)')
 # SPI chip selects idle high
-for n in ('SPI0_CS0_N', 'SPI0_CS1_N', 'SPI1_CS0_N', 'MCP_INT_N', 'USB_FLG_N', 'IGN_SENSE_N'):
+# XLT_OE_N: translator OE (active low) must be pulled high = translators off until software drives J11 pin 46 low
+for n in ('SPI0_CS0_N', 'SPI0_CS1_N', 'SPI1_CS0_N', 'SPI1_CS_3V3_N', 'MCP_INT_3V3_N', 'USB_FLG_N', 'IGN_SENSE_N', 'XLT_OE_N'):
     if not pulled_up(n): add('ERROR', 'pullup', 'net %s needs a pull-up' % n)
+
+# 6b ---- I/O voltage domains. Jetson SPI0/SPI1/UART1/GPIO on J11 are 1.8 V CMOS (NVIDIA Orin NX pin table);
+# CAN_TX/RX and PCIe sideband are 3.3 V. Every pin on a 1.8 V net must be a 1.8 V-referenced pin.
+J11_18V = {31, 33, 35, 36, 39, 40, 42, 44, 46, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60}   # 46 = I2S0_SCLK (XLT_OE_N), 1.8 V
+J11_33V = {27, 29, 68, 70}
+p1 = parts['P1']['pins']
+n18 = {p1[str(k)][0] for k in J11_18V if p1[str(k)][0]}
+n33 = {p1[str(k)][0] for k in J11_33V if p1[str(k)][0]}
+def io_rail(p, pad, name):
+    """Supply rail that a pin's logic level is referenced to (None = not a logic pin / passive)."""
+    r = p['ref']; pins = p['pins']
+    if r.startswith('U') and p['value'].startswith('SN74AXC'):
+        return pins['16'][0] if name.startswith(('A', 'DIR', 'OE')) else pins['15'][0]
+    if p['value'] == 'BMI088': return pins['11'][0]                       # VDDIO
+    for sup in ('VIO', 'VCC_IO', 'VDD', 'VCC'):
+        for k, v in pins.items():
+            if v[1] == sup and v[2] == 'pwr_in': return v[0]
+    return None
+for n in sorted(n18):
+    for r, pad, nm, t in nets[n]:
+        p = parts[r]
+        if r == 'P1' or r.startswith('TP'): continue
+        if is_res(p):
+            other = p['pins']['2' if pad == '1' else '1'][0]
+            if other in RAILS and other != '1V8':
+                add('ERROR', 'io-domain', '%s (1.8 V) pulled to %s by %s' % (n, other, r))
+            continue
+        if r.startswith('Q'):
+            if nm in ('D', 'C', 'B'): continue                      # open drain / collector output, or NPN base via R5
+        rail = io_rail(p, pad, nm)
+        if rail == '1V8': continue
+        add('ERROR', 'io-domain', '%s (1.8 V Jetson pin) reaches %s.%s %s on the %s domain' % (n, r, pad, nm, rail))
+for n in sorted(n33):
+    for r, pad, nm, t in nets[n]:
+        p = parts[r]
+        if r == 'P1' or is_res(p) or r.startswith(('J', 'Q')): continue
+        rail = io_rail(p, pad, nm)
+        if rail not in ('3V3', '3V3_M2', None):
+            add('ERROR', 'io-domain', '%s (3.3 V Jetson pin) reaches %s.%s on %s' % (n, r, nm, rail))
+# translator sanity: A side on 1V8, B side on 3V3, DIR tied to a rail
+for p in design.P:
+    if p['value'].startswith('SN74AXC'):
+        if p['pins']['16'][0] != '1V8' or p['pins']['15'][0] != '3V3':
+            add('ERROR', 'io-domain', '%s VCCA/VCCB must be 1V8/3V3' % p['ref'])
+add('INFO' if 'INFO' in res else 'WAIVED', 'io-domain', 'checked %d 1.8 V and %d 3.3 V J11 signal nets' % (len(n18), len(n33)))
 
 # 7 ---- CAN
 for i in (0, 1):
@@ -211,7 +258,7 @@ for i in (0, 1):
         tot = value_ohm(r_ht[0]['value']) + value_ohm(r_l[0]['value'])
         if not 118 <= tot <= 122: add('ERROR', 'can-termination', 'CAN%d termination %.1f ohm' % (i, tot))
         else: add('WAIVED', 'can-termination', 'CAN%d: split termination %.1f ohm + %s to GND, behind solder jumper %s (open by default)' % (i, tot, cm[0]['value'], jp[0]['ref']))
-    esd = [p for p in parts.values() if p['value'] == 'ESD CAN' and {p['pins']['1'][0], p['pins']['2'][0]} == {h, l}]
+    esd = [p for p in parts.values() if p['value'].startswith(('ESD CAN', 'PESD')) and {p['pins']['1'][0], p['pins']['2'][0]} == {h, l}]
     if not esd: add('ERROR', 'can-esd', 'no ESD diode on CAN%d' % i)
     tx = [p for p in parts.values() if p['mpn'].startswith('TCAN1044') and p['pins']['7'][0] == h and p['pins']['6'][0] == l]
     if not tx: add('ERROR', 'can-transceiver', 'no transceiver on CAN%d' % i)
