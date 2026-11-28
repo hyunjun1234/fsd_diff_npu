@@ -1,0 +1,72 @@
+name: hardware
+
+on:
+  push:
+    paths:
+      - "hardware/**"
+      - ".github/workflows/hardware.yml"
+  workflow_dispatch:
+
+jobs:
+  jetson-baseboard:
+    runs-on: ubuntu-latest
+    container:
+      image: kicad/kicad:9.0
+      options: --user root
+    env:
+      BASEBOARD_REPO: https://github.com/antmicro/jetson-orin-baseboard
+      BASEBOARD_COMMIT: 34f0e7f5fbca441191e20ed55d93cf8614e12bed
+    steps:
+      - name: Fetch Antmicro baseboard (pinned)
+        run: |
+          apt-get update -qq && apt-get install -y -qq git zip >/dev/null
+          git clone -q "$BASEBOARD_REPO" src
+          git -C src checkout -q "$BASEBOARD_COMMIT"
+      - name: DRC and ERC
+        working-directory: src
+        run: |
+          mkdir -p ../out/reports
+          kicad-cli pcb drc --severity-error --format report -o ../out/reports/drc.rpt jetson-orin-baseboard.kicad_pcb || true
+          kicad-cli sch erc --severity-error -o ../out/reports/erc.rpt jetson-orin-baseboard.kicad_sch || true
+          tail -n 20 ../out/reports/drc.rpt ../out/reports/erc.rpt
+      - name: Fabrication outputs
+        working-directory: src
+        run: |
+          mkdir -p ../out/gerbers ../out/assembly
+          kicad-cli pcb export gerbers --board-plot-params -o ../out/gerbers/ jetson-orin-baseboard.kicad_pcb
+          kicad-cli pcb export drill --format excellon --excellon-separate-th --generate-map --map-format gerberx2 -o ../out/gerbers/ jetson-orin-baseboard.kicad_pcb
+          kicad-cli pcb export pos --format csv --units mm --side both -o ../out/assembly/positions.csv jetson-orin-baseboard.kicad_pcb
+          kicad-cli sch export bom --fields 'Reference,Value,Footprint,${QUANTITY},MPN,Manufacturer' --group-by Value,Footprint -o ../out/assembly/bom.csv jetson-orin-baseboard.kicad_sch || \
+            kicad-cli sch export python-bom -o ../out/assembly/bom.xml jetson-orin-baseboard.kicad_sch
+          kicad-cli sch export pdf -o ../out/assembly/schematic.pdf jetson-orin-baseboard.kicad_sch
+          cp LICENSE ../out/LICENSE-antmicro
+          echo "$BASEBOARD_REPO @ $BASEBOARD_COMMIT" > ../out/SOURCE.txt
+          cd ../out/gerbers && zip -q -r ../jetson-baseboard-gerbers.zip . && ls -la ..
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jetson-baseboard-fab
+          path: out/
+
+  vehicle-expansion:
+    runs-on: ubuntu-latest
+    container:
+      image: kicad/kicad:9.0
+      options: --user root
+    steps:
+      - uses: actions/checkout@v4
+      - name: DRC, ERC and outputs with KiCad 9
+        run: |
+          set -e
+          B=hardware/vehicle_expansion/kicad
+          if [ ! -d "$B" ]; then echo "no board yet"; exit 0; fi
+          PCB=$(ls $B/*.kicad_pcb | head -1); SCH=$(ls $B/*.kicad_sch | head -1)
+          mkdir -p out/reports out/gerbers
+          kicad-cli pcb drc --severity-error --schematic-parity --format report -o out/reports/drc.rpt "$PCB" || true
+          kicad-cli sch erc --severity-error -o out/reports/erc.rpt "$SCH" || true
+          tail -n 30 out/reports/drc.rpt out/reports/erc.rpt
+          kicad-cli pcb export gerbers --board-plot-params -o out/gerbers/ "$PCB"
+          kicad-cli pcb export drill --format excellon -o out/gerbers/ "$PCB"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vehicle-expansion-kicad9-check
+          path: out/
