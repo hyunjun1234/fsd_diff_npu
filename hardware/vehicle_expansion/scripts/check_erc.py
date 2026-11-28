@@ -251,13 +251,14 @@ for i in (0, 1):
     r_ht = [p for p in rs if {p['pins']['1'][0], p['pins']['2'][0]} == {ht, mid}]
     r_l = [p for p in rs if {p['pins']['1'][0], p['pins']['2'][0]} == {mid, l}]
     jp = [p for p in parts.values() if p['ref'].startswith('JP') and {p['pins']['1'][0], p['pins']['2'][0]} == {h, ht}]
-    cm = [p for p in parts.values() if is_cap(p) and {p['pins']['1'][0], p['pins']['2'][0]} == {mid, GND}]
+    cm = [p for p in parts.values() if p['ref'].startswith('C') and len(p['pins']) == 2 and {p['pins']['1'][0], p['pins']['2'][0]} == {mid, GND}]
     if not (r_ht and r_l and jp and cm):
         add('ERROR', 'can-termination', 'CAN%d termination incomplete (R_H %s R_L %s JP %s C %s)' % (i, bool(r_ht), bool(r_l), bool(jp), bool(cm)))
     else:
         tot = value_ohm(r_ht[0]['value']) + value_ohm(r_l[0]['value'])
         if not 118 <= tot <= 122: add('ERROR', 'can-termination', 'CAN%d termination %.1f ohm' % (i, tot))
-        else: add('WAIVED', 'can-termination', 'CAN%d: split termination %.1f ohm + %s to GND, behind solder jumper %s (open by default)' % (i, tot, cm[0]['value'], jp[0]['ref']))
+        elif not cm[0]['dnp']: add('ERROR', 'can-termination', 'CAN%d: split capacitor %s fitted behind the single jumper %s: CANL keeps R + C to GND when the jumper is open (review 2 E2)' % (i, cm[0]['ref'], jp[0]['ref']))
+        else: add('WAIVED', 'can-termination', 'CAN%d: termination %.1f ohm behind solder jumper %s (open by default); split capacitor %s %s is DNP (fit at a bus end only)' % (i, tot, jp[0]['ref'], cm[0]['ref'], cm[0]['value']))
     esd = [p for p in parts.values() if p['value'].startswith(('ESD CAN', 'PESD')) and {p['pins']['1'][0], p['pins']['2'][0]} == {h, l}]
     if not esd: add('ERROR', 'can-esd', 'no ESD diode on CAN%d' % i)
     tx = [p for p in parts.values() if p['mpn'].startswith('TCAN1044') and p['pins']['7'][0] == h and p['pins']['6'][0] == l]

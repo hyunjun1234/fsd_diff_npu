@@ -18,6 +18,9 @@ FAB = os.path.join(ROOT, 'fab')
 OUT = os.path.join(KDIR, 'vehicle_expansion.kicad_pcb')
 SYSLIB = '/usr/share/kicad/footprints'
 BX0, BY0, BX1, BY1 = 131.0, 68.75, 253.0, 128.75
+# second review R1 (pass 4): notch in the top-left corner over the latch of the baseboard SoM socket J15 (its F.CrtYd reaches x 131.59,
+# y 70.98..89.98): the board edge is at x = NOTCH_X for y < NOTCH_Y. FID1 / FID4 moved 1 mm east; nothing else was in that strip.
+NOTCH_X, NOTCH_Y = 132.5, 92.5
 FM = pcbnew.FromMM
 
 # ------------------------------------------------------------------ placement (x, y, rot) all F.Cu except P1
@@ -28,12 +31,12 @@ PL = {
     'U2': (218.86, 108.18, 270), 'J1': (241.5, 107.0, -90),
     # USB3 Type-A moved next to P1 (bottom edge, mating face south)
     'J5': (151.8, 116.23, 0),
-    'FID1': (133.5, 71.0, 0), 'FID2': (237.0, 71.0, 0), 'FID3': (139.5, 127.3, 0),
-    'FID4': (133.5, 89.5, 0), 'FID5': (166.0, 117.5, 0),          # bottom side
+    'FID1': (134.5, 71.0, 0), 'FID2': (237.0, 71.0, 0), 'FID3': (139.5, 127.3, 0),
+    'FID4': (134.5, 89.5, 0), 'FID5': (166.0, 117.5, 0),          # bottom side
     # buck 15V -> 3V3_M2
-    'U3': (155.0, 98.8, 0), 'L1': (164.0, 97.8, 90), 'C34': (159.6, 99.3, 90), 'C33': (159.6, 97.4, 90),
+    'U3': (155.0, 98.8, 0), 'L1': (164.0, 97.8, 270), 'C34': (159.6, 99.3, 90), 'C33': (159.6, 97.4, 90),
     'R31': (159.6, 101.3, 90), 'R30': (159.6, 103.2, 90), 'C30': (151.0, 103.45, 0), 'C31': (155.6, 103.45, 0),
-    'C32': (150.55, 97.55, 90),
+    'C32': (150.55, 97.55, 90), 'R34': (150.3, 99.9, 0),
     'C35': (170.0, 93.4, 0), 'C36': (173.8, 93.4, 0), 'C37': (177.6, 93.4, 0), 'C38': (170.0, 96.0, 0),
     'C39': (174.0, 95.9, 0), 'R32': (176.8, 95.9, 0), 'D30': (180.0, 95.9, 0), 
     'TP12': (184.6, 94.0, 0), 'TP11': (172.5, 100.0, 0),
@@ -54,9 +57,9 @@ PL = {
     'U70': (144.3, 95.6, 0), 'C70': (142.0, 92.9, 0), 'C72': (144.0, 92.9, 0), 'C71': (145.0, 98.5, 0),
     'R70': (143.3, 101.6, 0), 'R71': (143.3, 100.2, 0),      # R70 directly below R71: both 1V8 pads at x 142.79 (hand track)
     'U81': (185.6, 99.0, 90), 'C84': (182.2, 97.3, 90), 'C85': (182.2, 99.5, 90), 'R63': (182.2, 101.7, 90), 'R82': (189.0, 101.7, 90),
-    'U4': (134.5, 107.5, 0), 'C10': (133.0, 110.2, 0), 'C11': (135.4, 110.2, 0),
+    'U4': (134.5, 107.5, 0), 'C10': (133.0, 110.2, 0), 'C11': (135.4, 110.2, 0), 'R9': (134.2, 111.7, 0),
     # GNSS
-    'U80': (205.0, 97.2, 0), 'J4': (215.5, 100.0, 0), 'C83': (212.0, 100.5, 0), 'L80': (212.4, 98.6, 90),
+    'U80': (205.0, 97.2, 0), 'J4': (215.5, 100.0, 0), 'C83': (212.0, 100.5, 180), 'L80': (212.48, 98.6, 270),
     'R80': (215.5, 95.4, 0), 'C82': (212.5, 95.4, 90), 'C80': (197.0, 99.4, 90), 'C81': (197.0, 96.6, 90),
     'TP1': (197.0, 93.6, 0), 'TP2': (214.0, 93.0, 0),
     # vehicle power input
@@ -70,6 +73,7 @@ PL = {
     'D40': (231.4, 119.15, 0), 'JP0': (235.3, 119.15, 90), 'R40': (231.2, 121.6, 0), 'R41': (231.2, 123.1, 0),
     'C42': (231.2, 124.6, 0), 'R50': (235.3, 121.6, 0), 'R51': (235.3, 123.1, 0), 'C52': (235.3, 124.6, 0),
     'D50': (231.4, 127.05, 0), 'JP1': (235.3, 127.0, 90),
+    'C53': (224.55, 126.85, 270), 'C54': (226.55, 127.45, 270),     # bottom side, under U50 (second review L11)
     # left column: ignition / hold logic, LEDs, test points
     'Q3': (133.1, 95.0, 0), 'Q4': (136.75, 95.0, 90), 'Q5': (133.0, 99.5, 0), 'R2': (137.0, 98.3, 0),
     'R3': (137.0, 100.0, 0), 'C7': (137.0, 101.3, 0), 'D4': (135.5, 103.0, 0),
@@ -78,7 +82,7 @@ PL = {
     'C8': (133.0, 120.5, 0), 'C9': (136.8, 120.6, 0), 'TP13': (133.0, 123.0, 0), 'TP14': (136.5, 123.0, 0),
     'TP17': (133.0, 126.0, 0), 'TP15': (136.5, 126.0, 0),
 }
-BOTTOM = {'FID4', 'FID5'}
+BOTTOM = {'FID4', 'FID5', 'C53', 'C54'}
 for _kv in filter(None, os.environ.get('VEB_PL', '').split(';')):     # experiments only: VEB_PL='R70=143.3,101.6,0;...'
     _r, _v = _kv.split('='); PL[_r] = tuple(float(_x) for _x in _v.split(','))
 P1_POS = (143.75, 98.75)
@@ -89,7 +93,15 @@ REGIONS = {'3V3_M2': [(147.8, 69.3, 186.0, 95.3)],
            '15V': [(147.8, 95.9, 176.5, 105.0), (160.5, 105.0, 176.5, 128.35)],
            'VIN_P': [(217.0, 96.7, 236.6, 128.35), (238.5, 85.2, 252.7, 96.5),
                      (233.0, 93.0, 242.0, 99.0)]}   # third rect bridges the U2-side and the C4-side regions
+# zone outlines: ONE polygon per net (second review F1-F3: KiCad 9 reports overlapping same-net zones of equal priority as zones_intersect)
+REGION_POLY = {'3V3_M2': [(147.8, 69.3), (186.0, 69.3), (186.0, 95.3), (147.8, 95.3)],
+               '15V': [(147.8, 95.9), (176.5, 95.9), (176.5, 128.35), (160.5, 128.35), (160.5, 105.0), (147.8, 105.0)],
+               'VIN_P': [(217.0, 96.7), (233.0, 96.7), (233.0, 93.0), (238.5, 93.0), (238.5, 85.2), (252.7, 85.2), (252.7, 96.5),
+                         (242.0, 96.5), (242.0, 99.0), (236.6, 99.0), (236.6, 128.35), (217.0, 128.35)]}
 FANOUT_NETS = {'GND'} | set(REGIONS)
+FANOUT_SKIP = {('L1', '2'), ('R30', '1'), ('C53', '2'), ('C54', '2')}      # 3V3_M2 pads outside the In2 region that hand_tracks() connects (second review P2/L9)
+HAND_NETS = {'BUCK_SW', 'ANT', 'GNSS_RF'}       # routed completely by hand_tracks(); the maze router must not add parallel copper
+RFW = 0.30                                    # GNSS RF line width on F.Cu (second review L2: about 49 ohm with the 0.2 mm pour gap)
 HV_NETS = ('VIN_RAW', 'VIN_F', 'VIN_P', '15V', 'BUCK_SW')    # netclass Power: 0.15 mm clearance (up to 53 V clamp voltage)
 
 
@@ -114,10 +126,10 @@ def setup_board():
     nc.SetClearance(FM(0.1)); nc.SetTrackWidth(FM(0.15)); nc.SetViaDiameter(FM(0.5)); nc.SetViaDrill(FM(0.3))
     ds.SetCustomViaSize(True) if hasattr(ds, 'SetCustomViaSize') else None
     # outline
-    pts = [(BX0, BY0), (BX1, BY0), (BX1, BY1), (BX0, BY1)]
-    for i in range(4):
+    pts = [(NOTCH_X, BY0), (BX1, BY0), (BX1, BY1), (BX0, BY1), (BX0, NOTCH_Y), (NOTCH_X, NOTCH_Y)]
+    for i in range(len(pts)):
         s = pcbnew.PCB_SHAPE(b); s.SetShape(pcbnew.SHAPE_T_SEGMENT)
-        s.SetStart(V2(*pts[i])); s.SetEnd(V2(*pts[(i + 1) % 4])); s.SetLayer(pcbnew.Edge_Cuts)
+        s.SetStart(V2(*pts[i])); s.SetEnd(V2(*pts[(i + 1) % len(pts)])); s.SetLayer(pcbnew.Edge_Cuts)
         s.SetWidth(FM(0.1)); b.Add(s)
     return b
 
@@ -156,7 +168,9 @@ def place(b):
                 pad.SetNet(net(p['pins'][num][0]))
             if re.match(r'H[1-4]$', ref):      # screw holes: solid plane connection (not soldered)
                 pad.SetZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
-        f.Reference().SetTextSize(pcbnew.VECTOR2I(FM(0.6), FM(0.6))); f.Reference().SetTextThickness(FM(0.1))
+        f.Reference().SetTextSize(pcbnew.VECTOR2I(FM(0.8), FM(0.8))); f.Reference().SetTextThickness(FM(0.15))   # second review L12
+        if ref == 'Q3':      # keep the text clear of the outline notch (second review R1)
+            f.Reference().SetPosition(f.Reference().GetPosition() + pcbnew.VECTOR2I(FM(0.8), 0))
         if re.match(r'(FID|H)\d', ref):        # no silk text for fiducials / holes (was clipped by the board edge)
             f.Reference().SetVisible(False)
         fps[ref] = f
@@ -290,6 +304,8 @@ def m2end(yc, x0=147.5):
 
 
 def hs_specs():
+    # Second review L6 (pass 3): the PCIe top horizontals now sit 1.1 mm above their M.2 pad rows (1.5 mm pair pitch, 0.77 mm edge gap)
+    # and all step down on parallel 45-degree segments from x 146.3 to 147.4; verticals RX0 138.8, TX0 136.6, CLK 134.6.
     S = []
     hp, hu = 0.22, 0.205
     def mk(name, p, n, h, w, pv, nv, parts, ps=+1, segs=None):
@@ -306,15 +322,15 @@ def hs_specs():
         ('X', e[0], e[1])])
     e = m2end(78.0)
     mk('PCIE2_TX0', 'PCIE2_TX0_P', 'PCIE2_TX0_N', hp, 0.29, (140.2, 87.151), (140.2, 86.351),
-       [('C', [(139.8, 86.75), (137.4, 86.75), (137.4, 77.5), (146.3, 77.5), (146.8, 78.0), (147.5, 78.0)]),
+       [('C', [(139.8, 86.75), (136.6, 86.75), (136.6, 76.9), (146.3, 76.9), (147.4, 78.0), (147.5, 78.0)]),
         ('X', e[0], e[1])])
     e = m2end(79.5)
     mk('PCIE2_RX0', 'PCIE2_RX0_P', 'PCIE2_RX0_N', hp, 0.29, (147.3, 87.951), (147.3, 87.151),
-       [('C', [(147.0, 87.55), (143.5, 87.55), (143.5, 85.55), (138.8, 85.55), (138.8, 78.7), (146.3, 78.7),
-               (147.1, 79.5), (147.5, 79.5)]), ('X', e[0], e[1])])
+       [('C', [(147.0, 87.55), (143.5, 87.55), (143.5, 85.55), (138.8, 85.55), (138.8, 78.4), (146.3, 78.4),
+               (147.4, 79.5), (147.5, 79.5)]), ('X', e[0], e[1])])
     e = m2end(76.5)
     mk('PCIE2_CLK', 'PCIE2_CLK_P', 'PCIE2_CLK_N', hp, 0.29, (140.2, 89.551), (140.2, 88.751),
-       [('C', [(139.8, 89.15), (136.0, 89.15), (136.0, 76.3), (146.3, 76.3), (146.5, 76.5), (147.5, 76.5)]),
+       [('C', [(139.8, 89.15), (134.6, 89.15), (134.6, 75.4), (146.3, 75.4), (147.4, 76.5), (147.5, 76.5)]),
         ('X', e[0], e[1])])
     # USB3 RX: even row pins 24 (N) / 26 (P) -> east, south along x 148.4, east along y 105.4 through U91 (pads 1/10 N,
     # 2/9 P), south along x 158.4 -> J5 6 (P, west) / 5 (N). All F.Cu over In1 GND, one via pair.
@@ -396,6 +412,8 @@ def route_hs(b, nets, report):
 # ------------------------------------------------------------------ grid building
 def build_grid(b, netid):
     g = R.Grid(BX0, BY0, BX1, BY1)
+    # outline notch (R1): no tracks or vias there; 0.3 mm extra for the copper-to-edge clearance
+    g.rect([0, 1], (BX0 + NOTCH_X) / 2, (BY0 + NOTCH_Y) / 2, (NOTCH_X - BX0) / 2 + 0.3, (NOTCH_Y - BY0) / 2 + 0.3, 255, padv=True)
     g.hv = {netid[n] for n in HV_NETS if n in netid}
     for f in b.GetFootprints():
         for pad in f.Pads():
@@ -412,6 +430,8 @@ def build_grid(b, netid):
             x, y = R.mm(f.GetPosition().x), R.mm(f.GetPosition().y)
             g.rect([1 if f.IsFlipped() else 0], x, y, 1.25, 1.25, 255, padv=True)
     g.rect([0], 155.3, 122.6, 7.4, 5.7, 255, padv=False)      # J5 shell body (y 116.9-128.3) on F.Cu
+    if 'L3' not in os.environ.get('VEB_SKIP', ''):             # second review L3: no tracks or vias on F.Cu under the GNSS module
+        g.rect([0], 205.0, 97.2, 3.55, 4.75, 255, padv=True)
     for t in b.GetTracks():
         R.add_track(g, t, netid.get(t.GetNetname(), 255))
         if t.GetClass() == 'PCB_VIA':
@@ -560,6 +580,7 @@ def fanout(b, g, netid, nets, log):
             n = pad.GetNetname()
             if n not in FANOUT_NETS: continue
             if pad.GetAttribute() == pcbnew.PAD_ATTRIB_PTH: continue
+            if (f.GetReference(), pad.GetNumber()) in FANOUT_SKIP: continue
             k = netid[n]
             area = R.mm(pad.GetBoundingBox().GetWidth()) * R.mm(pad.GetBoundingBox().GetHeight())
             nv = max(1, min(6, int(area / 2.5) + (1 if area > 1.5 else 0)))
@@ -737,9 +758,10 @@ def add_zone(b, netname, layer, rect, nets, prio=0):
     z = pcbnew.ZONE(b)
     z.SetLayer(layer)
     if netname: z.SetNet(nets[netname])
-    x0, y0, x1, y1 = rect
+    if len(rect) == 4 and not isinstance(rect[0], tuple):
+        x0, y0, x1, y1 = rect; rect = ((x0, y0), (x1, y0), (x1, y1), (x0, y1))
     ol = z.Outline(); ol.NewOutline()
-    for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
+    for x, y in rect:
         ol.Append(FM(x), FM(y))
     z.SetAssignedPriority(prio)
     z.SetLocalClearance(FM(0.2)); z.SetMinThickness(FM(0.2))
@@ -756,11 +778,93 @@ def zones(b, nets):
     full = (BX0, BY0, BX1, BY1)
     add_zone(b, 'GND', pcbnew.In1_Cu, full, nets, 0)
     add_zone(b, 'GND', pcbnew.In2_Cu, full, nets, 0)
-    for n, rs in REGIONS.items():
-        for r in rs:
-            add_zone(b, n, pcbnew.In2_Cu, r, nets, 2)
+    assert set(REGION_POLY) == set(REGIONS)
+    for n, poly in REGION_POLY.items():
+        add_zone(b, n, pcbnew.In2_Cu, poly, nets, 2)
+    # second review P7: the 7.4 A input path as F.Cu pours on top of the 2.0 mm tracks (cooling copper for F1); no copper under the fuse body
+    add_zone(b, 'VIN_RAW', pcbnew.F_Cu, [(242.3, 98.2), (246.0, 98.2), (246.0, 111.2), (240.3, 111.2), (240.3, 102.0), (242.3, 102.0)], nets, 1)
+    add_zone(b, 'VIN_F', pcbnew.F_Cu, [(230.8, 93.0), (235.8, 93.0), (235.8, 96.4), (239.75, 96.4), (239.75, 101.5), (236.45, 101.5),
+                                       (236.45, 98.9), (233.2, 98.9), (233.2, 96.4), (230.8, 96.4)], nets, 1)
     add_zone(b, 'GND', pcbnew.F_Cu, full, nets, 0)
     add_zone(b, 'GND', pcbnew.B_Cu, full, nets, 0)
+
+
+def gnd_stitch(b, nets):
+    """Second review L7/L4: one GND return via next to every high-speed layer-change via, and a GND stitching grid around the GNSS
+    receiver. Runs after routing and before the zones; every site is checked against all pads, all vias and all non-GND tracks."""
+    mm = pcbnew.ToMM
+    segs, vias, pads = [], [], []
+    for t in b.GetTracks():
+        if t.GetClass() == 'PCB_VIA':
+            vias.append((mm(t.GetPosition().x), mm(t.GetPosition().y), t.GetNetname()))
+        elif t.GetNetname() != 'GND':
+            s, e = t.GetStart(), t.GetEnd()
+            segs.append((mm(s.x), mm(s.y), mm(e.x), mm(e.y), mm(t.GetWidth()) / 2, t.GetNetname() in P1PIN))
+    for f in b.GetFootprints():
+        for p in f.Pads():
+            bb = p.GetBoundingBox()
+            pads.append((mm(bb.GetLeft()), mm(bb.GetTop()), mm(bb.GetRight()), mm(bb.GetBottom())))
+    u2 = b.FindFootprintByReference('U2').GetBoundingBox(False, False)
+    keep = [r for rs in REGIONS.values() for r in rs] + [(mm(u2.GetLeft()), mm(u2.GetTop()), mm(u2.GetRight()), mm(u2.GetBottom()))]
+
+    def dseg(x, y, s):
+        x0, y0, x1, y1 = s[:4]; dx, dy = x1 - x0, y1 - y0; l2 = dx * dx + dy * dy
+        t = 0.0 if l2 == 0 else max(0.0, min(1.0, ((x - x0) * dx + (y - y0) * dy) / l2))
+        return math.hypot(x - x0 - t * dx, y - y0 - t * dy)
+
+    def free(x, y):
+        if not (BX0 + 1.0 < x < BX1 - 1.0 and BY0 + 1.0 < y < BY1 - 1.0): return False
+        if any(x0 - 0.5 < x < x1 + 0.5 and y0 - 0.5 < y < y1 + 0.5 for x0, y0, x1, y1 in pads): return False
+        if any(math.hypot(x - vx, y - vy) < 0.85 for vx, vy, _ in vias): return False
+        return all(dseg(x, y, s) >= s[4] + 0.25 + (0.4 if s[5] else 0.2) for s in segs)
+
+    def near_gnd(x, y, r):
+        return any(n == 'GND' and math.hypot(x - vx, y - vy) < r for vx, vy, n in vias)
+
+    def put(x, y):
+        via(b, 'GND', x, y, nets, lock=True); vias.append((x, y, 'GND'))
+
+    hs_n, grid_n, miss = 0, 0, []
+    for vx, vy, n in list(vias):
+        if n not in P1PIN or near_gnd(vx, vy, 1.0): continue
+        for r, k in [(r, k) for r in (0.9, 1.0, 1.1, 1.25) for k in range(16)]:
+            x, y = round(vx + r * math.cos(k * math.pi / 8), 3), round(vy + r * math.sin(k * math.pi / 8), 3)
+            if free(x, y):
+                put(x, y); hs_n += 1; break
+        else: miss.append(n)
+    for i in range(15):                                   # 3 mm grid, x 190..232, y 87.5..102.5 (within about 15 mm of U80 / J4)
+        for j in range(6):
+            x, y = 190.0 + 3.0 * i, 87.5 + 3.0 * j
+            if any(x0 - 0.6 < x < x1 + 0.6 and y0 - 0.6 < y < y1 + 0.6 for x0, y0, x1, y1 in keep) or near_gnd(x, y, 2.0): continue
+            for dx, dy in ((0, 0), (0.6, 0), (-0.6, 0), (0, 0.6), (0, -0.6), (0.6, 0.6), (-0.6, -0.6), (0.6, -0.6), (-0.6, 0.6)):
+                if free(x + dx, y + dy):
+                    put(x + dx, y + dy); grid_n += 1; break
+    print('gnd_stitch: %d HS return vias, %d GNSS stitching vias; no free site next to: %s' % (hs_n, grid_n, miss))
+
+
+def silk(b):
+    """Second review L12: polarity and pin functions at J2 / J1, board name, bottom-side outline and pin-1 dot for P1."""
+    mm = pcbnew.ToMM
+
+    def text(s, x, y, layer=pcbnew.F_SilkS, h=1.0):
+        t = pcbnew.PCB_TEXT(b); t.SetText(s); t.SetLayer(layer); t.SetPosition(V2(x, y))
+        t.SetTextSize(pcbnew.VECTOR2I(FM(h), FM(h))); t.SetTextThickness(FM(0.15))
+        if layer == pcbnew.B_SilkS: t.SetMirrored(True)
+        b.Add(t)
+    text('+15V', 161.6, 125.0); text('GND', 161.9, 122.5)                       # J2 pin 1 / pin 2, top side
+    text('J2 +15V', 159.5, 125.0, pcbnew.B_SilkS); text('J2 GND', 159.5, 122.5, pcbnew.B_SilkS)
+    text('J1 9-32V', 229.0, 104.2, pcbnew.B_SilkS)                              # J1 legend on the bottom side, one line per pin row
+    for k, s in enumerate(('1 VIN  6 GND', '2 VIN  7 GND', '3 IGN  8 GND', '4 CAN0H 9 CAN0L', '5 CAN1H 10 CAN1L')):
+        text(s, 229.0, 107.0 + 3.0 * k, pcbnew.B_SilkS, 0.9)
+    text('VEHICLE EXPANSION VEB 2026-11', 196.0, 118.0, pcbnew.B_SilkS, 1.2)
+    f = b.FindFootprintByReference('P1'); bb = f.GetBoundingBox(False, False)
+    p1 = [p for p in f.Pads() if p.GetNumber() == '1'][0].GetPosition()
+    x0, y0, x1, y1 = mm(bb.GetLeft()) - 0.2, mm(bb.GetTop()) - 0.2, mm(bb.GetRight()) + 0.2, mm(bb.GetBottom()) + 0.2
+    r = pcbnew.PCB_SHAPE(b); r.SetShape(pcbnew.SHAPE_T_RECT); r.SetStart(V2(x0, y0)); r.SetEnd(V2(x1, y1))
+    r.SetLayer(pcbnew.B_SilkS); r.SetWidth(FM(0.15)); b.Add(r)
+    cx = x0 - 0.6 if mm(p1.x) < (x0 + x1) / 2 else x1 + 0.6
+    c = pcbnew.PCB_SHAPE(b); c.SetShape(pcbnew.SHAPE_T_CIRCLE); c.SetCenter(V2(cx, mm(p1.y))); c.SetEnd(V2(cx + 0.3, mm(p1.y)))
+    c.SetFilled(True); c.SetLayer(pcbnew.B_SilkS); c.SetWidth(FM(0.1)); b.Add(c)
 
 
 def fill(b):
@@ -858,6 +962,48 @@ def hand_tracks(b, fps, nets):
     trk(b, '15V', F, [v, (c1[0] + 0.75, v[1]), (c1[0] + 0.75 - abs(c1[1] - v[1]), c1[1]), c1], 0.6, nets)
     g1 = padxy(fps, 'U3', '1'); c2 = padxy(fps, 'C32', '2')
     trk(b, 'GND', F, [g1, (c2[0] + 0.75, g1[1]), (c2[0] + 0.75 - abs(c2[1] - g1[1]), c2[1]), c2], 0.6, nets)
+    # Second review P2/L9 (pass 3): L1 is turned by 180 degrees (rot 270) so that its switch-node pad faces U3 pin 8. The switch node is one
+    # locked 1.2 mm F.Cu track U3.8 -> C33.2 -> L1.1 without vias (about 5.5 mm). The output goes from L1.2 on a 1.8 mm F.Cu track to
+    # C38.1 / C35.1 and through five vias into the In2 3V3_M2 region. The FB sense R30.1 joins the output at L1.2 (not under L1).
+    s8 = padxy(fps, 'U3', '8')
+    trk(b, 'BUCK_SW', F, [s8, (s8[0] + 0.3, 96.7), (160.6, 96.7), (161.9, 95.4), (163.0, 95.4)], 1.2, nets)
+    trk(b, '3V3_M2', F, [(165.0, 100.2), (167.2, 100.2), (168.6, 98.8), (168.6, 95.4)], 1.8, nets)
+    trk(b, '3V3_M2', F, [(168.6, 95.4), (168.6, 93.3)], 1.5, nets)
+    trk(b, '3V3_M2', F, [(167.4, 95.6), (167.4, 93.3)], 1.2, nets)
+    for vx, vy in ((168.1, 92.95), (168.1, 93.85), (168.1, 94.75), (167.3, 93.4), (167.3, 94.3)):
+        via(b, '3V3_M2', vx, vy, nets, lock=True)
+    r30 = padxy(fps, 'R30', '1')
+    trk(b, '3V3_M2', F, [r30, (r30[0] + 1.3, r30[1]), (r30[0] + 3.2, r30[1] - 1.9)], 0.2, nets)
+    if 'L11' not in os.environ.get('VEB_SKIP', ''):
+        # Second review L11 (pass 4): 100 nF C53 (5V) and C54 (3V3) on the bottom side under U50. Each supply pin gets a short F.Cu stub
+        # and a via next to the capacitor pad; both GND pads share one GND via between them (In1 GND plane is 0.2 mm below F.Cu).
+        B = pcbnew.B_Cu
+        p3 = padxy(fps, 'U50', '3'); p5 = padxy(fps, 'U50', '5')
+        c53 = {n: padxy(fps, 'C53', n) for n in '12'}; c54 = {n: padxy(fps, 'C54', n) for n in '12'}
+        v5 = (224.55, 125.60); v3 = (226.55, 126.20); vg = (225.50, 127.60)
+        hi = lambda c: min(c.values(), key=lambda q: q[1]); lo = lambda c: max(c.values(), key=lambda q: q[1])
+        assert hi(c53) == c53['1'] and hi(c54) == c54['1'], 'C53 / C54: pad 1 (supply) must be the upper pad'
+        trk(b, '5V', F, [p3, (224.15, p3[1] - 0.23), v5], 0.4, nets); via(b, '5V', v5[0], v5[1], nets, lock=True)
+        trk(b, '5V', B, [v5, c53['1']], 0.5, nets)
+        trk(b, '3V3', F, [p5, (227.4, p5[1]), (v3[0], 126.65), v3], 0.4, nets); via(b, '3V3', v3[0], v3[1], nets, lock=True)
+        trk(b, '3V3', B, [v3, c54['1']], 0.5, nets)
+        via(b, 'GND', vg[0], vg[1], nets, lock=True)
+        trk(b, 'GND', B, [c53['2'], vg], 0.4, nets); trk(b, 'GND', B, [c54['2'], vg], 0.4, nets)
+    if 'L7' not in os.environ.get('VEB_SKIP', ''):
+        # Second review L7 (pass 3): GND return vias in line with the high-speed via columns, fed from the P1 GND pins 13, 19 (odd row,
+        # between TX0 / CLK / USB3 TX) and 10, 22 (even row, between RX1 / RX0 and next to USB3 RX): 0.8 mm from the nearest signal via.
+        for pin, vx in ((13, 140.2), (19, 140.2), (10, 147.3), (22, 147.3)):
+            p = p1pad(pin)
+            via(b, 'GND', vx, p[1], nets, lock=True); trk(b, 'GND', pcbnew.B_Cu, [p, (vx, p[1])], 0.29, nets)
+    if 'L2' not in os.environ.get('VEB_SKIP', ''):
+        # Second review L2 (pass 3): C83 and L80 are turned by 180 degrees; the RF path U80.11 -> C83 -> J4.1 is a straight F.Cu line
+        # without vias, the bias inductor tees off at C83.1, and five GND vias fence the line.
+        u = padxy(fps, 'U80', '11'); c2 = padxy(fps, 'C83', '2'); c1 = padxy(fps, 'C83', '1'); j = padxy(fps, 'J4', '1')
+        trk(b, 'GNSS_RF', F, [u, c2], RFW, nets)
+        trk(b, 'ANT', F, [c1, (j[0] - 1.15, c1[1]), (j[0] - 0.65, j[1]), j], RFW, nets)
+        trk(b, 'ANT', F, [padxy(fps, 'L80', '2'), c1], RFW, nets)
+        for x, y in ((211.3, 99.3), (211.3, 101.7), (212.7, 101.7), (213.6, 101.5), (213.6, 99.0)):
+            via(b, 'GND', x, y, nets, lock=True)
 
 
 def build_once(prio, quiet=False):
@@ -882,7 +1028,7 @@ def build_once(prio, quiet=False):
     g = build_grid(b, netid)
     ff = fanout(b, g, netid, nets, log)
     hsn = set(P1PIN)
-    allnets = [n for n in nets if n not in hsn and n not in FANOUT_NETS]
+    allnets = [n for n in nets if n not in hsn and n not in FANOUT_NETS and n not in HAND_NETS]
     wide = [n for n in allnets if n in D.POWER_W]
     order = sorted([n for n in allnets if n not in D.POWER_W], key=lambda n: netspan(b, n)) + \
         sorted(wide, key=lambda n: -D.POWER_W[n])
@@ -928,7 +1074,9 @@ def main():
     b, nets, failed, hs = best
     print('using result with failures:', failed)
     print('power tracks narrower than 0.3 mm (net: length mm, min width):', neck_report(b))
+    gnd_stitch(b, nets)
     zones(b, nets)
+    silk(b)
     write_project()
     # candidate board is built and checked in a temporary directory; the saved board is replaced only if it is not worse
     tmpd = tempfile.mkdtemp(prefix='veb_')

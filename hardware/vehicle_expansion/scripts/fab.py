@@ -39,6 +39,17 @@ def skip(ref):
     return any(ref.startswith(p) and ref[len(p):].isdigit() for p in SKIP)
 
 
+HARDWARE = [
+    ['HW1', '2 x M2.5 hex standoff, male-female, 10.0 mm body, male stud <= 6 mm', '', '', '',
+     'H1/H2: screws into the baseboard spacers H5/H3 (Wurth 9774065151R, M2.5, 6.5 mm). 10.0 mm = ERM8/ERF8 mated height. '
+     'Check on a real baseboard that the spacer thread is open from the top'],
+    ['HW2', '2 x M2.5 x 5 screw', '', '', '', 'H1/H2 from the VEB top side (2.9 mm holes, 5.0 mm pads, GND)'],
+    ['HW3', '2 x chassis support under H3/H4', '', '', '',
+     'top of the support 18.1 mm (6.5 + 1.62 + 10.0) above the plane the baseboard spacers stand on; H3/H4 are plated and on GND. '
+     'Do not run the board in a vehicle with the 100 mm overhang unsupported'],
+    ['HW4', 'optional heatsink for U2 (Traco TEN-HS10, 5.7 K/W, 0.8 in high, on demand)', '', '', '',
+     'without a heatsink (10.8 K/W) U2 may run 60 W only up to about 50 C ambient: see HANDOFF "second-review fix" P1'],
+]
 HAND = {'H5', 'H6'}           # SMT standoffs: hand placed
 
 
@@ -78,6 +89,7 @@ def bom():
         w = csv.writer(fh); w.writerow(['Designator', 'Value', 'MPN', 'LCSC Part #', 'Footprint', 'Note'])
         for p in sorted(hand, key=lambda p: srt(p['ref'])):
             w.writerow([p['ref'], p['value'], p['mpn'], p['lcsc'], p['fp'].split(':')[1], p['note']])
+        for row in HARDWARE: w.writerow(row)      # second review R3 / L14 / P1: mechanical parts that are on no footprint
     nl = sum(1 for k in groups if not k[2]); hl = sum(1 for p in hand if not p['lcsc'])
     return path, len(groups), nl, len(hand), hl
 

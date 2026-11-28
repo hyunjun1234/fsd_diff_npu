@@ -115,16 +115,20 @@ part('J3', 'M.2_M-key_2280', 'VEB:M.2_M-Key_TE_1-2199230', m2, 'C4710843', 'TE 1
      note='land pattern = Antmicro 1-2199230-6 (4.2 mm high, 30 uin Au); -5 (C590854, 15 uin) is a fallback, land identity 확인 필요')
 WSMSI = 'VEB:Wurth_SMSI_M2_H2.5mm_9774025243'
 part('H5', 'M2_standoff_2242 H2.5', WSMSI, {'1': ('GND', 'MH', 'passive')}, '', 'Wurth 9774025243R (SMT, M2, 2.5 mm)', 'm2',
-     note='SMT spacer, hand placed/soldered; 2.5 mm matches the 4.2 mm TE 1-2199230 socket')
+     note='FIT ONLY FOR A 2242 CARD (then leave H6 off): with a 2280 card this steel GND spacer sits under the middle of the card. '
+          'SMT spacer, hand soldered; 2.5 mm matches the 4.2 mm TE 1-2199230 socket')
 part('H6', 'M2_standoff_2280 H2.5', WSMSI, {'1': ('GND', 'MH', 'passive')}, '', 'Wurth 9774025243R (SMT, M2, 2.5 mm)', 'm2',
-     note='SMT spacer, hand placed/soldered')
+     note='default: fit this one (2280 card) and leave H5 off. SMT spacer, hand soldered')
 
 # 3.3 V / 3 A buck for M.2 from 15 V: TI LMR33630ADDAR (HSOIC-8, 400 kHz, 1.0 V FB)
 part('U3', 'LMR33630ADDAR', 'Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.3mm',
-     {'1': ('GND', 'PGND', 'pwr_in'), '2': ('15V', 'VIN', 'pwr_in'), '3': ('3V3', 'EN', 'in'),
+     {'1': ('GND', 'PGND', 'pwr_in'), '2': ('15V', 'VIN', 'pwr_in'), '3': ('BUCK_EN', 'EN', 'in'),
       '4': (None, 'PG', 'oc'), '5': ('BUCK_FB', 'FB', 'in'), '6': ('BUCK_VCC', 'VCC', 'pwr_out'),
       '7': ('BUCK_BOOT', 'BOOT', 'passive'), '8': ('BUCK_SW', 'SW', 'pwr_out'), '9': ('GND', 'EP', 'pwr_in')},
      'C841384', 'LMR33630ADDAR', 'm2')
+# second review R4/E1: LMR33630 EN must not exceed VIN + 0.3 V (TI SNVSAN3 sec. 7.1). EN stays gated by J11 3V3, but through
+# 100k: at most (3.3 - 0.3) / 100k = 30 uA into the EN clamp when the VEB 15 V is down; EN leakage 0.2 nA drops nothing.
+R('R34', '100k', '3V3', 'BUCK_EN', R0402, L_100K, 'm2', note='EN series resistor: limits the current when J11 3V3 is up and 15V is down')
 C('C30', '10uF/50V', '15V', 'GND', C1206, 'C13585', 'm2')
 C('C31', '10uF/50V', '15V', 'GND', C1206, 'C13585', 'm2')
 C('C32', '100nF/50V', '15V', 'GND', C0603, L_100N50, 'm2')
@@ -149,8 +153,12 @@ part('J1', 'Micro-Fit 2x5 R/A', 'Connector_Molex:Molex_Micro-Fit_3.0_43045-1000_
       '4': ('CAN0_H', 'CAN0_H', 'passive'), '5': ('CAN1_H', 'CAN1_H', 'passive'), '6': ('GND', 'GND', 'passive'),
       '7': ('GND', 'GND', 'passive'), '8': ('GND', 'GND', 'passive'), '9': ('CAN0_L', 'CAN0_L', 'passive'),
       '10': ('CAN1_L', 'CAN1_L', 'passive')}, 'C122421', 'Molex 43045-1000', 'power')
-two('F1', 'Fuse T10A 2410', 'VEB:Fuse_2410_6125Metric', 'VIN_RAW', 'VIN_F', 'C5220749', 'JKSEMI 2410 T10A/250V (slow blow)', 'power')
-two('D1', 'SMBJ36CA', 'Diode_SMD:D_SMB', 'VIN_F', 'GND', 'C83326', 'SMBJ36CA (bidir)', 'power')
+# second review P5 (pass 4): DC-rated fuse. Littelfuse 452 series NANO2 Slo-Blo, 12 A, 75 V (data sheet rev. 11/21/19, text only), body
+# 6.10 x 2.69 mm on the 2410 land. 12 A because Littelfuse asks for 25 % derating in continuous use (12 A x 0.75 = 9 A >= 7.4 A at 9 V in).
+# Before: JKSEMI 2410 T10A/250V C5220749 (rated in V AC only).
+two('F1', 'Fuse T12A 75VDC', 'VEB:Fuse_2410_6125Metric', 'VIN_RAW', 'VIN_F', 'C151123', 'Littelfuse 0452012.MRL (NANO2 Slo-Blo 12 A, 75 V DC)', 'power')
+# second review P8: SMBJ33CA as in TI LM74700-Q1 section 10.1.1.3 (12 V systems); SMBJ36CA let Q1 (60 V) see about 72 V on a negative transient
+two('D1', 'SMBJ33CA', 'Diode_SMD:D_SMB', 'VIN_F', 'GND', 'C83325', 'Littelfuse SMBJ33CA (bidir)', 'power')
 part('U1', 'LM74700QDBVRQ1', 'Package_TO_SOT_SMD:SOT-23-6',
      {'1': ('LM_VCAP', 'VCAP', 'passive'), '2': ('GND', 'GND', 'pwr_in'), '3': ('VIN_F', 'EN', 'in'),
       '4': ('VIN_P', 'CATHODE', 'passive'), '5': ('LM_GATE', 'GATE', 'out'), '6': ('VIN_F', 'ANODE', 'passive')},
@@ -207,6 +215,8 @@ part('U4', 'XC6206P182MR', SOT23, {'1': ('GND', 'VSS', 'pwr_in'), '2': ('1V8', '
      'C347373', 'XC6206P182MR (UMW)', 'power', note='1.8 V 200 mA LDO, SOT-23 pin 1 VSS / 2 VOUT / 3 VIN')
 C('C10', '1uF', '3V3', 'GND', C0402, L_1U, 'power')
 C('C11', '1uF', '1V8', 'GND', C0402, L_1U, 'power')
+# second review E5: XC6206 has no output discharge; 1 k bleeder (1.8 mA): 1.3 uF x 1 k = 1.3 ms (NVIDIA 4 ms rule after SYS_RESET* falls)
+R('R9', '1k', '1V8', 'GND', R0402, L_1K, 'power', note='1V8 bleeder')
 
 # ---------------------------------------------------------------- CAN FD x2
 def tcan(ref, txd, rxd, h, l, sheet):
@@ -225,10 +235,17 @@ def canbus(i, txd, rxd, base):
     two('JP%d' % i, 'TERM', 'Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm', h, 'CAN%d_HT' % i, '', '', 'can')
     R('R%d' % base, '60.4R', 'CAN%d_HT' % i, 'CAN%d_MID' % i, R0603, 'C403298', 'can')
     R('R%d' % (base + 1), '60.4R', 'CAN%d_MID' % i, l, R0603, 'C403298', 'can')
-    C('C%d' % (base + 2), '4.7nF', 'CAN%d_MID' % i, 'GND', C0603, 'C53987', 'can')
+    # second review E2: DNP by default. With one jumper (CANH leg) a fitted split capacitor leaves 60.4R + 4.7 nF from CANL to GND
+    # when the jumper is open. Fit it only at a bus end, together with the closed jumper (split termination).
+    two('C%d' % (base + 2), '4.7nF', C0603, 'CAN%d_MID' % i, 'GND', 'C53987', '', 'can', True,
+        'DNP: fit only at a bus end with JP%d closed (split termination)' % i)
 
 canbus(0, 'CAN0_TXD', 'CAN0_RXD', 40)
 canbus(1, 'CAN1_TXD', 'CAN1_RXD', 50)
+# second review L11 (pass 4): U50 had no capacitor within 9.9 mm (C50 / C51 sit at y 116.9). Two 100 nF on the BOTTOM side under U50,
+# each fed by a via beside the supply pin (5 V pin 3, VIO pin 5). C50 / C51 stay as they are.
+C('C53', '100nF', '5V', 'GND', C0402, L_100N, 'can', 'bottom side, under U50 pin 3 (VCC)')
+C('C54', '100nF', '3V3', 'GND', C0402, L_100N, 'can', 'bottom side, under U50 pin 5 (VIO)')
 part('U60', 'MCP2518FDT-E/SL', 'Package_SO:SOIC-14_3.9x8.7mm_P1.27mm',
      {'1': ('CAN1_TXD', 'TXCAN', 'out'), '2': ('CAN1_RXD', 'RXCAN', 'in'), '3': (None, 'CLKO/SOF', 'out'),
       '4': ('MCP_INT_3V3_N', 'INT', 'out'), '5': (None, 'OSC2', 'passive'), '6': ('MCP_OSC', 'OSC1', 'in'),
@@ -241,9 +258,9 @@ part('Y1', '40MHz XO 3.3V', 'Oscillator:Oscillator_SMD_Kyocera_KC2520Z-4Pin_2.5x
      {'1': ('3V3', 'OE', 'in'), '2': ('GND', 'GND', 'pwr_in'), '3': ('MCP_OSC', 'OUT', 'out'), '4': ('3V3', 'VDD', 'pwr_in')},
      'C669071', 'YXC OT252040MJBA4SL 40 MHz 2520 XO (3.3 V option 확인 필요)', 'can')
 C('C62', '100nF', '3V3', 'GND', C0402, L_100N, 'can')
-R('R60', '10k', '3V3', 'MCP_INT_3V3_N', R0402, L_10K, 'can')
-R('R61', '10k', '3V3', 'SPI1_CS_3V3_N', R0402, L_10K, 'can', note='keeps MCP2518FD deselected while the translator is off')
-R('R62', '10k', '1V8', 'SPI1_CS0_N', R0402, L_10K, 'can', note='A-side CS idle high (1.8 V)')
+R('R60', '4.7k', '3V3', 'MCP_INT_3V3_N', R0402, 'C25900', 'can')
+R('R61', '4.7k', '3V3', 'SPI1_CS_3V3_N', R0402, 'C25900', 'can', note='keeps MCP2518FD deselected while the translator is off')
+R('R62', '4.7k', '1V8', 'SPI1_CS0_N', R0402, 'C25900', 'can', note='A-side CS idle high (1.8 V)')
 
 # 1.8 V <-> 3.3 V translators: TI SN74AXC4T774PWR (per-bit DIR, OE active low, VCCA/DIR/OE referenced to VCCA,
 # Ioff / Vcc isolation: all I/O Hi-Z when either supply < 100 mV). A = 1V8 (Jetson side), B = 3V3 (device side).
@@ -272,7 +289,7 @@ R('R66', '100k', 'SPI1_MISO_3V3', 'GND', R0402, L_100K, 'can')
 
 # ---------------------------------------------------------------- IMU BMI088 (SPI0)
 part('U70', 'BMI088', 'VEB:Bosch_LGA-16_4.5x3mm_P0.5mm_ClockwisePinNumbering',
-     {'1': (None, 'INT2', 'out'), '2': (None, 'NC', 'passive'), '3': ('3V3', 'VDD', 'pwr_in'),
+     {'1': (None, 'INT2', 'out'), '2': ('GND', 'NC', 'passive'), '3': ('3V3', 'VDD', 'pwr_in'),
       '4': ('GND', 'GNDA', 'pwr_in'), '5': ('SPI0_CS1_N', 'CSB2', 'in'), '6': ('GND', 'GNDIO', 'pwr_in'),
       '7': ('GND', 'PS', 'in'), '8': ('SPI0_SCK', 'SCK', 'in'), '9': ('SPI0_MOSI', 'SDI', 'in'),
       '10': ('SPI0_MISO', 'SDO2', 'tri'), '11': ('1V8', 'VDDIO', 'pwr_in'), '12': ('IMU_GYR_INT', 'INT3', 'out'),
@@ -301,7 +318,7 @@ axc('U81', [('UART1_TXD', 'GNSS_RXD_3V3', 'AB'), ('UART1_RXD', 'GNSS_TXD_3V3', '
             ('MCP_INT_N', 'MCP_INT_3V3_N', 'BA')], 'gnss', 'UART1/PPS/MCP INT 1.8 V <-> 3.3 V')
 C('C84', '100nF', '1V8', 'GND', C0402, L_100N, 'gnss')
 C('C85', '100nF', '3V3', 'GND', C0402, L_100N, 'gnss')
-R('R82', '100k', '1V8', 'UART1_TXD', R0402, L_100K, 'gnss', note='U81 A1 input idle high while the Jetson pad is Hi-Z')
+R('R82', '4.7k', '1V8', 'UART1_TXD', R0402, 'C25900', 'gnss', note='U81 A1 input idle high while the Jetson pad is Hi-Z')
 R('R80', '47R 1206', 'GNSS_VCCRF', 'ANT_BIAS', R1206, 'C17969', 'gnss', note='active antenna current limit (short ~70 mA)')
 C('C82', '100nF', 'ANT_BIAS', 'GND', C0402, L_100N, 'gnss')
 two('L80', '47nH', L0402, 'ANT_BIAS', 'ANT', 'C97998', 'Murata LQG15HS47NJ02D', 'gnss')
@@ -345,7 +362,7 @@ part('U92', 'TPD4E05U06DQAR', 'Package_SON:USON-10_2.5x1.0mm_P0.5mm',
 for i, n in enumerate(['VIN_P', '15V', '3V3_M2', '3V3', '5V', 'GND', 'VBUS_A', 'IGN_SENSE_N']):
     part('TP%d' % (10 + i), 'TP', TP, {'1': (n, 'TP', 'passive')}, '', '', 'misc')
 for i in range(4):
-    part('H%d' % (i + 1), 'M2.5 hole', 'VEB:MountingHole_2.7mm_M2.5_Pad', {'1': ('GND', 'MH', 'passive')}, '', '', 'misc')
+    part('H%d' % (i + 1), 'M2.5 hole', 'VEB:MountingHole_2.9mm_M2.5_Pad5.0', {'1': ('GND', 'MH', 'passive')}, '', '', 'misc')
 for i in range(5):   # FID1-3 top, FID4-5 bottom (P1 is bottom side)
     part('FID%d' % (i + 1), 'Fiducial', 'Fiducial:Fiducial_1mm_Mask2mm', {}, '', '', 'misc')
 
@@ -354,7 +371,7 @@ DIFF = [('PCIE2_TX0_P', 'PCIE2_TX0_N', 'PCIE'), ('PCIE2_TX1_P', 'PCIE2_TX1_N', '
         ('PCIE2_RX0_P', 'PCIE2_RX0_N', 'PCIE'), ('PCIE2_RX1_P', 'PCIE2_RX1_N', 'PCIE'),
         ('PCIE2_CLK_P', 'PCIE2_CLK_N', 'PCIE'), ('USBSS_TX_P', 'USBSS_TX_N', 'USB'),
         ('USBSS_RX_P', 'USBSS_RX_N', 'USB'), ('USB_D_P', 'USB_D_N', 'USB')]
-POWER_W = {'ANT': 0.37, 'GNSS_RF': 0.37, 'VIN_RAW': 2.0, 'VIN_F': 2.0, 'VIN_P': 2.0, '15V': 2.0, '3V3_M2': 1.5, 'BUCK_SW': 1.2,
+POWER_W = {'ANT': 0.30, 'GNSS_RF': 0.30, 'VIN_RAW': 2.0, 'VIN_F': 2.0, 'VIN_P': 2.0, '15V': 2.0, '3V3_M2': 1.5, 'BUCK_SW': 1.2,
            '5V': 0.8, 'VBUS_A': 0.8, '3V3': 0.5, 'GND': 0.5}
 
 def nets():

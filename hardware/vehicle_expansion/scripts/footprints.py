@@ -76,9 +76,11 @@ write('Bosch_LGA-16_4.5x3mm_P0.5mm_ClockwisePinNumbering', 'Bosch BMI088 LGA-16 
 # (U2 now uses KiCad's official Converter_DCDC:Converter_DCDC_RECOM_RPA60-xxxxSFW.)
 
 # --- 2410 (6125 metric) SMD cartridge fuse (Littelfuse NANO2 451/453 style pad layout: 2.0 x 2.8 pads, 2.6 mm gap).
-# 확인 필요 against the JKSEMI 2410 T10A drawing before ordering.
-b = smd(1, -2.3, 0, 2.0, 2.8) + smd(2, 2.3, 0, 2.0, 2.8)
-write('Fuse_2410_6125Metric', 'SMD fuse 2410 / 6125 metric (NANO2 style land pattern)', b, (-3.3, -1.4, 3.3, 1.4))
+# second review P5 (pass 4): the fitted fuse is now Littelfuse 0452012.MRL (NANO2, body 6.10 x 2.69 mm, vendor pad layout 6.86 overall, gap 2.95: text only, 확인 필요 against the drawing).
+# second review P5: pads enlarged to the vendor land of the fitted fuse (LCSC C5220749 data sheet, text: L 8.7, H 2.9, G 3.0 mm):
+# 2.85 x 2.9 pads at +-2.925. A 6.1 mm NANO2 body (terminals x 1.85..3.05) still lands fully on these pads.
+b = smd(1, -2.925, 0, 2.85, 2.9) + smd(2, 2.925, 0, 2.85, 2.9)
+write('Fuse_2410_6125Metric', 'SMD fuse 2410 / 6125 metric (vendor land 8.7 x 2.9, gap 3.0)', b, (-4.35, -1.45, 4.35, 1.45))
 
 # --- Wurth WA-SMSI SMT steel spacer M2, H 2.5 mm (9774025243R): plated ring the spacer is reflowed/hand soldered onto,
 # plated 3.0 mm hole for the M2 screw. Replaces KiCad's Mounting_Wuerth footprint whose NPTH-vs-pad spacing trips DRC.
@@ -101,5 +103,6 @@ _fp.SetDescription('2x1 inch 60 W DC-DC, Traco TEN 60WIN / XP JTL60 numbering; R
 pcbnew.FootprintSave(os.path.abspath(OUT), _fp)
 
 # --- holes
-write('MountingHole_2.7mm_M2.5_Pad', 'M2.5 mounting hole plated', pth(1, 0, 0, 2.7, 5.0), (-2.5, -2.5, 2.5, 2.5), 'through_hole', silk=False)
+# second review R2: 2.9 mm drill as on the Antmicro storage expansion (MP_Pad5.5mm_Drill2.9mm); the pad stays 5.0 mm (5.5 would hit 5V/VBUS_A/3V3 copper)
+write('MountingHole_2.9mm_M2.5_Pad5.0', 'M2.5 mounting hole plated, 2.9 mm drill, 5.0 mm pad', pth(1, 0, 0, 2.9, 5.0), (-2.5, -2.5, 2.5, 2.5), 'through_hole', silk=False)
 print('footprints written to', os.path.abspath(OUT))

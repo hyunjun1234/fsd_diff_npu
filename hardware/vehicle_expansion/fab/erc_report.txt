@@ -1,4 +1,4 @@
-VEB netlist ERC (design.py): 137 parts, 90 nets, 69 unconnected (NC) pins
+VEB netlist ERC (design.py): 141 parts, 91 nets, 68 unconnected (NC) pins
 ERRORS 0   WARNINGS 1   WAIVED 22
 
 == ERROR (0) ==
@@ -28,24 +28,24 @@ ERRORS 0   WARNINGS 1   WAIVED 22
 [open-drain-pullup] PCIE2_CLKREQ_N: pulled up on the Orin module (47k to 3.3 V, DS Table 12); a VEB pull-up from 3V3_M2 is forbidden by DG 6.1
 [i2c-pullup] no I2C net is used on this board (SDA/SCL pins left open)
 [io-domain] checked 18 1.8 V and 4 3.3 V J11 signal nets
-[can-termination] CAN0: split termination 120.8 ohm + 4.7nF to GND, behind solder jumper JP0 (open by default)
-[can-termination] CAN1: split termination 120.8 ohm + 4.7nF to GND, behind solder jumper JP1 (open by default)
+[can-termination] CAN0: termination 120.8 ohm behind solder jumper JP0 (open by default); split capacitor C42 4.7nF is DNP (fit at a bus end only)
+[can-termination] CAN1: termination 120.8 ohm behind solder jumper JP1 (open by default); split capacitor C52 4.7nF is DNP (fit at a bus end only)
 
 == decoupling inventory (info) ==
 U3 on 15V: 5 cap(s) on net (C30,C31,C32,C5,C6)
 U2 on VIN_P: 3 cap(s) on net (C2,C3,C4)
-U4 on 3V3: 13 cap(s) on net (C8,C10,C41,C51,C60,C61)
-U40 on 3V3: 13 cap(s) on net (C8,C10,C41,C51,C60,C61)
-U40 on 5V: 4 cap(s) on net (C9,C40,C50,C90)
-U50 on 3V3: 13 cap(s) on net (C8,C10,C41,C51,C60,C61)
-U50 on 5V: 4 cap(s) on net (C9,C40,C50,C90)
-U60 on 3V3: 13 cap(s) on net (C8,C10,C41,C51,C60,C61)
-Y1 on 3V3: 13 cap(s) on net (C8,C10,C41,C51,C60,C61)
+U4 on 3V3: 14 cap(s) on net (C8,C10,C41,C51,C54,C60)
+U40 on 3V3: 14 cap(s) on net (C8,C10,C41,C51,C54,C60)
+U40 on 5V: 5 cap(s) on net (C9,C40,C50,C53,C90)
+U50 on 3V3: 14 cap(s) on net (C8,C10,C41,C51,C54,C60)
+U50 on 5V: 5 cap(s) on net (C9,C40,C50,C53,C90)
+U60 on 3V3: 14 cap(s) on net (C8,C10,C41,C51,C54,C60)
+Y1 on 3V3: 14 cap(s) on net (C8,C10,C41,C51,C54,C60)
 U61 on 1V8: 4 cap(s) on net (C11,C63,C71,C84)
-U61 on 3V3: 13 cap(s) on net (C8,C10,C41,C51,C60,C61)
+U61 on 3V3: 14 cap(s) on net (C8,C10,C41,C51,C54,C60)
 U70 on 1V8: 4 cap(s) on net (C11,C63,C71,C84)
-U70 on 3V3: 13 cap(s) on net (C8,C10,C41,C51,C60,C61)
-U80 on 3V3: 13 cap(s) on net (C8,C10,C41,C51,C60,C61)
+U70 on 3V3: 14 cap(s) on net (C8,C10,C41,C51,C54,C60)
+U80 on 3V3: 14 cap(s) on net (C8,C10,C41,C51,C54,C60)
 U81 on 1V8: 4 cap(s) on net (C11,C63,C71,C84)
-U81 on 3V3: 13 cap(s) on net (C8,C10,C41,C51,C60,C61)
-U90 on 5V: 4 cap(s) on net (C9,C40,C50,C90)
+U81 on 3V3: 14 cap(s) on net (C8,C10,C41,C51,C54,C60)
+U90 on 5V: 5 cap(s) on net (C9,C40,C50,C53,C90)
