@@ -22,8 +22,8 @@
         0.0,
         0.15,
         0.2,
-        0.26,
-        0.29,
+        0.25,
+        0.28,
         0.5,
         0.8,
         1.2,
@@ -47,14 +47,14 @@
           "width": 0.0
         },
         {
-          "gap": 0.15,
+          "gap": 0.16,
           "via_gap": 0.3,
-          "width": 0.29
+          "width": 0.28
         },
         {
-          "gap": 0.15,
+          "gap": 0.16,
           "via_gap": 0.3,
-          "width": 0.26
+          "width": 0.25
         }
       ]
     }
@@ -92,11 +92,11 @@
       {
         "name": "PCIe85",
         "clearance": 0.1,
-        "track_width": 0.29,
+        "track_width": 0.28,
         "via_diameter": 0.5,
         "via_drill": 0.3,
-        "diff_pair_width": 0.29,
-        "diff_pair_gap": 0.15,
+        "diff_pair_width": 0.28,
+        "diff_pair_gap": 0.16,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
         "bus_width": 12,
@@ -108,11 +108,11 @@
       {
         "name": "USB90",
         "clearance": 0.1,
-        "track_width": 0.26,
+        "track_width": 0.25,
         "via_diameter": 0.5,
         "via_drill": 0.3,
-        "diff_pair_width": 0.26,
-        "diff_pair_gap": 0.15,
+        "diff_pair_width": 0.25,
+        "diff_pair_gap": 0.16,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
         "bus_width": 12,

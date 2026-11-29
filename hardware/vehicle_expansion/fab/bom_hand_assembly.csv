@@ -8,4 +8,4 @@ U2,TEN 60-2413WIN,Traco TEN 60-2413WIN (2nd source XP Power JTL6024S15),,DCDC_2x
 HW1,"2 x M2.5 hex standoff, male-female, 10.0 mm body, male stud <= 6 mm",,,,"H1/H2: screws into the baseboard spacers H5/H3 (Wurth 9774065151R, M2.5, 6.5 mm). 10.0 mm = ERM8/ERF8 mated height. Check on a real baseboard that the spacer thread is open from the top"
 HW2,2 x M2.5 x 5 screw,,,,"H1/H2 from the VEB top side (2.9 mm holes, 5.0 mm pads, GND)"
 HW3,2 x chassis support under H3/H4,,,,top of the support 18.1 mm (6.5 + 1.62 + 10.0) above the plane the baseboard spacers stand on; H3/H4 are plated and on GND. Do not run the board in a vehicle with the 100 mm overhang unsupported
-HW4,"optional heatsink for U2 (Traco TEN-HS10, 5.7 K/W, 0.8 in high, on demand)",,,,"without a heatsink (10.8 K/W) U2 may run 60 W only up to about 50 C ambient: see HANDOFF ""second-review fix"" P1"
+HW4,"optional heatsink for U2 (Traco TEN-HS10, 5.7 K/W, 0.8 in high, on demand)",,,,without a heatsink (10.8 K/W) U2 may run 60 W only up to about 50 C ambient: see README section 4.3

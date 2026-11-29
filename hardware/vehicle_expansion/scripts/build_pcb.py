@@ -409,6 +409,26 @@ def route_hs(b, nets, report):
             trk(b, nm, pcbnew.F_Cu, pts, s['w'], nets)
 
 
+HS_FINAL_W = {0.29: 0.28, 0.26: 0.25}      # routed (keep-out) width -> drawn width of the pairs, see narrow_hs()
+HS_PITCH = {0.29: 0.44, 0.26: 0.41}        # centre distance P to N of a pair (2 x hp and 2 x hu of hs_specs)
+
+
+def narrow_hs(b):
+    """Draw the pairs 0.01 mm narrower than they were routed, on the same centre lines (gap 0.15 -> 0.16 mm).
+    The maze router keeps its clearance to the routed width, so the rest of the board does not move. Reason: with the
+    calculation parameters that JLCPCB publishes for its impedance calculator (impedance_check.py, fab/impedance.txt)
+    the routed widths 0.29 / 0.26 mm give about 81 to 84 ohm (PCIe) and 85 to 87 ohm (USB); the lower value is with
+    the ground pour 0.2 mm beside the pair, the higher one without it, and the pour is beside the pairs over only
+    part of their length (fab/pour_coverage.txt). 0.28 / 0.25 mm give about 84 to 86 ohm and 87 to 90 ohm."""
+    n = 0
+    for t in b.GetTracks():
+        if t.GetClass() != 'PCB_TRACK' or t.GetNetname() not in P1PIN: continue
+        w = round(R.mm(t.GetWidth()), 3)
+        if w in HS_FINAL_W:
+            t.SetWidth(FM(HS_FINAL_W[w])); n += 1
+    return n
+
+
 # ------------------------------------------------------------------ grid building
 def build_grid(b, netid):
     g = R.Grid(BX0, BY0, BX1, BY1)
@@ -882,16 +902,18 @@ def drc(b, path):
 
 
 def write_project():
+    pw, uw = HS_FINAL_W[0.29], HS_FINAL_W[0.26]                                       # drawn pair widths: PCIe, USB
+    pg, ug = round(HS_PITCH[0.29] - pw, 3), round(HS_PITCH[0.26] - uw, 3)             # and the gaps that follow
     pro = {
         "board": {"design_settings": {
             "defaults": {"board_outline_line_width": 0.1, "copper_line_width": 0.2},
             "rules": {"min_clearance": 0.1, "min_track_width": 0.1, "min_via_diameter": 0.45, "min_through_hole_diameter": 0.3,
                       "min_via_annular_width": 0.075, "min_copper_edge_clearance": 0.3, "min_hole_to_hole": 0.25,
                       "min_hole_clearance": 0.15, "min_resolved_spokes": 1, "min_silk_clearance": 0.0, "min_text_height": 0.6},
-            "track_widths": [0.0, 0.15, 0.2, 0.26, 0.29, 0.5, 0.8, 1.2, 1.5, 2.0],
+            "track_widths": [0.0, 0.15, 0.2, uw, pw, 0.5, 0.8, 1.2, 1.5, 2.0],
             "via_dimensions": [{"diameter": 0.0, "drill": 0.0}, {"diameter": 0.5, "drill": 0.3}],
-            "diff_pair_dimensions": [{"gap": 0.0, "via_gap": 0.0, "width": 0.0}, {"gap": 0.15, "via_gap": 0.3, "width": 0.29},
-                                     {"gap": 0.15, "via_gap": 0.3, "width": 0.26}]}},
+            "diff_pair_dimensions": [{"gap": 0.0, "via_gap": 0.0, "width": 0.0}, {"gap": pg, "via_gap": 0.3, "width": pw},
+                                     {"gap": ug, "via_gap": 0.3, "width": uw}]}},
         "meta": {"filename": "vehicle_expansion.kicad_pro", "version": 1},
         "net_settings": {
             "classes": [
@@ -899,12 +921,12 @@ def write_project():
                  "diff_pair_width": 0.2, "diff_pair_gap": 0.15, "microvia_diameter": 0.3, "microvia_drill": 0.1,
                  "bus_width": 12, "line_style": 0, "schematic_color": "rgba(0, 0, 0, 0.000)", "pcb_color": "rgba(0, 0, 0, 0.000)",
                  "wire_width": 6},
-                {"name": "PCIe85", "clearance": 0.1, "track_width": 0.29, "via_diameter": 0.5, "via_drill": 0.3,
-                 "diff_pair_width": 0.29, "diff_pair_gap": 0.15, "microvia_diameter": 0.3, "microvia_drill": 0.1,
+                {"name": "PCIe85", "clearance": 0.1, "track_width": pw, "via_diameter": 0.5, "via_drill": 0.3,
+                 "diff_pair_width": pw, "diff_pair_gap": pg, "microvia_diameter": 0.3, "microvia_drill": 0.1,
                  "bus_width": 12, "line_style": 0, "schematic_color": "rgba(0, 0, 0, 0.000)", "pcb_color": "rgba(0, 0, 0, 0.000)",
                  "wire_width": 6},
-                {"name": "USB90", "clearance": 0.1, "track_width": 0.26, "via_diameter": 0.5, "via_drill": 0.3,
-                 "diff_pair_width": 0.26, "diff_pair_gap": 0.15, "microvia_diameter": 0.3, "microvia_drill": 0.1,
+                {"name": "USB90", "clearance": 0.1, "track_width": uw, "via_diameter": 0.5, "via_drill": 0.3,
+                 "diff_pair_width": uw, "diff_pair_gap": ug, "microvia_diameter": 0.3, "microvia_drill": 0.1,
                  "bus_width": 12, "line_style": 0, "schematic_color": "rgba(0, 0, 0, 0.000)", "pcb_color": "rgba(0, 0, 0, 0.000)",
                  "wire_width": 6},
                 {"name": "Power", "clearance": 0.15, "track_width": 0.5, "via_diameter": 0.5, "via_drill": 0.3,
@@ -1075,6 +1097,7 @@ def main():
     print('using result with failures:', failed)
     print('power tracks narrower than 0.3 mm (net: length mm, min width):', neck_report(b))
     gnd_stitch(b, nets)
+    print('pairs drawn at the final width: %d track segments' % narrow_hs(b))
     zones(b, nets)
     silk(b)
     write_project()
