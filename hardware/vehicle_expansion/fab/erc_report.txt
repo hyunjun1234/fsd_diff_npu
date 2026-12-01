@@ -1,0 +1,51 @@
+VEB netlist ERC (design.py): 141 parts, 91 nets, 68 unconnected (NC) pins
+ERRORS 0   WARNINGS 1   WAIVED 22
+
+== ERROR (0) ==
+(none)
+
+== WARN (1) ==
+[lcsc-missing] no LCSC number: U2 JP0 JP1 J5
+
+== WAIVED (22) ==
+[unconnected] U3.4 (PG): power-good not used
+[unconnected] U2.6 (Trim): trim open = 15.0 V nominal
+[unconnected] U60.3 (CLKO/SOF): output unused
+[unconnected] U60.5 (OSC2): external XO drives OSC1, OSC2 open (datasheet)
+[unconnected] U60.8 (INT1/GPIO1): GPIO unused (default input, internal pull)
+[unconnected] U60.9 (INT0/GPIO0/XSTBY): GPIO unused
+[unconnected] U70.1 (INT2): accel INT2 unused
+[unconnected] U70.13 (INT4): gyro INT4 unused
+[unconnected] U80.5 (EXTINT): unused input (internal pull-up)
+[unconnected] U80.13 (LNA_EN): output unused
+[unconnected] U80.15 (Reserved): pin 15 is Reserved on MAX-M10S (leave open, u-blox datasheet)
+[unconnected] U80.16 (SDA): DDC unused
+[unconnected] U80.17 (SCL): DDC unused
+[unconnected] U91.4 (IO3): spare TVS channel
+[unconnected] U91.5 (IO4): spare TVS channel
+[decoupling] J5.VBUS on VBUS_A: covered by C91-C93
+[open-drain-pullup] DCDC_CTRL: Q2 pulls the module CTRL low; Traco TEN 60WIN (and XP JTL60, RECOM RPA60 /P): Remote open or 3-12 V = ON, 0-1.2 V or short = OFF, so no external pull-up is needed
+[open-drain-pullup] PCIE2_CLKREQ_N: pulled up on the Orin module (47k to 3.3 V, DS Table 12); a VEB pull-up from 3V3_M2 is forbidden by DG 6.1
+[i2c-pullup] no I2C net is used on this board (SDA/SCL pins left open)
+[io-domain] checked 18 1.8 V and 4 3.3 V J11 signal nets
+[can-termination] CAN0: termination 120.8 ohm behind solder jumper JP0 (open by default); split capacitor C42 4.7nF is DNP (fit at a bus end only)
+[can-termination] CAN1: termination 120.8 ohm behind solder jumper JP1 (open by default); split capacitor C52 4.7nF is DNP (fit at a bus end only)
+
+== decoupling inventory (info) ==
+U3 on 15V: 5 cap(s) on net (C30,C31,C32,C5,C6)
+U2 on VIN_P: 3 cap(s) on net (C2,C3,C4)
+U4 on 3V3: 14 cap(s) on net (C8,C10,C41,C51,C54,C60)
+U40 on 3V3: 14 cap(s) on net (C8,C10,C41,C51,C54,C60)
+U40 on 5V: 5 cap(s) on net (C9,C40,C50,C53,C90)
+U50 on 3V3: 14 cap(s) on net (C8,C10,C41,C51,C54,C60)
+U50 on 5V: 5 cap(s) on net (C9,C40,C50,C53,C90)
+U60 on 3V3: 14 cap(s) on net (C8,C10,C41,C51,C54,C60)
+Y1 on 3V3: 14 cap(s) on net (C8,C10,C41,C51,C54,C60)
+U61 on 1V8: 4 cap(s) on net (C11,C63,C71,C84)
+U61 on 3V3: 14 cap(s) on net (C8,C10,C41,C51,C54,C60)
+U70 on 1V8: 4 cap(s) on net (C11,C63,C71,C84)
+U70 on 3V3: 14 cap(s) on net (C8,C10,C41,C51,C54,C60)
+U80 on 3V3: 14 cap(s) on net (C8,C10,C41,C51,C54,C60)
+U81 on 1V8: 4 cap(s) on net (C11,C63,C71,C84)
+U81 on 3V3: 14 cap(s) on net (C8,C10,C41,C51,C54,C60)
+U90 on 5V: 5 cap(s) on net (C9,C40,C50,C53,C90)

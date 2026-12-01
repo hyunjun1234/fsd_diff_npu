@@ -1,0 +1,11 @@
+Designator,Value,MPN,LCSC Part #,Footprint,Note
+H5,M2_standoff_2242 H2.5,"Wurth 9774025243R (SMT, M2, 2.5 mm)",,Wurth_SMSI_M2_H2.5mm_9774025243,"FIT ONLY FOR A 2242 CARD (then leave H6 off): with a 2280 card this steel GND spacer sits under the middle of the card. SMT spacer, hand soldered; 2.5 mm matches the 4.2 mm TE 1-2199230 socket"
+H6,M2_standoff_2280 H2.5,"Wurth 9774025243R (SMT, M2, 2.5 mm)",,Wurth_SMSI_M2_H2.5mm_9774025243,"default: fit this one (2280 card) and leave H5 off. SMT spacer, hand soldered"
+J1,Micro-Fit 2x5 R/A,Molex 43045-1000,C122421,Molex_Micro-Fit_3.0_43045-1000_2x05_P3.00mm_Horizontal,
+J2,Nano-Fit 1x2 15V OUT,Molex 105309-1202,C586233,Molex_Nano-Fit_105309-xx02_1x02_P2.50mm_Vertical,"1:1 cable to baseboard J12: pin 1 = +15 V -> J12 pin 1 (+), pin 2 = GND -> J12 pin 2"
+J5,USB3.0 Type-A,Molex 48393-0003,,USB3_A_Molex_48393-001,"hand solder; LCSC C3032863 is dead, buy from a distributor"
+U2,TEN 60-2413WIN,Traco TEN 60-2413WIN (2nd source XP Power JTL6024S15),,DCDC_2x1in_Traco_TEN60WIN,"9-36 V in, 15 V 4 A, 2x1 inch THT, hand solder. Remote: open or 3-12 V = ON, 0-1.2 V / short to -Vin = OFF. Pad numbers follow Traco/XP (4 +Vout, 5 -Vout, 6 Trim); RECOM RPA60-2415SFW/P (EOL) fits the same holes with 4/6 renumbered. Pin positions from third-party footprints only: check the drawing (확인 필요)"
+HW1,"2 x M2.5 hex standoff, male-female, 10.0 mm body, male stud <= 6 mm",,,,"H1/H2: screws into the baseboard spacers H5/H3 (Wurth 9774065151R, M2.5, 6.5 mm). 10.0 mm = ERM8/ERF8 mated height. Check on a real baseboard that the spacer thread is open from the top"
+HW2,2 x M2.5 x 5 screw,,,,"H1/H2 from the VEB top side (2.9 mm holes, 5.0 mm pads, GND)"
+HW3,2 x chassis support under H3/H4,,,,top of the support 18.1 mm (6.5 + 1.62 + 10.0) above the plane the baseboard spacers stand on; H3/H4 are plated and on GND. Do not run the board in a vehicle with the 100 mm overhang unsupported
+HW4,"optional heatsink for U2 (Traco TEN-HS10, 5.7 K/W, 0.8 in high, on demand)",,,,without a heatsink (10.8 K/W) U2 may run 60 W only up to about 50 C ambient: see README section 4.3

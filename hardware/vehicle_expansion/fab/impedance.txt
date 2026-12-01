@@ -1,0 +1,45 @@
+Impedance of the controlled lines, 2D field calculation (scripts/impedance_check.py)
+cross-section as in the JLCPCB impedance calculator: stackup JLC04161H-7628, prepreg 0.2104 mm Dk 4.4, copper 0.0406 mm, trace top 0.0178 mm narrower than the base (drawn width = base), solder mask Dk 3.8, 0.0152 mm on copper, 0.0305 mm on the laminate and between traces
+each line with the F.Cu ground pour 0.2 mm beside it and without the pour; the pour is beside the tracks over part of their length only (fab/pour_coverage.txt)
+solver check: single 0.29 mm line, 0.035 mm rectangular copper, no mask, no pour = 57.12 ohm; Hammerstad-Jensen closed form 57.07 ohm
+solver check: panels half as long change the nominal values by -0.001, -0.001, -0.000 ohm
+model check: a forum post reports that the JLCPCB calculator gives 0.1704 mm width at 0.1016 mm spacing for a 90 ohm pair on this stackup (https://www.eevblog.com/forum/beginners/controlled-impdance-jlcpcb-vs-kicad-calcs/); this calculation gives 89.9 ohm for that pair
+
+PCIe pairs (PCIE2_TX0/1, RX0/1, CLK): width 0.28 mm, gap 0.16 mm, target 85 ohm
+                                                            pour beside     no pour beside
+  nominal                                              83.6 ohm ( -1.6 %)   86.1 ohm ( +1.3 %)
+  prepreg 0.19 mm                                      81.4 ohm ( -4.2 %)   83.4 ohm ( -1.8 %)
+  prepreg 0.23 mm                                      85.4 ohm ( +0.5 %)   88.2 ohm ( +3.8 %)
+  Dk 4.2                                               85.0 ohm ( +0.0 %)   87.5 ohm ( +3.0 %)
+  Dk 4.6                                               82.3 ohm ( -3.1 %)   84.7 ohm ( -0.3 %)
+  copper etched 0.01 mm more per edge                  89.0 ohm ( +4.7 %)   91.2 ohm ( +7.3 %)
+  copper etched 0.01 mm less per edge                  78.4 ohm ( -7.8 %)   81.0 ohm ( -4.7 %)
+  rectangular trace 0.035 mm, mask 0.015 / 0.02 mm     84.4 ohm ( -0.7 %)   86.8 ohm ( +2.1 %)
+  width for the target at this gap                       0.269 mm              0.289 mm
+
+USB pairs (USBSS_TX, USBSS_RX, USB_D): width 0.25 mm, gap 0.16 mm, target 90 ohm
+                                                            pour beside     no pour beside
+  nominal                                              87.4 ohm ( -2.8 %)   90.0 ohm ( +0.0 %)
+  prepreg 0.19 mm                                      85.3 ohm ( -5.2 %)   87.5 ohm ( -2.8 %)
+  prepreg 0.23 mm                                      89.1 ohm ( -1.0 %)   92.1 ohm ( +2.3 %)
+  Dk 4.2                                               88.9 ohm ( -1.3 %)   91.5 ohm ( +1.7 %)
+  Dk 4.6                                               86.1 ohm ( -4.3 %)   88.6 ohm ( -1.6 %)
+  copper etched 0.01 mm more per edge                  93.3 ohm ( +3.7 %)   95.7 ohm ( +6.3 %)
+  copper etched 0.01 mm less per edge                  81.7 ohm ( -9.3 %)   84.5 ohm ( -6.1 %)
+  rectangular trace 0.035 mm, mask 0.015 / 0.02 mm     88.2 ohm ( -2.0 %)   90.8 ohm ( +0.9 %)
+  width for the target at this gap                       0.232 mm              0.250 mm
+
+GNSS RF line (GNSS_RF, ANT): width 0.3 mm, target 50 ohm
+                                                            pour beside     no pour beside
+  nominal                                              49.5 ohm ( -1.0 %)   54.1 ohm ( +8.1 %)
+  prepreg 0.19 mm                                      47.4 ohm ( -5.2 %)   51.1 ohm ( +2.1 %)
+  prepreg 0.23 mm                                      51.3 ohm ( +2.6 %)   56.8 ohm (+13.5 %)
+  Dk 4.2                                               50.4 ohm ( +0.8 %)   55.1 ohm (+10.2 %)
+  Dk 4.6                                               48.7 ohm ( -2.7 %)   53.1 ohm ( +6.2 %)
+  copper etched 0.01 mm more per edge                  51.8 ohm ( +3.6 %)   55.9 ohm (+11.8 %)
+  copper etched 0.01 mm less per edge                  47.2 ohm ( -5.5 %)   52.4 ohm ( +4.7 %)
+  rectangular trace 0.035 mm, mask 0.015 / 0.02 mm     49.8 ohm ( -0.4 %)   54.3 ohm ( +8.7 %)
+  width for the target at this gap                       0.294 mm              0.350 mm
+
+For comparison, the widths at which the pairs are routed before build_pcb.py narrows them (gap 0.15 mm), pour beside / no pour:
+  PCIe 0.29 mm  81.3 /  83.6 ohm, USB 0.26 mm  84.8 /  87.2 ohm

@@ -1,0 +1,92 @@
+name: hardware
+
+on:
+  push:
+    paths:
+      - "hardware/**"
+      - ".github/workflows/hardware.yml"
+  workflow_dispatch:
+
+jobs:
+  antmicro-boards:
+    runs-on: ubuntu-latest
+    container:
+      image: kicad/kicad:9.0
+      options: --user root
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: jetson-baseboard
+            repo: https://github.com/antmicro/jetson-orin-baseboard
+            commit: 34f0e7f5fbca441191e20ed55d93cf8614e12bed
+            board: jetson-orin-baseboard
+          - name: gmsl-deserializer
+            repo: https://github.com/antmicro/gmsl-deserializer
+            commit: 43d9aad97bb4ee6b41d31b778ddc4b8d0eceaa63
+            board: gmsl-deserializer
+    steps:
+      - name: Fetch Antmicro board (pinned commit)
+        run: |
+          apt-get update -qq && apt-get install -y -qq git zip >/dev/null
+          git clone -q "${{ matrix.repo }}" src
+          git -C src checkout -q "${{ matrix.commit }}"
+      - name: DRC and ERC
+        working-directory: src
+        run: |
+          mkdir -p ../out/reports
+          kicad-cli pcb drc --severity-error --format report -o ../out/reports/drc.rpt "${{ matrix.board }}.kicad_pcb" || true
+          kicad-cli sch erc --severity-error -o ../out/reports/erc.rpt "${{ matrix.board }}.kicad_sch" || true
+          echo "== DRC summary"; grep -E "^\*\* Found|^\[" ../out/reports/drc.rpt | sed 's/:.*//' | sort | uniq -c
+          echo "== ERC summary"; grep -E "ERC messages|^\[" ../out/reports/erc.rpt | sed 's/\]:.*/]/' | sort | uniq -c
+      - name: Fabrication outputs
+        working-directory: src
+        run: |
+          mkdir -p ../out/gerbers ../out/assembly
+          kicad-cli pcb export gerbers --board-plot-params -o ../out/gerbers/ "${{ matrix.board }}.kicad_pcb"
+          kicad-cli pcb export drill --format excellon --excellon-separate-th --generate-map --map-format gerberx2 -o ../out/gerbers/ "${{ matrix.board }}.kicad_pcb"
+          # assembly files leave out parts marked DNP (do not populate)
+          kicad-cli pcb export pos --exclude-dnp --format csv --units mm --side both -o ../out/assembly/positions.csv "${{ matrix.board }}.kicad_pcb" || \
+            kicad-cli pcb export pos --format csv --units mm --side both -o ../out/assembly/positions_including_dnp.csv "${{ matrix.board }}.kicad_pcb"
+          kicad-cli sch export bom --exclude-dnp --fields 'Reference,Value,Footprint,${QUANTITY},MPN,Manufacturer' --group-by Value,Footprint -o ../out/assembly/bom.csv "${{ matrix.board }}.kicad_sch" || \
+            kicad-cli sch export python-bom -o ../out/assembly/bom.xml "${{ matrix.board }}.kicad_sch"
+          # reference list of every part with its DNP flag
+          kicad-cli sch export bom --fields 'Reference,Value,Footprint,${QUANTITY},${DNP},MPN,Manufacturer' --group-by 'Value,Footprint,${DNP}' -o ../out/assembly/bom_all_with_dnp_flag.csv "${{ matrix.board }}.kicad_sch" || true
+          echo "== BOM lines: $(wc -l < ../out/assembly/bom.csv 2>/dev/null) populated, $(grep -c 'DNP' ../out/assembly/bom_all_with_dnp_flag.csv 2>/dev/null) DNP groups"
+          kicad-cli sch export pdf -o ../out/assembly/schematic.pdf "${{ matrix.board }}.kicad_sch"
+          cp LICENSE ../out/LICENSE-antmicro
+          echo "${{ matrix.repo }} @ ${{ matrix.commit }}" > ../out/SOURCE.txt
+          cd ../out/gerbers && zip -q -r "../${{ matrix.name }}-gerbers.zip" . && ls -la ..
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}-fab
+          path: out/
+
+  vehicle-expansion:
+    runs-on: ubuntu-latest
+    container:
+      image: kicad/kicad:9.0
+      options: --user root
+    steps:
+      - uses: actions/checkout@v4
+      - name: DRC, ERC and outputs with KiCad 9
+        run: |
+          set -e
+          B=hardware/vehicle_expansion/kicad
+          if [ ! -d "$B" ]; then echo "no board yet"; exit 0; fi
+          PCB=$B/vehicle_expansion.kicad_pcb; SCH=$B/vehicle_expansion.kicad_sch
+          mkdir -p out/reports out/gerbers
+          kicad-cli pcb drc --severity-error --schematic-parity --format report -o out/reports/drc.rpt "$PCB" || true
+          kicad-cli pcb drc --severity-all --format report -o out/reports/drc_all.rpt "$PCB" || true
+          kicad-cli sch erc --severity-error -o out/reports/erc.rpt "$SCH" || true
+          echo "== DRC summary (errors)"; grep -E "^\*\* Found|^\[" out/reports/drc.rpt | sed 's/:.*//' | sort | uniq -c
+          echo "== DRC summary (all severities)"; grep -E "^\*\* Found|^\[" out/reports/drc_all.rpt | sed 's/:.*//' | sort | uniq -c
+          echo "== DRC error details (first 60 lines)"; grep -A4 -E "^\[" out/reports/drc.rpt | head -60
+          echo "== ERC summary"; grep -E "ERC messages|^\[" out/reports/erc.rpt | sed 's/\]:.*/]/' | sort | uniq -c
+          echo "== ERC error details (first 60 lines)"; grep -A3 -E "^\[" out/reports/erc.rpt | head -60
+          kicad-cli pcb export gerbers --board-plot-params -o out/gerbers/ "$PCB"
+          kicad-cli pcb export drill --format excellon --excellon-separate-th -o out/gerbers/ "$PCB"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vehicle-expansion-kicad9-check
+          path: out/
