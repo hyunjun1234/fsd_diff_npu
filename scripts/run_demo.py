@@ -1064,7 +1064,9 @@ def main() -> None:
                      "triggers": trig_stats, "shadow": shadow.summary() if shadow is not None else None,
                      "sync": sync_summary, "web": web_summary,
                      "view3d_test_tracks": args.view3d_test_tracks,
-                     "view3d_lod_counts": list(pipe.r3d.lod_counts) if pipe.r3d is not None else None}
+                     # 세부 수준 수는 기존 3D 렌더러에만 있다. v15 렌더러(RendererV15)에는 없으므로 None
+                     "view3d_lod_counts": (list(pipe.r3d.lod_counts)
+                                           if getattr(pipe.r3d, "lod_counts", None) is not None else None)}
             if latency is not None:
                 extra["latency"] = latency.summary()
             rep = profile_report(args, timer, pipe, health_start, loop, extra)

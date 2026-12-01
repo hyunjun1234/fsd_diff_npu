@@ -333,3 +333,16 @@ def test_run_demo_profile_writes_json(tmp_path, monkeypatch):
     assert rep["options"]["bev_size_hw"] == [400, 240]
     assert rep["stages_ms"]["capture"]["n"] == 5 and rep["stages_ms"]["frame_total"]["n"] == 5
     assert rep["loop_fps"] > 0 and set(rep["health_start"]) == {"throttled", "temp"}
+
+
+def test_run_demo_profile_v15_view(tmp_path, monkeypatch):
+    # v15 렌더러에는 세부 수준 수(lod_counts)가 없다. --profile 마무리에서 멈추지 않고 JSON을 써야 한다
+    mod = _load_run_demo()
+    out = tmp_path / "prof_v15.json"
+    monkeypatch.chdir(ROOT)
+    argv = ["run_demo.py", "--backend", "sim", "--headless", "--frames", "5", "--warmup", "2",
+            "--view", "v15", "--view3d-scale", "0.25", "--profile", "--profile-out", str(out)]
+    monkeypatch.setattr(sys, "argv", argv)
+    mod.main()
+    rep = json.loads(out.read_text(encoding="utf-8"))
+    assert rep["frames_total"] == 5 and rep["view3d_lod_counts"] is None

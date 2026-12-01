@@ -9,7 +9,7 @@
 4. 회차 배포 시험: export_npu.py 가 출력하는 rsync 와 설정 변경 명령을 따라, 0회차 모델을 r000 이름(yolov8s_r000.hef, yolov8s_r000.dxnn)으로 파이 models/ 에 복사해 두고(기존 파일 복사, 내려받기 없음) --shadow 로 r000 끼리 비교가 도는지 15초 확인합니다.
 5. docs/training_pipeline.md 에 INT8 하락폭 측정과 세그 변환 절을 더합니다.
 
-결과는 out/measure/20_training_gaps.md 에 씁니다.
+결과는 out/measure/22_training_gaps.md 에 씁니다.
 
 공통 규칙:
 - DX-M1 에는 아직 방열팬이 없습니다. DX-M1 을 쓰는 실행은 한 번에 30초 이내로 하고, 실행 전후 scripts/dx_temp.py 로 온도를 기록하며, 80도를 넘으면 멈추고 70도대로 식을 때까지 sleep 60 단위(최대 10분)로 기다린 뒤 이어 갑니다.
