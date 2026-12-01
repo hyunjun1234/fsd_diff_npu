@@ -108,3 +108,7 @@ export:
   dx_calib_n: 100                # DX-COM 보정 이미지 수
   dx_ppu: false                  # true 면 DX-COM json 에 PPU 항목을 넣음(형식 확인 필요)
   pi_target: "<PI_USER>@<PI_HOST>:<PI_REPO>/models/"
+  seg_stem: bisenetv2            # 세그 변환(export_npu --seg) 결과: models/bisenetv2_r001.onnx, .hef, .dxnn
+  seg_imgsz: [512, 1024]         # 세그 입력 (높이, 너비). train_seg.crop 과 같게
+  seg_calib_n: 64                # 세그 보정 이미지 수
+  seg_upsample: true             # true 면 출력을 입력 크기 로짓으로, false 면 1/8 크기 로짓

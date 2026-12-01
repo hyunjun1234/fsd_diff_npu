@@ -98,6 +98,9 @@ npu:
   det_hef: models/yolov8s_h8.hef          # 파이에서 cp /usr/share/hailo-models/yolov8s_h8.hef models/ 로 복사
   seg_hef: null
   road_classes: [0]
+  # 세그 출력 클래스 수. 재학습 도로 세그(BiSeNetV2 road_first, export_npu --seg)는 2(0 도로, 1 그 밖)로 적어
+  # 첫 출력의 모양을 확인한다. null이면 확인하지 않는다(공식 BiSeNetV2는 19 클래스 번호 맵)
+  seg_num_classes: null
   score_thr: 0.4
   seg_every: 3
   # ---- DX-M1 (--backend dxm1, --seg-npu dxm1) ----

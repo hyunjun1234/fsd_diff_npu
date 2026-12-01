@@ -206,7 +206,7 @@ python3 -m training.train_det --config training/configs/r001.yaml
 python3 -m training.train_seg --config training/configs/r001.yaml --run
 ```
 
-결과는 models/r001/seg/에 생깁니다. 기본 라벨은 0 도로, 1 그 밖(`label_mode: road_first`)이라 파이의 `road_classes=(0,)`을 바꾸지 않아도 되지만 출력 클래스 수가 19에서 2로 바뀝니다. 세그 모델의 ONNX, HEF, dxnn 변환 명령은 아직 없습니다.
+결과는 models/r001/seg/에 생깁니다. 기본 라벨은 0 도로, 1 그 밖(`label_mode: road_first`)이라 파이의 `road_classes=(0,)`을 바꾸지 않아도 되지만 출력 클래스 수가 19에서 2로 바뀝니다. 변환과 파이 설정은 11장에 있습니다.
 
 평가는 직전 회차 모델과 이번 회차 모델을 같은 시험 세트에서 매번 다시 돌려 비교합니다. 예전 장면(이전 회차에 시험 세트에 들어간 프레임)에서 mAP50이나 mAP50-95가 0.01 넘게, 박스 10개 이상인 클래스의 재현율이 0.03 넘게 떨어지면 경고합니다. 경고가 나오면 `prev_ratio`와 `coco_ratio`를 올려 train_det부터 다시 돌립니다. eval/eval.md는 docs/measurements/에 그대로 붙일 수 있는 표입니다.
 
@@ -236,13 +236,85 @@ python3 -m training.run_round --config training/configs/r001.yaml --from export 
 bash out/training/datasets/r001/export/commands.sh
 ```
 
-DX-COM 설정은 PPU(장치 후처리) 없이 만듭니다. 그러면 출력이 (1, 84, 8400) 하나가 되고, 파이의 DX-M1 검출기는 이 원시 출력을 CPU에서 풉니다. 지금 파이가 쓰는 DEEPX 공식 모델은 PPU 판이므로 출력 형식이 달라집니다. 새 dxnn이 파이에서 바르게 풀리는지는 확인 필요입니다. Ultralytics의 `format="deepx"` 내보내기는 Ultralytics 8.4.19의 exporter에 없어 쓰지 않았습니다.
+DX-COM 설정은 PPU(장치 후처리) 없이 만듭니다. 그러면 출력이 (1, 84, 8400) 하나가 되고, 파이의 DX-M1 검출기는 `is_ppu()`가 거짓인 모델을 CPU에서 풀고 NMS합니다. 지금 파이가 쓰는 DEEPX 공식 모델은 PPU 판이라 출력이 (1, N, 32) 상자 구조체입니다. 두 경로는 같은 상자를 내며(tests/test_training_gaps.py), 공식 원시 출력 모델(yolov8-s_640x640.dxnn)도 파이에서 PPU 판과 거의 같은 상자를 냅니다. 우리 json으로 만든 dxnn이 같은 출력 모양을 내는지는 첫 변환 때 `python3 scripts/probe_dxm1.py --model models/yolov8s_r001.dxnn --image out/measure/01_frame_cam0.jpg --loops 10`으로 확인합니다. PPU를 넣으려면 `export.dx_ppu: true`와 `export.dx_ppu_json`을 주는데, 이 항목의 형식은 확인 필요입니다. 공식 PPU 모델 안의 compile_config에는 `"ppu": {"type": 1, "num_classes": 80, ..., "conf_thres": 0.001}`이 들어 있습니다. Ultralytics의 `format="deepx"` 내보내기는 Ultralytics 8.4.19의 exporter에 없어 쓰지 않았습니다.
 
-변환할 때마다 서버의 FP32 결과와 파이 NPU의 INT8 결과를 같은 시험 세트에서 비교해 하락폭을 기록합니다. 파이 예측을 프레임 이름의 txt로 남기는 도구는 아직 없습니다. Hailo 변환에서 양자화 오류가 나면 Hailo 포럼의 출력층 범위 지정 사례를 먼저 봅니다(07 문서 [H4]).
+변환할 때마다 서버의 FP32 결과와 파이 NPU의 INT8 결과를 같은 시험 세트에서 비교해 하락폭을 기록합니다(10장). Hailo 변환에서 양자화 오류가 나면 Hailo 포럼의 출력층 범위 지정 사례를 먼저 봅니다(07 문서 [H4]).
 
-파이에서는 새 회차 모델을 섀도 실행으로 기존 모델과 함께 돌려 차이를 본 뒤 기본값을 바꿉니다. 회차를 고르는 설정 이름은 파이 쪽 문서(docs/drive_recording.md)를 따릅니다.
+파이에서는 새 회차 모델을 섀도 실행으로 기존 모델과 함께 돌려 차이를 본 뒤 기본값을 바꿉니다. export_npu는 파이에서 할 명령도 화면과 commands.sh 끝에 주석으로 적습니다. 서버에서 commands.sh를 실행해도 이 줄은 돌지 않습니다. r001이면 다음과 같습니다.
 
-## 10. 되돌리기
+```
+sha256sum -c --ignore-missing models/yolov8s_r001.sha256
+timeout -s INT -k 10 40 python3 scripts/run_demo.py --config configs/two_cam_current.yaml --backend hailo --shadow --det-round 0 --shadow-round 1 --replay out/rec/room_100 --headless --duration 15 --shadow-csv out/measure/shadow_r001_hailo.csv --health-csv out/measure/shadow_r001_hailo_health.csv --health-interval 10 --hailo-stop-temp 95
+sed -i -e 's/^\(  det_model_round:\) *[0-9][0-9]*/\1 1/' -e 's/^\(  shadow_model_round:\) *[0-9][0-9]*/\1 0/' configs/two_cam_current.yaml
+```
+
+첫 줄은 받은 파일을 확인하고, 둘째 줄은 Hailo에서 직전 회차, DX-M1에서 새 회차를 15초 같이 돌려 out/measure/shadow_r001_hailo.csv에 프레임별 차이를 남깁니다. `--det-round`와 `--shadow-round`는 설정 파일을 고치지 않고 회차만 바꿉니다. 셋째 줄이 기본 회차를 바꾸는 설정 변경입니다. 회차 모델 이름은 `models/yolov8s_r001.hef`처럼 정해져 있어 rsync로 models/에 넣기만 하면 찾습니다. 다만 0회차는 설정의 `models.rounds`에 예전 경로로 등록되어 있어 그 경로가 먼저입니다. 회차를 고르는 설정 이름은 파이 쪽 문서(docs/drive_recording.md)를 따릅니다.
+
+## 10. INT8 하락폭 측정
+
+서버 FP32(best.pt)와 파이 NPU(HEF, dxnn)의 차이를 같은 고정 시험 세트, 같은 지표로 잽니다. 시험 세트 이미지를 파이로 보내고, 파이에서 NPU마다 예측 txt를 남긴 뒤 서버로 가져와 비교합니다.
+
+```
+rsync -av out/training/test_set/images/ <PI_USER>@<PI_HOST>:<PI_REPO>/out/training/test_set/images/
+```
+
+파이 저장소 폴더에서 .venv를 켜고 NPU마다 따로 실행합니다. Hailo는 60초, DX-M1은 30초 안에 끝나도록 `--max-seconds`를 둡니다. 다 못 돌면 남은 프레임은 다음 실행에서 `--images`로 나눠 넣습니다.
+
+```
+timeout 60 python3 scripts/dump_npu_preds.py --backend hailo --model models/yolov8s_r001.hef --images out/training/test_set/images --out out/measure/preds/r001_hailo --max-seconds 50
+python3 scripts/dx_temp.py --label before_dump --log out/measure/dx_temp.log --guard 80 --resume-below 80
+timeout 30 python3 scripts/dump_npu_preds.py --backend dxm1 --model models/yolov8s_r001.dxnn --images out/training/test_set/images --out out/measure/preds/r001_dxm1 --max-seconds 20
+```
+
+결과는 out/measure/preds/<이름>/<프레임 이름>.txt(한 줄에 클래스 cx cy w h 점수, COCO 번호)와 meta.json입니다. 상자가 없는 프레임도 빈 txt를 남깁니다. 기본 문턱값은 서버 평가와 같은 점수 0.001, NMS IoU 0.7, 최대 300개입니다. Hailo HEF는 NMS가 안에 들어 있어 점수 0.2 아래 상자를 내지 않고, 실행 중에 이 값을 낮출 수 있는지는 확인 필요입니다.
+
+서버로 가져와 비교합니다.
+
+```
+rsync -av <PI_USER>@<PI_HOST>:<PI_REPO>/out/measure/preds/ out/pi_preds/
+python3 -m training.evaluate --config training/configs/r001.yaml --reference fp32 --model fp32=models/r001/best.pt --model r001_hailo=out/pi_preds/r001_hailo --model r001_dxm1=out/pi_preds/r001_dxm1
+```
+
+결과는 out/training/datasets/r001/eval/int8_fp32.md와 int8_fp32.json입니다. 모델마다 mAP50, mAP50-95, 클래스별 재현율과 FP32 대비 차이가 표로 나옵니다. 모든 모델에 점수 하한 `--score-floor`(기본 0.2, Hailo HEF 문턱)를 똑같이 주므로 mAP는 같은 조건의 값입니다. 재현율(점수 0.4 이상)은 파이 화면 문턱과 같아 가장 직접적인 비교값입니다. 예측 txt가 없는 프레임이 있으면 멈추고, `--allow-missing`을 주면 상자 0개로 셉니다. 회차 비교 결과(eval.md)와 meta.json은 바뀌지 않습니다.
+
+사람 라벨이 없는 영상에서 두 NPU가 얼마나 같은지만 볼 때는 설정 없이 폴더끼리 비교합니다. 한 NPU의 점수 0.4 이상 상자를 임시 정답으로 씁니다.
+
+```
+python3 -m training.evaluate --images out/tmp/frames --gt-dir out/measure/preds/r000_hailo --model dxm1=out/measure/preds/r000_dxm1 --all-classes --out out/measure/agree.md
+```
+
+결과는 --out의 md와 같은 이름의 json입니다. 정확도가 아니라 일치도입니다.
+
+## 11. 세그 모델 변환
+
+train_seg 결과(BiSeNetV2 도로 2 클래스)를 ONNX로 내보내고 Hailo DFC와 DX-COM으로 바꾸는 명령을 만듭니다. 기본은 명령만 출력합니다.
+
+```
+python3 -m training.export_npu --config training/configs/r001.yaml --seg
+```
+
+결과는 out/training/datasets/r001/export/ 아래의 seg_commands.sh, bisenetv2_r001.alls(Hailo 모델 스크립트), dxcom_bisenetv2_r001.json, calib_seg_r001.npy(Hailo 보정 묶음)와 out/training/datasets/r001/calib_seg/(DX-COM 보정 이미지)입니다. 명령은 다음 순서입니다.
+
+1. 세그 환경에서 `python3 -m training.train_seg --config ... --export-onnx models/bisenetv2_r001.onnx`로 ONNX를 만듭니다. 입력은 정규화된 RGB (1, 3, 512, 1024), 출력은 (1, 2, 512, 1024) 로짓입니다.
+2. Hailo 환경에서 `hailo parser onnx`, `hailo optimize`(모델 스크립트와 보정 묶음), `hailo compiler`로 models/bisenetv2_r001.hef를 만듭니다.
+3. DEEPX 환경에서 `dxcom`으로 models/bisenetv2_r001.dxnn을 만듭니다.
+4. sha256을 적고 rsync로 파이에 보냅니다.
+
+파이는 세그 입력을 레터박스 없이 단순 리사이즈한 uint8 RGB로 넣습니다. 그래서 정규화(mmseg 평균 123.675, 116.28, 103.53, 표준편차 58.395, 57.12, 57.375)를 두 변환 모두 모델 안에 넣고, 보정 이미지도 단순 리사이즈로 만듭니다. 검출처럼 회색 여백으로 레터박스하면 안 됩니다. 입력 크기는 `export.seg_imgsz`(기본 512x1024)이고, 공식 dxnn(1024x2048)보다 화소가 4분의 1입니다. `export.seg_upsample: false`로 두면 1/8 크기 로짓을 내보내고 파이가 키웁니다.
+
+파이 설정의 npu 항목은 다음처럼 바꿉니다. `road_classes`는 `[0]` 그대로입니다.
+
+```
+  dx_seg_model: models/bisenetv2_r001.dxnn   # Hailo로 돌릴 때는 seg_hef: models/bisenetv2_r001.hef
+  seg_num_classes: 2
+  dx_seg_channels_first: true
+```
+
+`seg_num_classes`를 적으면 첫 세그 출력에서 채널 수나 클래스 번호가 맞는지 확인하고, 틀리면 이유를 적은 오류로 멈춥니다. 채널 축 설정이 틀리면 오류 없이 엉뚱한 마스크가 나오기 때문입니다. 기본은 null(확인 안 함)이고 공식 BiSeNetV2(19 클래스 번호 맵)는 그대로 둡니다. Hailo 세그 경로의 파이 실행은 확인 필요입니다.
+
+DFC와 DX-COM의 옵션 이름, 모델 스크립트 문법, 만들어지는 hef 파일 이름, mmseg ONNX 내보내기 API는 설치한 판에서 확인 필요입니다.
+
+## 12. 되돌리기
 
 파일 이름에 회차가 붙어 덮어쓰지 않으므로, 파이에서 문제가 생기면 설정의 회차만 이전 값으로 돌립니다. 이전 회차의 hef, dxnn은 지우지 않고 둡니다.
 
@@ -250,12 +322,13 @@ DX-COM 설정은 PPU(장치 후처리) 없이 만듭니다. 그러면 출력이 
 
 고정 시험 세트는 어떤 경우에도 고치거나 지우지 않습니다. test_set.csv의 프레임 목록이 lock.json과 다르면 모든 단계가 멈춥니다. 시험 세트 라벨을 고칠 때는 CVAT에서 고친 뒤 `cvat_io import --test-set`으로 다시 들여오고, 바뀐 라벨로 모든 회차를 다시 평가합니다.
 
-## 11. 확인 필요 목록
+## 13. 확인 필요 목록
 
 1. 파이 녹화 파일 이름, 타임스탬프 csv 열, 트리거 json 키(`round.yaml`의 recording, triggers)
 2. Grounding DINO와 SAM 2 함수 이름과 인자(training/autolabel.py의 OfficialApi 한곳에 모음)
 3. CVAT 판과 마스크 RLE 형식(다각형만 쓰면 영향 없음)
 4. hailomz compile 옵션과 출력 파일 이름, DFC와 파이 HailoRT 판 맞춤
-5. dxcom 옵션과 설정 json 키, PPU 없는 dxnn의 파이 동작
-6. mmsegmentation 학습 설정과 세그 모델 변환
-7. 흐림, 중복 문턱값과 batch 크기를 실제 데이터와 GPU로 조정
+5. dxcom 옵션과 설정 json 키, PPU 설정 항목 형식, 우리 json으로 만든 dxnn의 출력 모양
+6. mmsegmentation 학습 설정, 세그 ONNX 내보내기 API, DFC 모델 스크립트 문법
+7. Hailo HEF 내장 NMS 점수 문턱(0.2)을 실행 중에 낮출 수 있는지
+8. 흐림, 중복 문턱값과 batch 크기를 실제 데이터와 GPU로 조정

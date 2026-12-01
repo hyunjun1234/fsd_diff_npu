@@ -174,6 +174,11 @@ DEFAULTS: dict = {
         "dx_calib_n": 100,
         "dx_ppu": False,
         "pi_target": "<PI_USER>@<PI_HOST>:<PI_REPO>/models/",
+        # 세그(BiSeNetV2 도로 2 클래스) 변환. export_npu --seg 에서만 쓴다
+        "seg_stem": "bisenetv2",
+        "seg_imgsz": [512, 1024],   # (높이, 너비). train_seg.crop 과 같게. 공식 dxnn 은 1024x2048 이라 약 4배 무거움
+        "seg_calib_n": 64,          # 보정 장수(Hailo npy 는 64장 x 512x1024x3 = 약 100MB)
+        "seg_upsample": True,       # 출력을 입력 크기로 키워 내보냄. False 면 1/8 크기 로짓(파이가 키움)
     },
 }
 

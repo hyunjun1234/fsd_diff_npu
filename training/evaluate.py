@@ -58,10 +58,14 @@ def _ap_101(recall: np.ndarray, precision: np.ndarray) -> float:
     return out / 101.0
 
 
-def evaluate_boxes(gt: dict, pred: dict, recall_conf: float = 0.4, recall_iou: float = 0.5) -> dict:
-    """gt, pred: {프레임: [Box]}. 클래스별 AP50, AP50-95, 재현율과 평균을 돌려준다."""
+def evaluate_boxes(gt: dict, pred: dict, recall_conf: float = 0.4, recall_iou: float = 0.5,
+                   classes: dict | None = None) -> dict:
+    """gt, pred: {프레임: [Box]}. 클래스별 AP50, AP50-95, 재현율과 평균을 돌려준다.
+
+    classes: 잴 클래스(번호 -> 이름). None 이면 주행에 쓰는 KEEP_CLASSES(6개).
+    """
     per = {}
-    for c, name in KEEP_CLASSES.items():
+    for c, name in (KEEP_CLASSES if classes is None else classes).items():
         g = {f: [b for b in bs if b.cls == c] for f, bs in gt.items()}
         n_gt = sum(len(v) for v in g.values())
         if n_gt == 0:
@@ -131,11 +135,17 @@ class DirPredictor:
 
     def __init__(self, folder: str):
         self.folder = folder
+        # 예측 txt 가 없는 프레임. read_yolo 는 파일이 없으면 빈 목록을 주므로, 세지 않으면 덜 돌린 폴더가
+        # "아무것도 못 찾은 모델"처럼 보여 하락폭이 부풀려진다. scripts/dump_npu_preds.py 는 빈 프레임도 빈 txt 를 남긴다.
+        self.missing: list[str] = []
 
     def predict(self, img: np.ndarray, path: str | None = None) -> list:
         fid = os.path.splitext(os.path.basename(path))[0]
         h, w = img.shape[:2]
-        return read_yolo(os.path.join(self.folder, fid + ".txt"), w, h)
+        tp = os.path.join(self.folder, fid + ".txt")
+        if not os.path.exists(tp):
+            self.missing.append(fid)
+        return read_yolo(tp, w, h)
 
 
 def make_predictor(spec: str, cfg: dict):
@@ -304,14 +314,186 @@ def evaluate_round(cfg: dict, models: list | None = None, predictors: dict | Non
     return res
 
 
+
+# ---------------------------------------------------------------------------
+# INT8 하락폭: 서버 FP32(.pt) 결과와 파이 NPU 예측 폴더(scripts/dump_npu_preds.py)를 같은 지표로
+# ---------------------------------------------------------------------------
+# 파이 Hailo HEF 는 NMS 가 안에 들어 있어 점수 0.2 아래 상자를 내지 않는다(yolov8s_h8.hef). FP32 는 0.001 까지
+# 보므로 그대로 비교하면 mAP 곡선이 서로 다른 자리에서 잘린다. score_floor 로 모든 모델에 같은 하한을 준다.
+# 재현율(점수 recall_conf 이상)은 하한과 상관없이 같은 조건이라 가장 깨끗한 비교값이다.
+def apply_score_floor(preds: dict, floor: float) -> dict:
+    """모든 프레임에서 점수가 floor 보다 낮은 상자를 뺀다(0 이면 그대로)."""
+    if floor <= 0:
+        return preds
+    return {f: [b for b in bs if b.score >= floor] for f, bs in preds.items()}
+
+
+def check_missing(predictor, name: str, allow_missing: bool) -> int:
+    """예측 폴더에 txt 가 없는 프레임 수. allow_missing 이 아니면 하나라도 있으면 멈춘다."""
+    miss = list(getattr(predictor, "missing", []))
+    if miss and not allow_missing:
+        raise RuntimeError(f"{name} 예측 폴더에 txt 가 없는 프레임이 {len(miss)}장 있습니다(예: {miss[:3]}). "
+                           "dump_npu_preds.py 를 --max-frames, --max-seconds 없이 다시 돌리거나 --allow-missing 을 주세요.")
+    return len(miss)
+
+
+def drop_rows(ref: dict, other: dict) -> list:
+    """(지표, 기준 값, 비교 값) 목록. ref, other 는 evaluate_boxes 결과 하나씩."""
+    rows = [("mAP50", ref["map50"], other["map50"]), ("mAP50-95", ref["map50_95"], other["map50_95"])]
+    for cname, v in ref["per_class"].items():
+        rows.append((f"{cname} 재현율 ({v['n_gt']}개)", v["recall"], other["per_class"].get(cname, {}).get("recall")))
+    return rows
+
+
+def _diff(a, b) -> str:
+    if a is None or b is None:
+        return "-"
+    return f"{b:.3f} ({b - a:+.3f})"
+
+
+def drop_markdown(res: dict, ref: str, intro: str) -> str:
+    """모델마다 표 하나(지표, 기준, 비교와 차이). 표는 3열로 맞춘다."""
+    lines = [intro, ""]
+    r = res["models"][ref]["all"]
+    for name, v in res["models"].items():
+        if name == ref:
+            continue
+        lines += [f"{name} 를 {ref} 와 비교한 표입니다. 괄호 안은 {ref} 대비 차이입니다.", "",
+                  f"| 지표 | {ref} | {name} |", "|---|---|---|"]
+        for label, a, b in drop_rows(r, v["all"]):
+            lines.append(f"| {label} | {_f(a)} | {_diff(a, b)} |")
+        lines.append("")
+    if any(res.get("missing", {}).values()):
+        lines.append("txt 가 없는 프레임은 상자 0개로 셌습니다: "
+                     + ", ".join(f"{k} {v}장" for k, v in res["missing"].items() if v) + ".")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def compare_int8(cfg: dict, models: list, reference: str, score_floor: float = 0.2,
+                 allow_missing: bool = False, predictors: dict | None = None) -> dict:
+    """고정 시험 세트(사람 라벨)에서 reference(보통 서버 FP32 best.pt)와 나머지(파이 NPU 예측 폴더)를 비교한다.
+
+    결과: eval/int8_<reference>.json, int8_<reference>.md. 회차 비교 결과(eval.md)와 meta.json 은 건드리지 않는다.
+    """
+    paths = RoundPaths(cfg)
+    names = [m[0] for m in models]
+    if reference not in names:
+        raise ValueError(f"--reference {reference} 가 --model 이름({names})에 없습니다")
+    gt, rows, skipped = load_test_gt(cfg)
+    if not gt:
+        raise RuntimeError("사람 라벨이 붙은 시험 프레임이 없습니다.")
+    e = cfg["evaluate"]
+    out_dir = os.path.join(paths.rd, "eval")
+    res = {"models": {}, "missing": {}, "reference": reference, "score_floor": score_floor,
+           "skipped_unlabeled": skipped, "recall_conf": float(e["recall_conf"])}
+    for name, spec in models:
+        pr = (predictors or {}).get(name) or make_predictor(spec, cfg)
+        preds = apply_score_floor(run_predictions(cfg, name, pr, list(gt), out_dir), score_floor)
+        res["missing"][name] = check_missing(pr, name, allow_missing)
+        res["models"][name] = {"all": evaluate_boxes(gt, preds, float(e["recall_conf"]), float(e["match_iou"]))}
+    intro = (f"이 문서는 고정 시험 세트 {len(gt)}장(사람 라벨)에서 {reference} 와 파이 NPU 예측의 차이(INT8 하락폭)를 잰 "
+             f"결과입니다. 모든 모델에 점수 하한 {score_floor:g} 를 똑같이 주었고(Hailo HEF 는 안의 NMS 가 0.2 아래를 "
+             f"내지 않음), 재현율은 점수 {res['recall_conf']:g} 이상, IoU {float(e['match_iou']):g} 기준입니다.")
+    write_json(os.path.join(out_dir, f"int8_{reference}.json"), res)
+    with open(os.path.join(out_dir, f"int8_{reference}.md"), "w", encoding="utf-8") as f:
+        f.write(drop_markdown(res, reference, intro))
+    res["md"] = os.path.join(out_dir, f"int8_{reference}.md")
+    return res
+
+
+def evaluate_dirs(images: str, gt_dir: str, models: list, gt_min_score: float = 0.0, score_floor: float = 0.0,
+                  classes: dict | None = None, recall_conf: float = 0.4, match_iou: float = 0.5,
+                  allow_missing: bool = False) -> dict:
+    """회차 설정 없이 이미지 폴더 하나에서 예측 폴더끼리 비교한다.
+
+    gt_dir 의 txt 를 정답으로 쓴다. 사람 라벨이 없을 때 한 NPU 예측(점수 gt_min_score 이상)을 임시 정답으로 두고
+    다른 NPU 예측이 얼마나 같은지 보는 용도다(형식 확인, 두 NPU 일치도). 진짜 정확도가 아니다.
+    """
+    from glob import glob
+
+    gt, sizes = {}, {}
+    for ip in sorted(p for ext in ("jpg", "jpeg", "png") for p in glob(os.path.join(images, "*." + ext))):
+        fid = os.path.splitext(os.path.basename(ip))[0]
+        h, w = cv2.imread(ip, cv2.IMREAD_GRAYSCALE).shape[:2]
+        tp = os.path.join(gt_dir, fid + ".txt")
+        if not os.path.exists(tp):
+            continue  # 정답 폴더에 없는 프레임(덜 돌린 부분)은 평가에서 뺀다
+        sizes[fid] = (w, h)
+        gt[fid] = [b for b in read_yolo(tp, w, h) if b.score >= gt_min_score]
+    if not gt:
+        raise RuntimeError(f"{images} 의 이미지와 이름이 맞는 정답 txt 가 {gt_dir} 에 없습니다")
+    res = {"models": {}, "missing": {}, "frames": len(gt), "gt_dir": gt_dir, "gt_min_score": gt_min_score,
+           "score_floor": score_floor, "recall_conf": recall_conf}
+    for name, folder in models:
+        preds, miss = {}, []
+        for fid, (w, h) in sizes.items():
+            tp = os.path.join(folder, fid + ".txt")
+            if not os.path.exists(tp):
+                miss.append(fid)
+            preds[fid] = read_yolo(tp, w, h)
+        if miss and not allow_missing:
+            raise RuntimeError(f"{name} 예측 폴더에 txt 가 없는 프레임이 {len(miss)}장 있습니다(예: {miss[:3]})")
+        res["missing"][name] = len(miss)
+        res["models"][name] = {"all": evaluate_boxes(gt, apply_score_floor(preds, score_floor), recall_conf,
+                                                     match_iou, classes)}
+    return res
+
+
+def _main_dirs(args, models) -> int:
+    """--gt-dir 비교: 설정 없이 폴더끼리. 결과는 화면과 --out(md, json)."""
+    if not args.images or not models:
+        raise SystemExit("--gt-dir 에는 --images 와 --model 이름=예측폴더 가 필요합니다")
+    from training.common import COCO_NAMES
+
+    classes = dict(enumerate(COCO_NAMES)) if args.all_classes else None
+    res = evaluate_dirs(args.images, args.gt_dir, models, args.gt_min_score, args.score_floor, classes,
+                        allow_missing=args.allow_missing)
+    # 표의 기준 열은 정답 폴더 자체(정답을 정답과 비교하면 모두 1.0). 비교 열은 예측 폴더와 그 차이
+    ref = "정답폴더"
+    first = next(iter(res["models"].values()))["all"]
+    res["models"] = {ref: {"all": {"map50": 1.0, "map50_95": 1.0,
+                                   "per_class": {c: {"n_gt": x["n_gt"], "recall": 1.0}
+                                                 for c, x in first["per_class"].items()}}},
+                     **res["models"]}
+    intro = (f"이 문서는 이미지 {res['frames']}장에서 {args.gt_dir} 의 점수 {args.gt_min_score:g} 이상 상자를 임시 정답으로 두고 "
+             f"예측 폴더를 잰 결과입니다. 사람 라벨이 아니므로 정확도가 아니라 일치도입니다. 점수 하한은 {args.score_floor:g} 입니다.")
+    text = drop_markdown(res, ref, intro)
+    print(text)
+    if args.out:
+        os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
+        with open(args.out, "w", encoding="utf-8") as f:
+            f.write(text)
+        write_json(os.path.splitext(args.out)[0] + ".json", res)
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="고정 시험 세트에서 회차 모델 비교")
     ap.add_argument("--config", default="training/configs/round.yaml")
     ap.add_argument("--model", action="append", default=[], help="이름=경로(.pt 또는 예측 txt 폴더). 처음 둘이 직전, 이번")
     ap.add_argument("--fail-on-regression", action="store_true", help="떨어진 항목이 있으면 종료 코드 3")
+    # ---- INT8 하락폭(서버 FP32 대 파이 NPU 예측 폴더). 주지 않으면 예전처럼 회차 비교만 ----
+    ap.add_argument("--reference", help="이 이름의 --model 을 기준(FP32)으로 나머지와 비교해 eval/int8_<이름>.md 를 씀")
+    ap.add_argument("--score-floor", type=float, default=0.2,
+                    help="--reference, --gt-dir 비교에서 모든 모델에 같이 줄 점수 하한. 기본 0.2(Hailo HEF 내장 NMS 문턱)")
+    ap.add_argument("--allow-missing", action="store_true", help="예측 txt 가 없는 프레임을 상자 0개로 셈(기본은 멈춤)")
+    # ---- 설정 없이 폴더끼리(파이에서 두 NPU 일치도, 형식 확인) ----
+    ap.add_argument("--images", help="--gt-dir 와 같이: 이미지 폴더(프레임 이름 = 파일 이름)")
+    ap.add_argument("--gt-dir", help="정답 txt 폴더. 사람 라벨이 없으면 한 NPU 예측 폴더를 임시 정답으로")
+    ap.add_argument("--gt-min-score", type=float, default=0.4, help="--gt-dir 의 상자 가운데 이 점수 이상만 정답으로. 기본 0.4")
+    ap.add_argument("--all-classes", action="store_true", help="--gt-dir 비교에서 COCO 80 클래스 전부를 잼(기본은 주행 6 클래스)")
+    ap.add_argument("--out", help="--gt-dir 비교 결과 md 경로(같은 이름의 .json 도 씀)")
     args = ap.parse_args(argv)
-    cfg = load_config(args.config)
     models = [tuple(m.split("=", 1)) for m in args.model] or None
+    if args.gt_dir:
+        return _main_dirs(args, models)
+    cfg = load_config(args.config)
+    if args.reference:
+        res = compare_int8(cfg, models or [], args.reference, args.score_floor, args.allow_missing)
+        for n, v in res["models"].items():
+            print(f"{n}: mAP50 {_f(v['all']['map50'])}, mAP50-95 {_f(v['all']['map50_95'])}, 빠진 프레임 {res['missing'][n]}")
+        print(f"결과: {res['md']}")
+        return 0
     res = evaluate_round(cfg, models)
     out = os.path.join(RoundPaths(cfg).rd, "eval")
     for n, v in res["models"].items():

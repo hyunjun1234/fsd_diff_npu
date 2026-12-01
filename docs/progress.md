@@ -49,7 +49,7 @@
 
 주행 수집 도구를 만들었습니다. `scripts/record_drive.py`는 NPU 추론 없이 카메라 전부를 세그먼트 단위 MJPEG와 타임스탬프 csv로 녹화하고(카메라 2대 30fps에서 누락 0, 한 시간 약 7.1GB), `run_demo.py --trigger-clips`는 애매한 점수, 추적 ID 변화, 두 NPU 불일치가 나온 순간을 앞뒤로 저장하며, `--shadow`는 두 NPU에 다른 회차 모델을 올려 비교합니다. 사용법은 [주행 녹화 문서](drive_recording.md)에 있습니다.
 
-학습 서버 쪽 파이프라인(`training/`)도 만들었습니다. 프레임 선별, Grounding DINO와 SAM 2 자동 라벨, CVAT 내보내기와 다시 읽기, 라벨 검수 지표, YOLOv8s 추가 학습(COCO 일부 섞기), 고정 시험 세트 평가, Hailo와 DEEPX 변환 명령 생성, 파이 배포까지 `python3 -m training.run_round` 하나로 돌립니다. 맥에서는 가짜 라벨러와 학습기로 끝까지 시험했고(37개 통과), 실제 실행은 데스크탑 WSL2에서 합니다. 순서는 [학습 파이프라인 문서](training_pipeline.md)에 있습니다.
+학습 서버 쪽 파이프라인(`training/`)도 만들었습니다. 프레임 선별, Grounding DINO와 SAM 2 자동 라벨, CVAT 내보내기와 다시 읽기, 라벨 검수 지표, YOLOv8s 추가 학습(COCO 일부 섞기), 고정 시험 세트 평가, Hailo와 DEEPX 변환 명령 생성, 파이 배포까지 `python3 -m training.run_round` 하나로 돌립니다. 맥에서는 가짜 라벨러와 학습기로 끝까지 시험했고(37개 통과), 실제 실행은 데스크탑 WSL2에서 합니다. 순서는 [학습 파이프라인 문서](training_pipeline.md)에 있습니다. 이어서 빈칸도 채웠습니다. 파이에서 시험 세트를 두 NPU로 돌려 프레임별 예측을 남기는 `scripts/dump_npu_preds.py`와, 그 예측을 서버 FP32 결과와 같은 지표로 비교하는 INT8 하락폭 측정(`training.evaluate --reference fp32`), 2클래스 도로 세그의 ONNX, HEF, dxnn 변환 명령(`export_npu --seg`), 회차 고르기 옵션(`--det-round`, `--shadow-round`)입니다. 파이에 0회차 모델을 r000 이름으로 두고 섀도 실행이 도는 것까지 확인했습니다([측정](measurements/22_training_gaps.md)).
 
 카메라 4대 구성도 미리 만들었습니다. CSI, USB(UVC), 쿼드 키트 분할 소스를 카메라마다 설정에서 고르고, 카메라 시각이 다르면 가장 가까운 프레임끼리 묶습니다(`--sync`, 허용 오차 25ms). 파이에서 CSI 2대와 재생 2대를 섞은 4대 구성으로 Hailo 검출 15.8 FPS가 나와 4대 목표(8 FPS)를 넘었습니다(USB 전송 비용과 쿼드 키트 프레임레이트 제한은 빠진 값).
 
@@ -174,5 +174,6 @@ cd ~/Desktop/App/fsd_diff_npu && python ~/Desktop/App/fsd_agent.py --task-file d
 | 18 빠른 재보정 | 7.48달러 |
 | 19 3D 모양과 조작 화면 (상한에서 멈춤) | 10.00달러 |
 | 20 v15 화면 파이 실측 | 2.67달러 |
+| 22 학습 파이프라인 빈칸 | 8.28달러 |
 
-합계는 134.56달러에 끊긴 실행 한 번이 더해집니다. 실제 금액은 Console의 Cost 페이지가 기준입니다.
+합계는 142.84달러에 끊긴 실행 한 번이 더해집니다. 실제 금액은 Console의 Cost 페이지가 기준입니다.

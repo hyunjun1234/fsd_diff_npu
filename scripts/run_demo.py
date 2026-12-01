@@ -229,6 +229,10 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="--backend hailo면 DX-M1, dxm1이면 Hailo에서 설정 models.shadow_model_round 모델을 같이 돌림. 화면과 추적은 기본 모델만",
     )
+    ap.add_argument("--det-round", type=int, default=None,
+                    help="설정 models.det_model_round 대신 이 회차 검출 모델(models/<det_name>_rNNN.hef|dxnn)을 씀")
+    ap.add_argument("--shadow-round", type=int, default=None,
+                    help="설정 models.shadow_model_round 대신 이 회차를 --shadow 로 돌림. 설정 파일은 고치지 않음")
     ap.add_argument("--shadow-csv", default="out/measure/shadow.csv", help="프레임별 비교 csv 경로. 기본 out/measure/shadow.csv")
     ap.add_argument("--shadow-iou", type=float, default=0.5, help="두 결과의 상자를 같은 물체로 볼 IoU. 기본 0.5")
     # ---- CSI 카메라 지연 시험 옵션(기본은 모두 설정 파일 값 그대로) ----
@@ -534,6 +538,7 @@ def make_dxm1_backend(npu: dict, timer: StageTimer, det: bool, labels: dict | No
         det_format=npu.get("dx_det_format", "yolov8"),
         input_rgb=bool(npu.get("dx_input_rgb", True)),
         seg_channels_first=bool(npu.get("dx_seg_channels_first", True)),
+        seg_num_classes=npu.get("seg_num_classes"),
         labels=labels,
     )
 
@@ -635,6 +640,11 @@ def main() -> None:
     trig_lo, trig_hi = parse_score_range(ap, args.trigger_score)
 
     cams, grid, cfg = load_config(args.config)
+    if args.det_round is not None or args.shadow_round is not None:
+        # 회차를 명령줄로 고른다(설정 파일은 그대로). export_npu.py 가 출력하는 섀도 비교 명령이 쓴다
+        from realityview.model_rounds import apply_round_overrides
+
+        cfg = apply_round_overrides(cfg, args.det_round, args.shadow_round)
     if args.bev_res:
         grid = dataclasses.replace(grid, res=float(args.bev_res))
     npu = cfg.get("npu", {})
@@ -708,6 +718,7 @@ def main() -> None:
                 score_thr=float(det_npu.get("score_thr", 0.4)),
                 road_classes=npu.get("road_classes", [0]),
                 seg_every=int(npu.get("seg_every", 3)),
+                seg_num_classes=npu.get("seg_num_classes"),
                 timer=timer,
                 labels=det_labels,
             )
@@ -765,7 +776,8 @@ def main() -> None:
 
         backend = gate = ThermalGateBackend(backend)
     if det_round is not None or shadow is not None:
-        print(f"검출 모델 회차: 기본 {det_round} ({args.backend})"
+        det_path = det_npu.get("det_hef" if args.backend == "hailo" else "dx_det_model")
+        print(f"검출 모델 회차: 기본 {det_round} ({args.backend}, {det_path})"
               + (f", 섀도 {shadow.shadow_round} ({shadow.shadow_path})" if shadow is not None else ""), flush=True)
 
     pipe = RealityViewPipeline(
