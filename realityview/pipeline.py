@@ -57,6 +57,7 @@ class _RenderJob:
     refresh_ground: bool = True  # 3D 바닥을 이번에 다시 만들지(ground_every 프레임마다)
     lanes: list[LaneCurve] | None = None
     lights: list[TrafficLight] | None = None
+    view: str | None = None  # 이 작업을 그릴 화면 종류(set_view로 실행 중에 바뀌어도 작업마다 고정)
 
 
 def _snapshot_tracks(tracks: list[Track]) -> list[Track]:
@@ -271,7 +272,10 @@ class RealityViewPipeline:
         self.view = view
         self.ground_every = max(1, int(ground_every))
         # 3D 렌더러는 트랙 보간 상태와 바닥 캐시를 들고 있어서 렌더링을 하는 쪽(같은 스레드 또는 렌더링 스레드) 하나만 쓴다
+        self._view3d_cfg = view3d  # 실행 중 set_view()로 3D를 처음 켤 때 쓴다
         self.r3d = Renderer3D(self.grid, view3d, scale=self.scale, timer=self.timer) if view != "bev" else None
+        # 시험용 가짜 트랙(run_demo --view3d-test-tracks). 3D 화면에만 더해 그린다. 기본은 빈 목록
+        self.test_tracks_3d: list[Track] = []
         self._time = 0.0  # dt 누적(초)
         self._fps = None
         self._last_step_t = None
@@ -313,6 +317,24 @@ class RealityViewPipeline:
         self._road_cache: tuple[list, np.ndarray] | None = None
         self.road_cache_hits = 0  # 마스크가 그대로라 합성을 건너뛴 프레임 수
         self.road_cache_misses = 0  # 새 마스크라 다시 합성한 프레임 수
+
+    # ---- 화면 종류 바꾸기(웹 조작 화면) -----------------------------------
+    def set_view(self, view: str) -> None:
+        """실행 중에 화면 종류를 바꾼다. 3D가 처음 필요하면 그때 3D 렌더러를 만든다.
+
+        렌더링 스레드 모드에서도 안전하다: 렌더러를 먼저 만든 뒤 view를 바꾸고, 작업마다 view를 따로 담아 넘긴다.
+        대시보드 크기가 바뀌므로 녹화 중에는 호출하는 쪽이 막아야 한다(run_demo.py가 막는다).
+        """
+        if view not in ("bev", "3d", "both"):
+            raise ValueError(f"view는 bev, 3d, both 중 하나여야 합니다: {view}")
+        if view != "bev" and self.r3d is None:
+            self.r3d = Renderer3D(self.grid, self._view3d_cfg, scale=self.scale, timer=self.timer)
+        self.view = view
+
+    @property
+    def fps(self) -> float | None:
+        """화면에 찍는 것과 같은 갱신 주기 FPS(지수 평균). 아직 모르면 None."""
+        return self._fps
 
     # ---- 화면 갱신 횟수 -------------------------------------------------
     @property
@@ -463,7 +485,7 @@ class RealityViewPipeline:
 
         # 6) 렌더링(탑뷰, 카메라 주석, 대시보드 합치기)
         job = _RenderJob(tracks, ground, road, frames, results, self._fps, t=self._time, refresh_ground=refresh,
-                         lanes=self._lanes, lights=lights)
+                         lanes=self._lanes, lights=lights, view=self.view)
         if self._worker is None:
             with tm.stage("render"):
                 dash, bev, v3d = self._render(job)
@@ -537,16 +559,18 @@ class RealityViewPipeline:
         - 3d: 3D 화면을 크게, 오른쪽에 카메라 영상을 작게
         - both: 왼쪽 탑뷰(작게) + 가운데 3D 화면 + 오른쪽 카메라 영상
         """
+        view = job.view or self.view
         bev = None
-        if self.view in ("bev", "both"):
+        if view in ("bev", "both"):
             bev = render_bev(self.grid, job.tracks, job.ground, job.road, self.ipm.coverage(), scale=self.scale,
                              lanes=job.lanes, lights=job.lights)
         v3d = None
-        if self.r3d is not None:
+        if self.r3d is not None and view != "bev":
+            tracks3d = job.tracks + self.test_tracks_3d if self.test_tracks_3d else job.tracks
             # 렌더링 스레드에서 불려도 timer.stage는 잠금으로 더하므로 안전하다(그 프레임 몫으로 들어간다)
             with self.timer.stage("render3d"):
                 v3d = self.r3d.render(
-                    job.tracks, job.ground, job.road, self.ipm.coverage(), refresh_ground=job.refresh_ground, t=job.t,
+                    tracks3d, job.ground, job.road, self.ipm.coverage(), refresh_ground=job.refresh_ground, t=job.t,
                     lanes=job.lanes, lights=job.lights,
                 )
         views = []

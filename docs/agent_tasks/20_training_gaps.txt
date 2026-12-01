@@ -1,0 +1,21 @@
+학습 파이프라인(training/)에서 남은 빈칸을 채웁니다. docs/training_pipeline.md 와 docs/measurements/13_training_pipeline.md 의 "확인 필요"와 남은 일을 먼저 읽으세요.
+
+제약: 맥과 파이에서 인터넷으로 아무것도 내려받지 않습니다. GPU 가 필요한 부분은 데스크탑 WSL2 에서 사람이 돌릴 명령으로 만듭니다.
+
+할 일:
+1. INT8 하락폭 측정 도구: 파이에서 고정 시험 세트 이미지 폴더를 Hailo HEF 와 DX-M1 .dxnn 으로 각각 돌려 프레임 이름별 YOLO txt 예측을 남기는 scripts/dump_npu_preds.py 를 만들고, training/evaluate.py 가 이 예측 폴더를 받아 서버 FP32 결과와 같은 지표로 비교하게 합니다. 파이에서 지금 있는 yolov8s_h8.hef 와 yolov8-s_640x640_ppu.dxnn 으로 out/measure/01_frame_cam*.jpg 와 out/rec/room_100 일부를 넣어 형식이 맞는지 20초 이내로 확인합니다(발열 규칙).
+2. 세그 모델 변환: train_seg.py 결과(BiSeNetV2 2클래스)를 ONNX 로 내보내고 Hailo(DFC 직접, 모델 스크립트 alls 포함)와 DEEPX(dxcom) 로 바꾸는 명령을 export_npu.py 에 더합니다(기본 dry-run). 파이의 DXM1Backend 와 Hailo 세그 경로가 2클래스 출력을 받도록 설정(road_classes, 클래스 수)을 맞추고 테스트합니다.
+3. DX-COM 설정의 PPU: 지금 파이가 쓰는 공식 모델은 PPU 판입니다. probe_dxm1.py 로 공식 PPU 모델의 출력 형식을 다시 정리하고, 재학습 모델을 PPU 없이 만들었을 때도 DXM1Backend 가 CPU NMS 경로로 맞게 푸는지 테스트로 확인합니다. PPU 설정 항목 형식은 확인 필요로 남깁니다.
+4. 회차 배포 시험: export_npu.py 가 출력하는 rsync 와 설정 변경 명령을 따라, 0회차 모델을 r000 이름(yolov8s_r000.hef, yolov8s_r000.dxnn)으로 파이 models/ 에 복사해 두고(기존 파일 복사, 내려받기 없음) --shadow 로 r000 끼리 비교가 도는지 15초 확인합니다.
+5. docs/training_pipeline.md 에 INT8 하락폭 측정과 세그 변환 절을 더합니다.
+
+결과는 out/measure/20_training_gaps.md 에 씁니다.
+
+공통 규칙:
+- DX-M1 에는 아직 방열팬이 없습니다. DX-M1 을 쓰는 실행은 한 번에 30초 이내로 하고, 실행 전후 scripts/dx_temp.py 로 온도를 기록하며, 80도를 넘으면 멈추고 70도대로 식을 때까지 sleep 60 단위(최대 10분)로 기다린 뒤 이어 갑니다.
+- Hailo-8 에도 방열판이 없어 연속 실행 720초 만에 120도에 닿아 멈춘 적이 있습니다(out/measure/08_soak_latency.md). Hailo 를 쓰는 실행은 한 번에 60초 이내로 하고, run_demo.py 에는 --health-csv 와 --health-interval 10, --hailo-stop-temp 95 를 붙입니다. 실행 전 Hailo 칩 온도가 85도를 넘으면 sleep 60 단위(최대 10분)로 기다립니다. hailortcli run 벤치도 10초 이내로 합니다.
+- 카메라 보정은 아직 안 되어 있습니다(내부 파라미터는 근사값, 위치는 테슬라 모델 Y 배치 가정, configs/two_cam_current.yaml). 거리 값은 의미가 없으니 거리 정확도로 판정하지 마세요.
+- 문서 규칙(docs/ 와 out/measure 모두): 첫 문장은 "이 문서는 ~입니다"로 시작합니다. 사람이 쓴 것처럼 자연스러운 존댓말과 쉬운 말을 쓰고, 과장 표현, 이모지와 아이콘, 불릿 남발, 군더더기와 중복, 영어 직역투, 가운뎃점(·), 긴 줄표(—), 문장 안 화살표(→)를 쓰지 않습니다. "활용하다, 수행하다, 다양한, 효과적으로, 원활하게, 를 통해, 를 기반으로"를 쓰지 않습니다. docs/ 문서에는 날짜와 작업 과정 이야기를 넣지 않습니다. 수치에는 조건을 달고 확인 못 한 것은 "확인 필요"라고 적습니다. 표는 3열 이하로 하고 긴 설명은 표 밖 문장으로 씁니다.
+- 코드 규칙: 파일 맨 위 설명 블록 없이 바로 시작하고 역할별로 구획을 나누며 쉽고 꼼꼼한 주석을 답니다. 기본 동작을 바꾸는 변경은 옵션으로 넣습니다. 새 코드에는 테스트를 더하고 맥(/usr/bin/python3 -m pytest -q)과 파이(.venv)에서 통과시킵니다.
+- git commit, push, sudo 금지. 카메라와 NPU 를 쓰는 명령에는 timeout 을 붙입니다. 이미지는 sips -Z 800 으로 줄인 사본을 out/tmp/ 에서 읽습니다. 지울 파일은 out/ 아래에서만 지웁니다. 메모리 파일은 고치지 마세요.
+- 마지막 답에는 바뀐 파일, 테스트 결과, 측정 요약 표, 남은 일, 사람이 해야 할 일을 적어 주세요.
