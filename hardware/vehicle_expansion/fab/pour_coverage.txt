@@ -2,16 +2,16 @@ Ground pour beside the controlled lines (scripts/pour_coverage.py)
 distance from the outer edge of the track to the nearest other copper on the same layer, sampled every 0.05 mm;
 pairs: the edge away from the partner track, both tracks; single lines: both edges; F.Cu and B.Cu together
 
-line          edge length  up to 0.21 mm  0.21 to 0.45 mm   over 0.45 mm
-PCIE2_TX0        58.20 mm           49 %              9 %           42 %
-PCIE2_TX1        25.42 mm           52 %             30 %           18 %
-PCIE2_RX0        62.22 mm           45 %             22 %           32 %
-PCIE2_RX1        13.61 mm           74 %             26 %            0 %
-PCIE2_CLK        74.00 mm           86 %             14 %            0 %
-USBSS_TX         78.43 mm           43 %             29 %           28 %
-USBSS_RX         71.77 mm           49 %             41 %           10 %
-USB_D            67.74 mm           30 %             43 %           27 %
+line          edge length up to 0.215 mm 0.215 to 0.45 mm   over 0.45 mm
+PCIE2_TX0        58.20 mm           50 %              9 %           42 %
+PCIE2_TX1        25.42 mm           52 %             27 %           21 %
+PCIE2_RX0        62.22 mm           46 %             21 %           32 %
+PCIE2_RX1        13.61 mm           75 %             25 %            0 %
+PCIE2_CLK        74.00 mm           87 %             13 %            0 %
+USBSS_TX         78.43 mm           43 %             28 %           28 %
+USBSS_RX         71.77 mm           49 %             40 %           10 %
+USB_D            67.74 mm           31 %             42 %           27 %
 GNSS_RF           3.54 mm           17 %             46 %           37 %
-ANT               7.18 mm           39 %             50 %           11 %
+ANT               7.18 mm           40 %             49 %           11 %
 
-The zone clearance is 0.2 mm, so "up to 0.21 mm" means that the pour, or other copper at the same distance, runs beside the track.
+The zone clearance is 0.2 mm, so "up to 0.215 mm" means that the pour, or other copper at the same distance, runs beside the track.

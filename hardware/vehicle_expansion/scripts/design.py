@@ -176,9 +176,10 @@ two('C4', '100uF/63V', 'Capacitor_SMD:CP_Elec_10x10.5', 'VIN_P', 'GND', 'C88801'
 part('U2', 'TEN 60-2413WIN', 'VEB:DCDC_2x1in_Traco_TEN60WIN',
      {'1': ('VIN_P', '+Vin', 'pwr_in'), '2': ('GND', '-Vin', 'pwr_in'), '3': ('DCDC_CTRL', 'Remote', 'in'),
       '4': ('15V', '+Vout', 'pwr_out'), '5': ('GND', '-Vout', 'pwr_in'), '6': (None, 'Trim', 'passive')},
-     '', 'Traco TEN 60-2413WIN (2nd source XP Power JTL6024S15)', 'power',
+     '', 'Traco TEN 60-2413WIN (2nd source candidate XP Power JTL6024S15, pin layout unchecked)', 'power',
      note='9-36 V in, 15 V 4 A, 2x1 inch THT, hand solder. Remote: open or 3-12 V = ON, 0-1.2 V / short to -Vin = OFF. '
-          'Pad numbers follow Traco/XP (4 +Vout, 5 -Vout, 6 Trim); RECOM RPA60-2415SFW/P (EOL) fits the same holes with 4/6 renumbered. '
+          'Pad numbers follow Traco (4 +Vout, 5 -Vout, 6 Trim); RECOM RPA60-2415SFW/P (EOL) fits the same holes with 4/6 renumbered. '
+          'XP Power JTL6024S15 is only a candidate: its pin layout has to be checked on the XP drawing. '
           'Pin positions from third-party footprints only: check the drawing (확인 필요)')
 two('C5', '100uF/25V', 'Capacitor_SMD:CP_Elec_6.3x7.7', '15V', 'GND', 'C189265', 'Huawei VD1E101ME077000CE0', 'power',
     names=('+', '-'))

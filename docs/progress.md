@@ -22,14 +22,14 @@
 - [14 문서](14_board_order_and_bringup.md): 베이스보드, GMSL 역직렬화 보드, 확장 보드의 주문 전 확인, 주문 옵션, 조립 순서, 처음 전원을 넣는 순서
 - [hardware/vehicle_expansion](../hardware/vehicle_expansion/): 4층 차량 확장 보드의 설계 스크립트, KiCad 파일, 제작 파일(거버, BOM, 부품 위치)과 [보드 설명서](../hardware/vehicle_expansion/README.md)
 
-확장 보드는 설계 규칙 검사를 통과한 상태입니다. KiCad 7 DRC에서 오류 0건, 미연결 0건이고 경고는 292건입니다([drc_report.txt](../hardware/vehicle_expansion/fab/drc_report.txt)). design.py의 연결 규칙 검사(`check_erc.py`)는 오류 0건, 경고 1건입니다([erc_report.txt](../hardware/vehicle_expansion/fab/erc_report.txt)). 저장소 워크플로([hardware.yml](../.github/workflows/hardware.yml))가 KiCad 9로 다시 돌린 검사에서도 DRC 오류 0건, 미연결 0건, ERC 오류 0건입니다. 아직 주문하거나 만들지 않았고, 시뮬레이션과 실물 측정도 하지 않았습니다. 다음은 주문 전 확인 항목을 마친 뒤 시제품을 주문하고, 전원부, 저속 신호, PCIe, USB 3 순서로 하나씩 살려 보는 것입니다([14 문서](14_board_order_and_bringup.md), [13 문서](13_vehicle_computer_design.md) 9장).
+확장 보드는 설계 규칙 검사를 통과한 상태입니다. KiCad 7 DRC에서 오류 0건, 미연결 0건이고 경고는 292건입니다([drc_report.txt](../hardware/vehicle_expansion/fab/drc_report.txt)). design.py의 연결 규칙 검사(`check_erc.py`)는 오류 0건, 경고 1건입니다([erc_report.txt](../hardware/vehicle_expansion/fab/erc_report.txt)). 저장소 워크플로([hardware.yml](../.github/workflows/hardware.yml))의 KiCad 9 검사에서도 DRC 오류 0건, 미연결 0건, ERC 오류 0건입니다. 아직 주문하거나 만들지 않았고 실물 측정도 하지 않았습니다. 신호 무결성, 전원, 열 시뮬레이션도 하지 않았습니다. 전계 해석은 선로의 2차원 단면 임피던스만 했고([impedance.txt](../hardware/vehicle_expansion/fab/impedance.txt), [pair_geometry.txt](../hardware/vehicle_expansion/fab/pair_geometry.txt)), 문서에 나오는 온도, 전압, 시간 값은 데이터시트의 정격과 시험할 때 맞추는 설정값을 빼면 손으로 계산한 추정입니다. 다음은 주문 전 확인 항목을 마친 뒤 시제품을 주문하고, 전원부, 저속 신호, PCIe, USB 3 순서로 하나씩 살려 보는 것입니다([14 문서](14_board_order_and_bringup.md), [13 문서](13_vehicle_computer_design.md) 9장).
 
 사용자가 직접 할 일은 아래와 같습니다.
 
-1. 주문 전 확인: DC-DC 모듈 U2의 +Vout과 Trim 구멍(Traco 도면이나 실물 모듈), 15V에서 베이스보드 Q15의 게이트 전압, 베이스보드 스페이서 나사 구멍과 먼 쪽 받침, 모듈 소켓 걸쇠와 보드 홈의 간격을 확인합니다. 순서와 기준은 [14 문서](14_board_order_and_bringup.md)에, 전체 확인 필요 목록은 [13 문서](13_vehicle_computer_design.md) 10장에 있습니다.
+1. 주문 전 확인: DC-DC 모듈 U2의 +Vout과 Trim 구멍(Traco 도면이나 실물 모듈), 베이스보드 Q15의 게이트 전압(제너를 달기 전에는 12V보다 낮은 입력에서만 잽니다), 베이스보드 스페이서 나사 구멍과 먼 쪽 받침, 모듈 소켓 걸쇠와 보드 홈의 간격을 확인합니다. 순서와 기준은 [14 문서](14_board_order_and_bringup.md)에, 전체 확인 필요 목록은 [13 문서](13_vehicle_computer_design.md) 10장에 있습니다.
 2. 주문: 4층 JLC04161H-7628 적층, 양면 조립, 가장자리 레일로 시제품을 주문합니다. 주문 파일과 옵션은 [14 문서](14_board_order_and_bringup.md)에 있습니다.
 3. 부품 구매: 손으로 납땜하는 부품(Traco TEN 60-2413WIN, 커넥터 J1, J2, J5, M.2 스페이서)과 고정 부품 HW1~HW4, 배선의 배터리 쪽에 넣을 블레이드 퓨즈를 따로 삽니다. 목록은 [bom_hand_assembly.csv](../hardware/vehicle_expansion/fab/bom_hand_assembly.csv)에, 퓨즈는 [13 문서](13_vehicle_computer_design.md) 6장에 있습니다.
-4. 베이스보드 조립 변경: R134와 R141을 달고, 권장 항목(R52, R20, R248)을 정하고, SW1을 1-2(AUTO)에 둡니다. 내용은 [13 문서](13_vehicle_computer_design.md) 8장에 있습니다.
+4. 베이스보드 조립 변경: R134와 R141을 달고, 15V를 넣기 전에 Q15에 10V 제너 다이오드를 달고, 권장 항목(R52, R20, R248)을 정하고, SW1을 1-2(AUTO)에 둡니다. 내용은 [13 문서](13_vehicle_computer_design.md) 8장과 [14 문서](14_board_order_and_bringup.md) 5.4절에 있습니다.
 
 ## 3D 시점 화면
 

@@ -17,7 +17,8 @@ Every line is calculated with and without the F.Cu ground pour 0.2 mm beside it 
 the pour runs beside the tracks over only part of their length (scripts/pour_coverage.py, fab/pour_coverage.txt).
 
 Usage:  python3 scripts/impedance_check.py > fab/impedance.txt
-Needs numpy. Runs for about one minute. The widths in LINES must follow HS_FINAL_W and RFW of build_pcb.py.
+Needs numpy. Runs for about one minute. LINES must follow HS_FINAL_W, HS_PITCH and RFW of build_pcb.py, and ROUTED its
+PCIE_RW, USB_RW and HS_PITCH.
 """
 import math
 
@@ -46,6 +47,8 @@ LINES = (
     ('USB pairs (USBSS_TX, USBSS_RX, USB_D)', 90.0, 0.25, 0.16),
     ('GNSS RF line (GNSS_RF, ANT)', 50.0, 0.30, None),
 )
+ROUTED = (('PCIe', 0.29, 0.15), ('USB', 0.26, 0.15))      # name, width, gap at which build_pcb.py routes the pairs before it
+                                                           # narrows them; printed for comparison only
 
 
 def _graded(length, d0, ratio, dmax, ends):
@@ -281,9 +284,9 @@ def main():
         wa, wb = width_for(target, s, POUR_GAP, w), width_for(target, s, None, w)
         print(f'  {"width for the target at this gap":50s} {wa:9.3f} mm {"":8s} {wb:9.3f} mm')
         print()
-    print('For comparison, the widths at which the pairs are routed before build_pcb.py narrows them (gap 0.15 mm), pour beside / no pour:')
-    print(f'  PCIe 0.29 mm {solve(0.29, 0.15, POUR_GAP):5.1f} / {solve(0.29, 0.15, None):5.1f} ohm, '
-          f'USB 0.26 mm {solve(0.26, 0.15, POUR_GAP):5.1f} / {solve(0.26, 0.15, None):5.1f} ohm')
+    gaps = ' and '.join(sorted({f'{g} mm' for _, _, g in ROUTED}))
+    print(f'For comparison, the widths at which the pairs are routed before build_pcb.py narrows them (gap {gaps}), pour beside / no pour:')
+    print('  ' + ', '.join(f'{n} {w} mm {solve(w, g, POUR_GAP):5.1f} / {solve(w, g, None):5.1f} ohm' for n, w, g in ROUTED))
 
 
 if __name__ == '__main__':

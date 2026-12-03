@@ -73,7 +73,7 @@ b += '  (fp_line (start -2.25 -1.0) (end -1.75 -1.5) (stroke (width 0.1) (type s
 write('Bosch_LGA-16_4.5x3mm_P0.5mm_ClockwisePinNumbering', 'Bosch BMI088 LGA-16 4.5x3mm 7x1y border layout, clockwise pin numbering',
       b, (-2.25, -1.5, 2.25, 1.5), silk=False)
 
-# (U2 now uses KiCad's official Converter_DCDC:Converter_DCDC_RECOM_RPA60-xxxxSFW.)
+# (The U2 footprint VEB:DCDC_2x1in_Traco_TEN60WIN is generated further down from KiCad's Converter_DCDC_RECOM_RPA60-xxxxSFW.)
 
 # --- 2410 (6125 metric) SMD cartridge fuse (Littelfuse NANO2 451/453 style pad layout: 2.0 x 2.8 pads, 2.6 mm gap).
 # second review P5 (pass 4): the fitted fuse is now Littelfuse 0452012.MRL (NANO2, body 6.10 x 2.69 mm, vendor pad layout 6.86 overall, gap 2.95: text only, 확인 필요 against the drawing).
@@ -92,14 +92,15 @@ write('Wurth_SMSI_M2_H2.5mm_9774025243', 'Wurth WA-SMSI M2 SMT spacer 2.5 mm, pl
       (-2.65, -2.65, 2.65, 2.65), 'smd', silk=False)
 # closure agent: Wurth land = 3.0 mm NPTH + 5.3 mm pad (we-online 9774025243R). Ring ID 3.5 / OD 5.3 keeps 0.25 mm hole-to-copper.
 
-# --- U2: 2x1 inch 60 W brick with Traco TEN 60WIN / XP JTL60 pad numbers (1 +Vin, 2 -Vin, 3 Remote, 4 +Vout, 5 -Vout, 6 Trim).
+# --- U2: 2x1 inch 60 W brick with Traco TEN 60WIN pad numbers (1 +Vin, 2 -Vin, 3 Remote, 4 +Vout, 5 -Vout, 6 Trim); the pin layout of
+# the XP JTL60 is unchecked.
 # Geometry = KiCad Converter_DCDC_RECOM_RPA60-xxxxSFW (drill 1.5, pad 3.0), only pads 4 and 6 swap numbers.
 import pcbnew
 _fp = pcbnew.FootprintLoad('/usr/share/kicad/footprints/Converter_DCDC.pretty', 'Converter_DCDC_RECOM_RPA60-xxxxSFW')
 for _p in _fp.Pads():
     _p.SetNumber({'4': '6', '6': '4'}.get(_p.GetNumber(), _p.GetNumber()))
 _fp.SetFPID(pcbnew.LIB_ID('VEB', 'DCDC_2x1in_Traco_TEN60WIN'))
-_fp.SetDescription('2x1 inch 60 W DC-DC, Traco TEN 60WIN / XP JTL60 numbering; RECOM RPA60 fits with pads 4/6 renumbered')
+_fp.SetDescription('2x1 inch 60 W DC-DC, Traco TEN 60WIN numbering; RECOM RPA60 fits with pads 4/6 renumbered; XP JTL60 pin layout unchecked')
 pcbnew.FootprintSave(os.path.abspath(OUT), _fp)
 
 # --- holes

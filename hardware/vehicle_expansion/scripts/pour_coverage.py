@@ -5,10 +5,10 @@ impedance_check.py calculates every controlled line twice, with the ground pour 
 This report shows over which share of its length each case applies. Points are taken every 0.05 mm along the outer edge
 of every track segment of the controlled nets (for a pair: the edge away from the partner track; for the single-ended
 RF nets: both edges) and the distance to the nearest other copper on the same layer is measured: zone fills, tracks,
-pads and vias of all nets except the pair itself.
+pads and vias of all nets except the pair itself. Holes without plating are not copper and are left out.
 
 Usage:  python3 scripts/pour_coverage.py > fab/pour_coverage.txt
-Needs the pcbnew module of KiCad and shapely.
+Needs the pcbnew module of KiCad and shapely 2.0 or newer.
 """
 import collections
 import math
@@ -24,7 +24,8 @@ BOARD = os.path.join(HERE, '..', 'kicad', 'vehicle_expansion.kicad_pcb')
 PAIRS = ('PCIE2_TX0', 'PCIE2_TX1', 'PCIE2_RX0', 'PCIE2_RX1', 'PCIE2_CLK', 'USBSS_TX', 'USBSS_RX', 'USB_D')
 SINGLE = ('GNSS_RF', 'ANT')
 STEP = 0.05                 # mm between sample points
-NEAR, FAR = 0.21, 0.45      # mm, class limits of the distance from the track edge
+NEAR, FAR = 0.215, 0.45     # mm, class limits of the distance from the track edge. The zone fill sits 0.2 to 0.21 mm from a
+                            # track, and the M.2 socket pads beside the PCIe tracks sit at 0.21 mm, so the limit is kept off 0.21
 mm = pcbnew.ToMM
 
 
@@ -68,7 +69,7 @@ def copper(board, layer):
             g.append((LineString([(mm(s.x), mm(s.y)), (mm(e.x), mm(e.y))]).buffer(mm(t.GetWidth()) / 2, 8), t.GetNetname()))
     for f in board.GetFootprints():
         for pad in f.Pads():
-            if pad.IsOnLayer(layer):
+            if pad.IsOnLayer(layer) and pad.GetAttribute() != pcbnew.PAD_ATTRIB_NPTH:      # a hole without plating is no copper
                 g += [(p, pad.GetNetname()) for p in polygons(pad.GetEffectivePolygon())]
     return g
 
@@ -128,7 +129,7 @@ def main():
         tot = a + b + c
         print(f'{name:12s} {tot:9.2f} mm {100 * a / tot:12.0f} % {100 * b / tot:14.0f} % {100 * c / tot:12.0f} %')
     print()
-    print('The zone clearance is 0.2 mm, so "up to 0.21 mm" means that the pour, or other copper at the same distance, runs beside the track.')
+    print(f'The zone clearance is 0.2 mm, so "up to {NEAR} mm" means that the pour, or other copper at the same distance, runs beside the track.')
 
 
 if __name__ == '__main__':

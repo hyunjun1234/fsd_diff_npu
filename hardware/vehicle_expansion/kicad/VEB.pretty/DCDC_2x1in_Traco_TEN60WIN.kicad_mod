@@ -1,6 +1,6 @@
 (footprint "DCDC_2x1in_Traco_TEN60WIN" (version 20221018) (generator pcbnew)
   (layer "F.Cu")
-  (descr "2x1 inch 60 W DC-DC, Traco TEN 60WIN / XP JTL60 numbering; RECOM RPA60 fits with pads 4/6 renumbered")
+  (descr "2x1 inch 60 W DC-DC, Traco TEN 60WIN numbering; RECOM RPA60 fits with pads 4/6 renumbered; XP JTL60 pin layout unchecked")
   (tags "DCDC Regulator Single")
   (attr through_hole)
   (fp_text reference "REF**" (at 8 -3.5) (layer "F.SilkS")

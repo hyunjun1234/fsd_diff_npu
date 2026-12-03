@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>/home/user/fsd_diff_npu/hardware/vehicle_expansion/kicad/vehicle_expansion.kicad_sch</source>
-    <date>Sat Nov 28 23:07:53 2026</date>
+    <date>Sun Nov 29 04:29:03 2026</date>
     <tool>Eeschema 7.0.11+dfsg-1build4</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -691,11 +691,11 @@
       <value>TEN 60-2413WIN</value>
       <footprint>VEB:DCDC_2x1in_Traco_TEN60WIN</footprint>
       <fields>
-        <field name="MPN">Traco TEN 60-2413WIN (2nd source XP Power JTL6024S15)</field>
+        <field name="MPN">Traco TEN 60-2413WIN (2nd source candidate XP Power JTL6024S15, pin layout unchecked)</field>
       </fields>
       <libsource lib="VEB" part="Traco_TEN_60_2413WIN__2n" description=""/>
       <property name="LCSC" value=""/>
-      <property name="MPN" value="Traco TEN 60-2413WIN (2nd source XP Power JTL6024S15)"/>
+      <property name="MPN" value="Traco TEN 60-2413WIN (2nd source candidate XP Power JTL6024S15, pin layout unchecked)"/>
       <property name="Sheetname" value="power"/>
       <property name="Sheetfile" value="vehicle_expansion_power.kicad_sch"/>
       <sheetpath names="/power/" tstamps="/269c022e-8588-5ee1-91c0-98c0c8c8bfe4/"/>

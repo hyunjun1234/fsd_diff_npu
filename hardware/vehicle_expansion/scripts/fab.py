@@ -47,7 +47,7 @@ HARDWARE = [
     ['HW3', '2 x chassis support under H3/H4', '', '', '',
      'top of the support 18.1 mm (6.5 + 1.62 + 10.0) above the plane the baseboard spacers stand on; H3/H4 are plated and on GND. '
      'Do not run the board in a vehicle with the 100 mm overhang unsupported'],
-    ['HW4', 'optional heatsink for U2 (Traco TEN-HS10, 5.7 K/W, 0.8 in high, on demand)', '', '', '',
+    ['HW4', 'optional heatsink for U2 (Traco TEN-HS10, 5.7 K/W, 0.8 in high; availability to be checked)', '', '', '',
      'without a heatsink (10.8 K/W) U2 may run 60 W only up to about 50 C ambient: see README section 4.3'],
 ]
 HAND = {'H5', 'H6'}           # SMT standoffs: hand placed

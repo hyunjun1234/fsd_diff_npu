@@ -375,7 +375,7 @@
     (property "Footprint" "VEB:DCDC_2x1in_Traco_TEN60WIN" (at 93.98 68.58 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "~" (at 93.98 68.58 0) (effects (font (size 1.27 1.27)) hide))
     (property "LCSC" "" (at 93.98 68.58 0) (effects (font (size 1.27 1.27)) hide))
-    (property "MPN" "Traco TEN 60-2413WIN (2nd source XP Power JTL6024S15)" (at 93.98 68.58 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "Traco TEN 60-2413WIN (2nd source candidate XP Power JTL6024S15, pin layout unchecked)" (at 93.98 68.58 0) (effects (font (size 1.27 1.27)) hide))
     (pin "1" (uuid "f3eb6739-cff0-5a19-b026-fc9eb9ba6f9d"))
     (pin "2" (uuid "86bcb057-848f-5e5e-b26c-bd6adb475b8a"))
     (pin "3" (uuid "60ce2330-cfbd-59dc-8fe7-b4d4055f3be9"))

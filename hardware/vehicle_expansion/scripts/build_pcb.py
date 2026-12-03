@@ -307,45 +307,45 @@ def hs_specs():
     # Second review L6 (pass 3): the PCIe top horizontals now sit 1.1 mm above their M.2 pad rows (1.5 mm pair pitch, 0.77 mm edge gap)
     # and all step down on parallel 45-degree segments from x 146.3 to 147.4; verticals RX0 138.8, TX0 136.6, CLK 134.6.
     S = []
-    hp, hu = 0.22, 0.205
+    hp, hu = HS_PITCH[PCIE_RW] / 2, HS_PITCH[USB_RW] / 2      # half the centre distance of a pair
     def mk(name, p, n, h, w, pv, nv, parts, ps=+1, segs=None):
         S.append(dict(name=name, P=p, N=n, h=h, w=w, pv=pv, nv=nv, parts=parts, ps=ps, segs=segs))
     # TX1: odd row pins 3 (N) / 5 (P); heading north first (P left/west).
     e = m2end(81.0)
-    mk('PCIE2_TX1', 'PCIE2_TX1_P', 'PCIE2_TX1_N', hp, 0.29, (142.9, 84.751), (144.0, 83.951),
+    mk('PCIE2_TX1', 'PCIE2_TX1_P', 'PCIE2_TX1_N', hp, PCIE_RW, (142.9, 84.751), (144.0, 83.951),
        [('X', [(142.9, 83.8)], [(144.0, 83.8)]), ('C', [(143.45, 83.47), (143.45, 79.9), (146.3, 79.9), (147.4, 81.0), (147.5, 81.0)]),
         ('X', e[0], e[1])], segs='V')
     S[-1]['bh'] = 0.4
     e = m2end(82.5)
-    mk('PCIE2_RX1', 'PCIE2_RX1_P', 'PCIE2_RX1_N', hp, 0.29, (146.95, 85.551), (148.05, 85.07),
+    mk('PCIE2_RX1', 'PCIE2_RX1_P', 'PCIE2_RX1_N', hp, PCIE_RW, (146.95, 85.551), (148.05, 85.07),
        [('X', [(147.005, 85.45)], [(147.445, 84.465)]), ('C', [(147.225, 84.0), (147.225, 82.5), (147.5, 82.5)]),
         ('X', e[0], e[1])])
     e = m2end(78.0)
-    mk('PCIE2_TX0', 'PCIE2_TX0_P', 'PCIE2_TX0_N', hp, 0.29, (140.2, 87.151), (140.2, 86.351),
+    mk('PCIE2_TX0', 'PCIE2_TX0_P', 'PCIE2_TX0_N', hp, PCIE_RW, (140.2, 87.151), (140.2, 86.351),
        [('C', [(139.8, 86.75), (136.6, 86.75), (136.6, 76.9), (146.3, 76.9), (147.4, 78.0), (147.5, 78.0)]),
         ('X', e[0], e[1])])
     e = m2end(79.5)
-    mk('PCIE2_RX0', 'PCIE2_RX0_P', 'PCIE2_RX0_N', hp, 0.29, (147.3, 87.951), (147.3, 87.151),
+    mk('PCIE2_RX0', 'PCIE2_RX0_P', 'PCIE2_RX0_N', hp, PCIE_RW, (147.3, 87.951), (147.3, 87.151),
        [('C', [(147.0, 87.55), (143.5, 87.55), (143.5, 85.55), (138.8, 85.55), (138.8, 78.4), (146.3, 78.4),
                (147.4, 79.5), (147.5, 79.5)]), ('X', e[0], e[1])])
     e = m2end(76.5)
-    mk('PCIE2_CLK', 'PCIE2_CLK_P', 'PCIE2_CLK_N', hp, 0.29, (140.2, 89.551), (140.2, 88.751),
+    mk('PCIE2_CLK', 'PCIE2_CLK_P', 'PCIE2_CLK_N', hp, PCIE_RW, (140.2, 89.551), (140.2, 88.751),
        [('C', [(139.8, 89.15), (134.6, 89.15), (134.6, 75.4), (146.3, 75.4), (147.4, 76.5), (147.5, 76.5)]),
         ('X', e[0], e[1])])
     # USB3 RX: even row pins 24 (N) / 26 (P) -> east, south along x 148.4, east along y 105.4 through U91 (pads 1/10 N,
     # 2/9 P), south along x 158.4 -> J5 6 (P, west) / 5 (N). All F.Cu over In1 GND, one via pair.
-    mk('USBSS_RX', 'USBSS_RX_P', 'USBSS_RX_N', hu, 0.26, (147.3, 92.751), (147.3, 91.951),
+    mk('USBSS_RX', 'USBSS_RX_P', 'USBSS_RX_N', hu, USB_RW, (147.3, 92.751), (147.3, 91.951),
        [('C', [(147.6, 92.35), (148.4, 92.35), (148.4, 105.4), (158.4, 105.4), (158.4, 113.0)]),
         ('X', [(157.3, 113.895), (157.3, 114.73)], [(159.3, 113.695), (159.3, 114.73)])], ps=-1)
     # USB3 TX: odd row pins 21 (N) / 23 (P) -> vias west of the row (P further west), south along x 138.85,
     # east along y 113.65 through U92 (pads 4/7 N, 5/6 P) -> J5 9 (P, west) / 8 (N).
-    mk('USBSS_TX', 'USBSS_TX_P', 'USBSS_TX_N', hu, 0.26, (139.2, 91.951), (140.2, 91.151),
+    mk('USBSS_TX', 'USBSS_TX_P', 'USBSS_TX_N', hu, USB_RW, (139.2, 91.951), (140.2, 91.151),
        [('X', [(138.645, 92.506)], [(140.2, 92.3), (139.055, 93.445)]),
         ('C', [(138.85, 93.6), (138.85, 113.65), (150.0, 113.65)]),
         ('X', [(150.6, 113.855), (151.3, 114.555), (151.3, 114.73)], [(152.0, 113.445), (153.3, 114.745), (153.3, 114.73)])], ps=-1)
     # USB 2.0: odd row pins 41 (N) / 43 (P) -> L-shaped B.Cu stubs to side-by-side vias (N west), south along x 140.0,
     # east along y 112.15 through U92 (pads 1/10 P, 2/9 N) -> J5 2 (D-) / 3 (D+) between the row-2 pins.
-    mk('USB_D', 'USB_D_P', 'USB_D_N', hu, 0.26, (140.45, 100.4), (139.55, 100.4),
+    mk('USB_D', 'USB_D_P', 'USB_D_N', hu, USB_RW, (140.45, 100.4), (139.55, 100.4),
        [('X', [(140.45, 100.6), (140.205, 100.845)], [(139.55, 100.6), (139.795, 100.845)]),
         ('C', [(140.0, 100.85), (140.0, 112.15), (154.1, 112.15)]),
         ('X', [(155.9, 111.945), (156.3, 112.345), (156.3, 116.23)], [(154.3, 112.555), (154.3, 116.23)])], ps=+1)
@@ -409,8 +409,9 @@ def route_hs(b, nets, report):
             trk(b, nm, pcbnew.F_Cu, pts, s['w'], nets)
 
 
-HS_FINAL_W = {0.29: 0.28, 0.26: 0.25}      # routed (keep-out) width -> drawn width of the pairs, see narrow_hs()
-HS_PITCH = {0.29: 0.44, 0.26: 0.41}        # centre distance P to N of a pair (2 x hp and 2 x hu of hs_specs)
+PCIE_RW, USB_RW = 0.29, 0.26                    # widths at which hs_specs() routes the PCIe and the USB pairs
+HS_FINAL_W = {PCIE_RW: 0.28, USB_RW: 0.25}      # routed (keep-out) width -> drawn width of the pairs, see narrow_hs()
+HS_PITCH = {PCIE_RW: 0.44, USB_RW: 0.41}        # centre distance P to N of a pair; hs_specs() routes with half of it
 
 
 def narrow_hs(b):
@@ -902,8 +903,8 @@ def drc(b, path):
 
 
 def write_project():
-    pw, uw = HS_FINAL_W[0.29], HS_FINAL_W[0.26]                                       # drawn pair widths: PCIe, USB
-    pg, ug = round(HS_PITCH[0.29] - pw, 3), round(HS_PITCH[0.26] - uw, 3)             # and the gaps that follow
+    pw, uw = HS_FINAL_W[PCIE_RW], HS_FINAL_W[USB_RW]                                  # drawn pair widths: PCIe, USB
+    pg, ug = round(HS_PITCH[PCIE_RW] - pw, 3), round(HS_PITCH[USB_RW] - uw, 3)        # and the gaps that follow
     pro = {
         "board": {"design_settings": {
             "defaults": {"board_outline_line_width": 0.1, "copper_line_width": 0.2},
@@ -1100,6 +1101,13 @@ def main():
     print('pairs drawn at the final width: %d track segments' % narrow_hs(b))
     zones(b, nets)
     silk(b)
+    pro_file = os.path.join(KDIR, 'vehicle_expansion.kicad_pro')
+    pro_old = open(pro_file, 'rb').read() if os.path.exists(pro_file) else None
+
+    def keep_project():                  # the candidate is not saved: the project file goes back to that of the saved board
+        if pro_old is not None:
+            with open(pro_file, 'wb') as fh: fh.write(pro_old)
+
     write_project()
     # candidate board is built and checked in a temporary directory; the saved board is replaced only if it is not worse
     tmpd = tempfile.mkdtemp(prefix='veb_')
@@ -1117,12 +1125,14 @@ def main():
     if '--no-save' in sys.argv:
         print('NOT SAVED (--no-save): candidate and DRC report in %s' % tmpd)
         print(open(rep).read().split('unconnected pads')[1][:1500])
+        keep_project()
         return
     stf = os.path.join(KDIR, 'build_status.json')
     old = json.load(open(stf)) if os.path.exists(stf) and os.path.exists(OUT) else None
     if old is not None and errs + unc > old['drc_errors'] + old['unconnected'] and not force:
         print('REJECTED: worse than the saved board %s. Saved board kept; candidate and its DRC report are in %s '
               '(use --force after a design change that makes the saved board obsolete)' % (old, tmpd))
+        keep_project()
         sys.exit(2)
     shutil.copy(cand, OUT)
     os.makedirs(FAB, exist_ok=True)
