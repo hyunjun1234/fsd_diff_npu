@@ -74,3 +74,21 @@ def shadow_det_model(cfg: dict, shadow_backend: str) -> tuple[str | None, int | 
     rnd = models.get("shadow_model_round", models.get("det_model_round", 0))
     rnd = 0 if rnd is None else int(rnd)
     return resolve_round_model(cfg, rnd, backend_kind(shadow_backend)), rnd
+
+
+def apply_round_overrides(cfg: dict, det_round: int | None = None, shadow_round: int | None = None) -> dict:
+    """run_demo.py 의 --det-round, --shadow-round 를 설정에 반영한 사본. 둘 다 None 이면 설정 그대로.
+
+    설정 파일을 고치지 않고 새 회차를 섀도로 잠깐 돌려 볼 때 쓴다. models 항목이 없던 설정이면
+    이름 규칙(models/<det_name>_rNNN.<hef|dxnn>)만으로 찾도록 빈 models 항목을 만든다.
+    """
+    if det_round is None and shadow_round is None:
+        return cfg
+    out = dict(cfg)
+    models = dict(out.get("models") or {})
+    if det_round is not None:
+        models["det_model_round"] = int(det_round)
+    if shadow_round is not None:
+        models["shadow_model_round"] = int(shadow_round)
+    out["models"] = models
+    return out

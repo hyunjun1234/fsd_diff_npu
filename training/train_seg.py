@@ -160,12 +160,63 @@ def run_mmseg(cfg: dict, info: dict) -> str:
     return c.work_dir
 
 
+# ---------------------------------------------------------------------------
+# ONNX 내보내기 (서버의 세그 환경에서만. mmseg 1.x API 이름은 확인 필요)
+# ---------------------------------------------------------------------------
+def last_checkpoint(work_dir: str) -> str:
+    """mmengine 이 work_dir/last_checkpoint 파일에 적어 두는 마지막 체크포인트 경로."""
+    p = os.path.join(work_dir, "last_checkpoint")
+    if not os.path.exists(p):
+        raise FileNotFoundError(f"{p} 가 없습니다. train_seg --run 으로 먼저 학습하세요.")
+    with open(p, encoding="utf-8") as f:
+        return f.read().strip()
+
+
+def export_seg_onnx(cfg: dict, out_path: str, checkpoint: str | None = None) -> str:
+    """학습한 BiSeNetV2 를 ONNX 로. 입력 (1, 3, H, W) 정규화된 RGB float, 출력 (1, 클래스 수, H, W) 로짓.
+
+    정규화(평균, 표준편차)는 ONNX 에 넣지 않는다. Hailo 는 alls, DX-COM 은 전처리 json 이 칩 안에 넣는다
+    (training/export_npu.py 의 세그 절). export.seg_upsample 이 거짓이면 1/8 크기 로짓을 그대로 내보낸다.
+    """
+    import torch  # 서버에서만
+    from mmseg.apis import init_model  # 확인 필요(mmseg 1.2.x)
+
+    work = os.path.join(RoundPaths(cfg).model_dir(), "seg")
+    model = init_model(os.path.join(work, "config.py"), checkpoint or last_checkpoint(work), device="cpu")
+    model.eval()
+    h, w = (int(v) for v in cfg["export"]["seg_imgsz"])
+    upsample = bool(cfg["export"].get("seg_upsample", True))
+
+    class SegLogits(torch.nn.Module):
+        """백본과 디코드 머리만 돌려 로짓을 낸다(보조 머리, 후처리는 뺌)."""
+
+        def __init__(self, m):
+            super().__init__()
+            self.m = m
+
+        def forward(self, x):
+            logits = self.m.decode_head.forward(self.m.extract_feat(x))
+            if upsample:
+                logits = torch.nn.functional.interpolate(logits, size=(h, w), mode="bilinear", align_corners=False)
+            return logits
+
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+    torch.onnx.export(SegLogits(model), torch.zeros(1, 3, h, w), out_path, opset_version=int(cfg["export"]["opset"]),
+                      input_names=["images"], output_names=["logits"])
+    return out_path
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="BiSeNetV2 도로 세그 데이터 준비와 학습")
     ap.add_argument("--config", default="training/configs/round.yaml")
     ap.add_argument("--run", action="store_true", help="준비 뒤 mmsegmentation 학습까지(서버)")
+    ap.add_argument("--export-onnx", metavar="ONNX", help="학습한 모델을 이 경로의 ONNX 로 내보내기만 함(서버 세그 환경)")
+    ap.add_argument("--checkpoint", help="--export-onnx 에 쓸 체크포인트. 없으면 models/<회차>/seg/last_checkpoint")
     args = ap.parse_args(argv)
     cfg = load_config(args.config)
+    if args.export_onnx:
+        print(f"ONNX: {export_seg_onnx(cfg, args.export_onnx, args.checkpoint)}")
+        return 0
     info = prepare_seg(cfg)
     print(f"세그 데이터: 학습 {info['train']}장, 검증 {info['val']}장, 클래스 {info['num_classes']}개 ({info['label_mode']})")
     print(f"결과: {info['root']}")

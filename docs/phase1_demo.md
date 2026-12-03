@@ -64,6 +64,66 @@ python scripts/run_demo.py --backend sim --view 3d --view3d-interp --fps 15 --fr
 
 3D 그리기만 따로 재려면 `python3 scripts/bench_render3d.py --out out/measure/bench_render3d.json`을 실행합니다. 카메라와 NPU 없이 가짜 트랙 0, 10, 20개로 재고, 결과는 `--out` 경로에 생깁니다.
 
+### 물체 모양 옵션
+
+`--view3d-models`를 주면 박스 대신 코드로 만든 저폴리 모양으로 그립니다. 승용차는 차체와 캐빈 두 단에 바퀴 4개, 트럭과 버스는 긴 상자와 앞 캐빈, 자전거와 오토바이는 얇은 몸체와 바퀴 2개에 탄 사람, 사람은 다리, 몸통, 머리입니다. 자차도 같은 방식의 승용차 모양으로 바뀝니다. 면마다 빛 방향과 법선의 내적으로 밝기를 정하고, 먼 부품부터 그립니다. 코드는 `realityview/models3d.py`에 있습니다.
+
+```bash
+python scripts/run_demo.py --backend sim --view 3d --view3d-models --fps 15 --frames 225 --headless --save out/video/models_sim.mp4
+```
+
+결과 영상은 `out/video/models_sim.mp4`에 생깁니다. 모양은 추적 속도의 방향으로 돌아가고, 속도가 느려 방향을 믿을 수 없으면 마지막 방향을 유지합니다. 속도는 자차 기준 상대 속도라서, 자차보다 느리게 같은 방향으로 가는 앞차는 뒤를 향해 그려질 수 있습니다.
+
+가상 카메라에서 먼 물체는 단순하게 그립니다. `--view3d-lod 가까움,멂`(실차 m, 기본 12,25)에서 가까움 안쪽은 바퀴까지 모두, 멂까지는 바퀴 없이, 그 너머는 예전 박스로 그립니다. 기본값은 파이 5, Hailo-8, 카메라 2대에서 물체 20개를 그려도 15 FPS를 넘게 고른 값입니다. 바퀴를 더 멀리까지 그리려면 `--view3d-lod 25,40`을 주는데, 같은 조건에서 15 FPS 근처까지 내려갑니다. `--render-thread`는 이 조건에서 화면 갱신이 오히려 느려졌습니다. 측정값은 out/measure/19_models_ui.md에 있습니다.
+
+실제 물체가 없는 방에서 그리기 비용을 재려면 `--view3d-test-tracks 20`으로 가짜 트랙을 3D 화면에만 더합니다. 시험용이라 주행에서는 쓰지 않습니다.
+
+## 휴대폰 조작 화면
+
+파이에 모니터가 없어도 같은 네트워크(공유기나 휴대폰 핫스팟)의 휴대폰 브라우저로 대시보드를 보고 조작할 수 있습니다. `--web 포트`로 켜고, 주지 않으면 꺼져 있습니다. 파이썬 표준 라이브러리만 쓰고 밖에서 받는 파일이 없어 인터넷이 없는 차 안에서도 열립니다.
+
+```bash
+timeout -s INT -k 10 600 python3 scripts/run_demo.py --config configs/two_cam_current.yaml --backend hailo \
+    --view 3d --view3d-models --web 8080 --headless --duration 540 \
+    --health-csv out/measure/health.csv --health-interval 10 --hailo-stop-temp 95
+```
+
+휴대폰에서 `http://<파이 주소>:8080/`을 엽니다. 파이 주소는 파이에서 `hostname -I`로 확인합니다. Hailo-8 방열판을 달기 전에는 위 예처럼 실행 시간을 짧게 둡니다.
+
+화면 위쪽은 대시보드 영상(MJPEG, 기본 초당 10장, 폭 960)이고, 아래 버튼으로 다음을 합니다.
+
+| 버튼 | 하는 일 |
+|---|---|
+| BEV, 3D, BOTH | 화면 종류 바꾸기 |
+| REC | 대시보드 녹화 시작과 멈춤 |
+| TRIGGER | 트리거 클립 켜기와 끄기 |
+
+녹화 파일은 `out/video/web_날짜_시각.mp4`(바꾸려면 `--web-record-dir`)에 생기고, 트리거 클립은 `--trigger-dir`(기본 out/triggers)에 생깁니다. 녹화 중에는 화면 크기가 바뀌면 동영상이 깨지므로 화면 종류 버튼을 받지 않습니다. 버튼으로 켠 트리거는 낮은 점수 상자를 보지 못해 애매한 점수 범위가 좁아지므로, 그 범위까지 모으려면 실행할 때 `--trigger-clips`를 줍니다.
+
+버튼 아래에는 FPS, Hailo-8, DX-M1, SoC 온도, 남은 저장 공간이 2초마다 갱신되고, `--thermal`을 켰으면 과열 단계도 나옵니다. 온도는 5초마다 따로 읽어 둔 값입니다.
+
+접속은 같은 네트워크 주소(10.x, 172.16~31.x, 192.168.x, 링크 로컬, 파이 자신)만 받고 나머지는 거절합니다. 같은 네트워크의 다른 사람을 막으려면 실행 전에 환경 변수로 토큰을 정하고, 휴대폰 주소 끝에 같은 값을 붙입니다. 토큰은 저장소나 설정 파일에 적지 않습니다.
+
+```bash
+export RV_WEB_TOKEN=원하는문자열
+```
+
+휴대폰에서는 `http://<파이 주소>:8080/?token=원하는문자열`을 엽니다. 컴퓨터에서 확인할 때는 아래 명령을 씁니다. 버튼 요청에는 `X-RV: 1` 헤더가 있어야 합니다(다른 웹 페이지가 몰래 명령을 보내지 못하게).
+
+```bash
+curl -s http://<파이 주소>:8080/status
+curl -s -X POST -H 'X-RV: 1' -H 'Content-Type: application/json' -d '{"view":"both"}' http://<파이 주소>:8080/cmd
+curl -s --max-time 5 http://<파이 주소>:8080/stream.mjpg -o out/tmp/stream.mjpg
+```
+
+| 웹 옵션 | 뜻 | 기본값 |
+|---|---|---|
+| `--web` | 포트, 0이면 끔 | 0 |
+| `--web-fps`, `--web-width` | 스트림 초당 장 수와 폭 | 10, 960 |
+| `--web-token-env` | 토큰을 읽을 환경 변수 이름 | RV_WEB_TOKEN |
+
+JPEG 압축은 보는 사람이 있을 때만 별도 스레드에서 하고, 동시에 보는 사람은 3명까지입니다.
+
 ## 카메라 4대 구성
 
 카메라마다 설정의 `source.type`으로 입력을 고릅니다. 코드는 `realityview/multicam.py`에 있습니다.

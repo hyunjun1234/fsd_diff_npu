@@ -22,6 +22,17 @@ from .render import (
     lane_bgr,
     render_ground_layer,
 )
+from .models3d import (
+    MODEL_CLASSES,
+    ROLE_COLOR,
+    blend_heading,
+    draw_order,
+    ego_model,
+    face_shades,
+    get_model,
+    lod_for,
+    place,
+)
 from .tracker import Track
 
 # 리얼리티 뷰처럼 자차 뒤쪽 위에서 내려다보는 3D 시점 렌더러(numpy와 OpenCV만 쓴다).
@@ -31,7 +42,8 @@ from .tracker import Track
 #      "가상 카메라 화소 -> 바닥 셀" 표(미리 계산)로 cv2.remap 해서 원근 화면에 편다.
 #      바닥은 ground refresh 때만 다시 만들고, 그 사이 프레임은 지난 결과를 다시 쓴다.
 #   2) 물체와 자차: 가상 카메라에서 먼 것부터 그린다(화가 알고리즘). 물체는 반투명.
-#      차는 박스, 사람은 세로 원기둥(다각기둥)으로 그린다.
+#      차는 박스, 사람은 세로 원기둥(다각기둥)으로 그린다. models 옵션을 켜면 저폴리 모양(models3d.py)을
+#      진행 방향으로 돌려 그리고, 가상 카메라에서 먼 물체는 바퀴를 빼거나 상자로 줄여 그린다(세부 수준).
 #   3) 저해상도로 그렸으면 화면 크기로 키운 뒤, 글자(ID, 거리)는 키운 화면에 또렷하게 쓴다.
 #
 # 좌표계는 다른 모듈과 같다: 차량 X 전방, Y 좌측, Z 위(m), 원점은 뒷바퀴 축 가운데 바닥.
@@ -61,6 +73,11 @@ class View3DConfig:
     show_ego: bool = True  # 자차 모형
     interp: bool = False  # 트랙 표시 위치 보간(부드럽게). 기본은 추적 결과 그대로
     interp_tau: float = 0.15  # 보간 시간 상수(초). 작을수록 새 위치를 빨리 따라간다
+    models: bool = False  # True면 상자 대신 저폴리 모양(models3d.py)으로 그리고 진행 방향으로 돌린다. 기본은 예전 상자
+    lod_near_m: float = 12.0  # 모양일 때 가상 카메라에서 이 거리(실차 m)보다 가까우면 바퀴까지 모두 그린다
+    lod_far_m: float = 25.0  # 이 거리까지는 바퀴 없이 몸통만, 그보다 멀면 예전 상자 하나로 그린다
+    model_alpha: float = 0.9  # 모양의 불투명도(0~1). 상자(box_alpha)보다 진하게 두어 면 음영이 보이게
+    heading_alpha: float = 0.5  # 진행 방향을 프레임마다 새 방향 쪽으로 이 비율만큼 돌린다(1이면 바로)
 
     def checked(self) -> "View3DConfig":
         """값을 확인하고 폭과 높이를 짝수로 맞춘 사본을 돌려준다."""
@@ -72,6 +89,12 @@ class View3DConfig:
             raise ValueError(f"cam_height는 0보다 커야 합니다: {self.cam_height}")
         if not 0.0 <= self.box_alpha <= 1.0:
             raise ValueError(f"box_alpha는 0~1이어야 합니다: {self.box_alpha}")
+        if not 0.0 <= self.lod_near_m <= self.lod_far_m:
+            raise ValueError(f"세부 수준 거리는 0 <= 가까움 <= 멂 이어야 합니다: {self.lod_near_m}, {self.lod_far_m}")
+        if not 0.0 <= self.model_alpha <= 1.0:
+            raise ValueError(f"model_alpha는 0~1이어야 합니다: {self.model_alpha}")
+        if not 0.0 < self.heading_alpha <= 1.0:
+            raise ValueError(f"heading_alpha는 0보다 크고 1 이하여야 합니다: {self.heading_alpha}")
         return dataclasses.replace(self, width=_even(self.width), height=_even(self.height))
 
 
@@ -200,6 +223,8 @@ class Renderer3D:
         self.ground_refreshes = 0  # 바닥을 다시 만든 횟수
         self._smoother = TrackSmoother(c.interp_tau) if c.interp else None
         self._ego_parts = self._build_ego()
+        self._headings: dict[int, float] = {}  # 모양 옵션: 트랙 ID별로 그린 진행 방향(rad). 멈추면 마지막 방향을 유지
+        self.lod_counts = [0, 0, 0]  # 모양 옵션: 세부 수준별로 그린 물체 수(측정 확인용)
 
     # ---- 투영 ---------------------------------------------------------
     def to_cam(self, pts: np.ndarray) -> np.ndarray:
@@ -358,6 +383,85 @@ class Renderer3D:
         cv2.polylines(roi, [ipts[f] for f in faces], True, edge, 1, cv2.LINE_AA)
         return True
 
+    # ---- 저폴리 모양(옵션 models) --------------------------------------
+    def _update_headings(self, tracks: list[Track]) -> None:
+        """트랙별 진행 방향을 갱신한다. 느려서 방향을 믿을 수 없으면 지난 방향을 그대로 둔다(처음이면 0 = 자차와 같은 방향).
+
+        속도는 자차 기준 상대 속도라서, 자차보다 느리게 같은 방향으로 가는 앞차는 뒤를 향해 그려진다(오도메트리 없음).
+        """
+        keep = {}
+        for tr in tracks:
+            prev = self._headings.get(tr.tid)
+            hd = tr.heading
+            keep[tr.tid] = prev if hd is None else blend_heading(prev, hd, self.cfg.heading_alpha)
+        self._headings = {k: (0.0 if v is None else v) for k, v in keep.items()}
+
+    def _draw_track_model(self, canvas: np.ndarray, tr: Track, color: tuple, h: float, dist: float):
+        """트랙 하나를 모양으로 그린다. 모양이 없는 클래스나 멀어서 상자로 그릴 물체는 None을 돌려준다."""
+        c, s = self.cfg, self.scale
+        lod = lod_for(dist, c.lod_near_m * s, c.lod_far_m * s)
+        model = get_model(tr.label, lod) if lod < 2 else None
+        if model is None:
+            if tr.label in MODEL_CLASSES:
+                self.lod_counts[2] += 1
+            return None
+        self.lod_counts[lod] += 1
+        yaw = self._headings.get(tr.tid, 0.0)
+        return self._draw_model(canvas, model, tr.xy, yaw, (tr.size[0], tr.size[1], h), color, c.model_alpha)
+
+    def _draw_ego_model(self, canvas: np.ndarray) -> None:
+        s = self.scale
+        ctr = (EGO_SIZE[0] / 2 * s - EGO_REAR_OFFSET * s, 0.0)
+        self._draw_model(canvas, ego_model(), ctr, 0.0, (EGO_SIZE[0] * s, EGO_SIZE[1] * s, 1.45 * s), EGO_BODY, 1.0,
+                         roles={"glass": EGO_CABIN})
+
+    def _draw_model(self, canvas: np.ndarray, model, center_xy, yaw: float, size_lwh, color: tuple, alpha: float,
+                    roles: dict | None = None) -> bool:
+        """모양 하나를 그린다. 순서: 꼭짓점 투영, 뒷면 버리기, 면 밝기, 부품 순서(draw_order), 면 칠하기.
+
+        _draw_prism과 같은 규칙을 따른다: 꼭짓점 하나라도 near보다 가까우면 통째로 건너뛰고,
+        반투명은 물체를 둘러싼 사각형(ROI)에서 한 번만 섞는다(부품마다 섞으면 몸통 너머 캐빈이 비친다).
+        """
+        verts, normals, centers = place(model, center_xy, yaw, size_lwh)
+        uv, z = self.project(verts)
+        if np.any(z < self._near):
+            return False
+        H, W = canvas.shape[:2]
+        x0, y0 = np.floor(uv.min(axis=0)).astype(int)
+        x1, y1 = np.ceil(uv.max(axis=0)).astype(int) + 1
+        if x1 <= 0 or y1 <= 0 or x0 >= W or y0 >= H:
+            return False
+        if (x1 - x0) > 4 * W or (y1 - y0) > 4 * H:
+            return False
+        x0c, y0c, x1c, y1c = max(x0, 0), max(y0, 0), min(x1, W), min(y1, H)
+        # 뒷면 버리기: 면의 한 꼭짓점에서 카메라로 가는 방향과 법선이 같은 쪽이면 보인다(원근 카메라라 면마다 따진다)
+        first = verts[model.faces[:, 0]]
+        visible = np.einsum("ij,ij->i", normals, self._pos - first) > 0.0
+        if not np.any(visible):
+            return False
+        shades = face_shades(normals)
+        # 역할별 바탕색 표(부품 번호 -> BGR)
+        # 창(glass)은 클래스 색을 어둡게 한 색이다(고정된 어두운 색이면 어두운 바닥과 섞여 속이 빈 것처럼 보인다)
+        roles = {"base": color, "glass": tuple(0.55 * ch + 20 for ch in color), **(roles or {})}
+        base = np.array([roles.get(p["role"], ROLE_COLOR.get(p["role"], color)) for p in model.parts], float)
+        face_col = np.clip(base[model.face_part] * shades[:, None], 0, 255).astype(np.int32)
+        ipts = np.round(uv - [x0c, y0c]).astype(np.int32)
+        roi = canvas[y0c:y1c, x0c:x1c]
+        layer = roi.copy() if alpha < 1.0 else roi
+        edge_polys = []
+        for k in draw_order(model, visible, centers, self._pos):
+            for f in np.nonzero(visible & (model.face_part == k))[0]:
+                poly = ipts[model.faces[f, : model.face_n[f]]]
+                cv2.fillConvexPoly(layer, poly, tuple(int(v) for v in face_col[f]), cv2.LINE_AA)
+                if model.parts[k]["edges"]:
+                    edge_polys.append(poly)
+        if alpha < 1.0:
+            cv2.addWeighted(layer, alpha, roi, 1.0 - alpha, 0.0, dst=roi)
+        if edge_polys:
+            edge = tuple(int(min(255, ch * 0.5 + 128)) for ch in color)
+            cv2.polylines(roi, edge_polys, True, edge, 1, cv2.LINE_AA)
+        return True
+
     # ---- 속도 화살표 ---------------------------------------------------
     def _draw_arrow(self, canvas: np.ndarray, t: Track, color: tuple) -> None:
         vel = np.asarray(t.vel, dtype=np.float64)
@@ -434,11 +538,18 @@ class Renderer3D:
                 items.append((float(np.linalg.norm(ctr - self._pos)), len(tracks) + k + 1, "light", lt))
         items.sort(key=lambda it: (-it[0], it[1]))  # 거리가 같으면 입력 순서로(결과가 늘 같게)
 
+        # 3-1) 모양 옵션: 트랙마다 진행 방향을 갱신한다(사라진 ID는 지운다)
+        if c.models:
+            self._update_headings(tracks)
+
         labels = []  # (u, v, 글자, 색): 키운 화면에 마지막에 쓴다
-        for _, _, kind, tr in items:
+        for dist, _, kind, tr in items:
             if kind == "ego":
-                for part in self._ego_parts:
-                    self._draw_prism(canvas, part)
+                if c.models:
+                    self._draw_ego_model(canvas)
+                else:
+                    for part in self._ego_parts:
+                        self._draw_prism(canvas, part)
                 continue
             if kind == "light":
                 self._draw_light_pole(canvas, tr)
@@ -447,12 +558,17 @@ class Renderer3D:
             h = CLASS_HEIGHT.get(tr.label, DEFAULT_HEIGHT) * s
             if c.show_velocity:
                 self._draw_arrow(canvas, tr, color)  # 바닥에 그리므로 박스보다 먼저(반투명 박스 너머로 보인다)
-            if tr.label in CYLINDER_CLASSES:
-                r = max(tr.size[1], 0.4 * s) / 2.0
-                prism = _Prism(circle_base(tr.xy, r), 0.0, h, color, c.box_alpha)
-            else:
-                prism = _Prism(box_base(tr.xy, tr.size[0], tr.size[1]), 0.0, h, color, c.box_alpha)
-            if self._draw_prism(canvas, prism) and c.show_ids:
+            drawn = None
+            if c.models:
+                drawn = self._draw_track_model(canvas, tr, color, h, dist)  # 모양이 없는 클래스나 먼 물체는 None
+            if drawn is None:
+                if tr.label in CYLINDER_CLASSES:
+                    r = max(tr.size[1], 0.4 * s) / 2.0
+                    prism = _Prism(circle_base(tr.xy, r), 0.0, h, color, c.box_alpha)
+                else:
+                    prism = _Prism(box_base(tr.xy, tr.size[0], tr.size[1]), 0.0, h, color, c.box_alpha)
+                drawn = self._draw_prism(canvas, prism)
+            if drawn and c.show_ids:
                 labels.append((np.array([tr.xy[0], tr.xy[1], h + 0.3 * s]), str(tr.tid), (240, 240, 240)))
 
         # 4) 저해상도면 화면 크기로 키운다
@@ -540,3 +656,24 @@ class Renderer3D:
             lw, lh = lh, lw
         lamp = _Prism(box_base(xy, 0.3 * s, lw * s), POLE_H_M * s, (POLE_H_M + lh) * s, STATE_BGR[lt.state], 1.0)
         self._draw_prism(canvas, lamp)
+
+
+# ---------------------------------------------------------------------------
+# 시험용 가짜 트랙(벤치와 run_demo --view3d-test-tracks 가 같이 쓴다)
+# ---------------------------------------------------------------------------
+TEST_SIZES = {"car": (4.5, 1.9), "truck": (8.0, 2.5), "bus": (11.0, 2.6), "person": (0.6, 0.6),
+              "bicycle": (1.8, 0.6), "motorcycle": (2.0, 0.8)}
+TEST_LABELS = ("car", "car", "truck", "person", "bus", "bicycle", "car", "motorcycle")
+
+
+def demo_tracks(n: int, scale: float, seed: int = 0, labels=TEST_LABELS) -> list[Track]:
+    """자차 앞뒤 좌우(앞 -3~25m, 좌우 -9~9m)에 흩어 놓은 가짜 트랙 n개. 속도도 무작위라 모양이 여러 방향을 향한다."""
+    rng = np.random.default_rng(seed)
+    out = []
+    for i in range(n):
+        lab = labels[i % len(labels)]
+        xy = np.array([rng.uniform(-3, 25), rng.uniform(-9, 9)]) * scale
+        vel = np.array([rng.uniform(-3, 3), rng.uniform(-1, 1)]) * scale
+        L, W = TEST_SIZES[lab]
+        out.append(Track(i + 1, lab, xy, vel=vel, size=(L * scale, W * scale), min_speed=0.8 * scale))
+    return out

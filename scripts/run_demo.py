@@ -80,6 +80,16 @@ from realityview.thermal import EXIT_THERMAL, add_thermal_args, config_from_args
 #       --view 3d --lanes --traffic-lights --headless --duration 20 --profile \
 #       --health-csv out/measure/health.csv --health-interval 10 --hailo-stop-temp 95
 #
+#   # 3D 화면의 물체를 저폴리 모양(차, 트럭, 버스, 이륜차, 사람)으로 진행 방향에 맞춰 그리기(기본 꺼짐)
+#   python scripts/run_demo.py --backend sim --view 3d --view3d-models --fps 15 --frames 225 --headless \
+#       --save out/video/19_models_sim.mp4
+#
+#   # 휴대폰 조작 화면: 같은 네트워크의 휴대폰 브라우저로 http://<파이 주소>:8080/ 을 연다(기본 꺼짐)
+#   # 토큰을 쓰려면 실행 전에 export RV_WEB_TOKEN=아무문자열 을 하고 주소 끝에 ?token=같은문자열 을 붙인다
+#   timeout -s INT -k 10 60 python scripts/run_demo.py --config configs/two_cam_current.yaml --backend hailo \
+#       --view 3d --view3d-models --web 8080 --headless --duration 50 \
+#       --health-csv out/measure/health.csv --health-interval 10 --hailo-stop-temp 95
+#
 #   # PC에서 녹화 영상으로 개발 (ultralytics 필요)
 #   python scripts/run_demo.py --backend ultralytics --video front=rec/front.mp4 --video rear=rec/rear.mp4
 
@@ -168,6 +178,21 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="가상 카메라 '뒤거리,높이,숙임각,수평화각'(실차 m, 도). 기본 7,4.5,18,70",
     )
+    ap.add_argument("--view3d-models", action="store_true",
+                    help="3D 화면의 물체와 자차를 상자 대신 저폴리 모양으로 그리고 진행 방향으로 돌림(기본 꺼짐)")
+    ap.add_argument("--view3d-lod", default=None,
+                    help="모양의 세부 수준 거리 '가까움,멂'(실차 m, 가상 카메라에서). 가까움 안은 바퀴까지, 멂 너머는 상자. 기본 12,25")
+    ap.add_argument("--view3d-test-tracks", type=int, default=0,
+                    help="시험용: 3D 화면에 가짜 트랙 N개를 더해 그림(물체가 없는 방에서 그리기 비용 측정). 기본 0")
+    # ---- 휴대폰 조작 화면(기본 꺼짐, realityview/webui.py) ----
+    ap.add_argument("--web", type=int, default=0, metavar="PORT",
+                    help="이 포트에 웹 조작 화면을 엶(MJPEG 스트림, 화면 종류, 녹화, 트리거, 상태). 0이면 끔(기본)")
+    ap.add_argument("--web-bind", default="0.0.0.0", help="웹 화면을 열 주소. 기본 0.0.0.0(모든 네트워크 장치, 사설 주소만 허용)")
+    ap.add_argument("--web-fps", type=float, default=10.0, help="웹 스트림 최대 초당 장 수. 기본 10")
+    ap.add_argument("--web-width", type=int, default=960, help="웹 스트림 폭(px). 대시보드가 더 넓으면 줄임. 기본 960")
+    ap.add_argument("--web-record-dir", default="out/video", help="웹 녹화 버튼으로 남길 동영상 폴더. 기본 out/video")
+    ap.add_argument("--web-token-env", default="RV_WEB_TOKEN",
+                    help="웹 토큰을 읽을 환경 변수 이름. 그 변수가 비어 있으면 토큰 없이 연다. 기본 RV_WEB_TOKEN")
     # ---- 추적기(기본 basic = 예전과 같음) ----
     ap.add_argument(
         "--tracker",
@@ -204,6 +229,10 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="--backend hailo면 DX-M1, dxm1이면 Hailo에서 설정 models.shadow_model_round 모델을 같이 돌림. 화면과 추적은 기본 모델만",
     )
+    ap.add_argument("--det-round", type=int, default=None,
+                    help="설정 models.det_model_round 대신 이 회차 검출 모델(models/<det_name>_rNNN.hef|dxnn)을 씀")
+    ap.add_argument("--shadow-round", type=int, default=None,
+                    help="설정 models.shadow_model_round 대신 이 회차를 --shadow 로 돌림. 설정 파일은 고치지 않음")
     ap.add_argument("--shadow-csv", default="out/measure/shadow.csv", help="프레임별 비교 csv 경로. 기본 out/measure/shadow.csv")
     ap.add_argument("--shadow-iou", type=float, default=0.5, help="두 결과의 상자를 같은 물체로 볼 IoU. 기본 0.5")
     # ---- CSI 카메라 지연 시험 옵션(기본은 모두 설정 파일 값 그대로) ----
@@ -327,7 +356,109 @@ def make_view3d_config(args, cfg: dict):
         if len(vals) != 4:
             raise SystemExit("--view3d-cam 은 '뒤거리,높이,숙임각,수평화각' 네 값입니다. 예: 7,4.5,18,70")
         base["cam_back"], base["cam_height"], base["pitch_deg"], base["hfov_deg"] = vals
-    return View3DConfig(**base).checked()
+    if args.view3d_models:
+        base["models"] = True
+    if args.view3d_lod:
+        vals = [float(v) for v in args.view3d_lod.split(",")]
+        if len(vals) != 2:
+            raise SystemExit("--view3d-lod 은 '가까움,멂' 두 값입니다. 예: 25,40")
+        base["lod_near_m"], base["lod_far_m"] = vals
+    try:
+        return View3DConfig(**base).checked()
+    except ValueError as e:
+        raise SystemExit(f"3D 화면 설정 오류: {e}")
+
+
+# ---------------------------------------------------------------------------
+# 트리거 클립 만들기(명령줄 --trigger-clips 와 웹 트리거 버튼이 같이 쓴다)
+# ---------------------------------------------------------------------------
+def make_clipper(args, cam_names: list[str], scale: float):
+    """트리거 클립 저장기와 ID 바뀜 감시기를 만든다."""
+    from realityview.triggers import TrackIdWatcher, TriggerClipper
+
+    clipper = TriggerClipper(
+        args.trigger_dir, cam_names, pre_s=args.trigger_pre, post_s=args.trigger_post,
+        cooldown_s=args.trigger_cooldown, max_buffer_mb=args.trigger_buffer_mb,
+    )
+    return clipper, TrackIdWatcher(switch_dist=args.trigger_switch_dist * scale)
+
+
+# ---------------------------------------------------------------------------
+# 웹 조작 화면의 명령 적용(메인 루프에서만 부른다)
+# ---------------------------------------------------------------------------
+class WebControl:
+    """웹 버튼 명령을 메인 루프에서 적용한다. 요청 스레드는 큐에 넣기만 하므로 여기서는 잠금이 필요 없다.
+
+    - view: 녹화 중(웹 녹화, --record-video, --save)에는 대시보드 크기가 바뀌면 파일이 깨지므로 거절한다
+    - record: args.web_record_dir 아래 web_날짜_시각.mp4 로 대시보드를 녹화한다(경로는 웹에서 받지 않는다)
+    - triggers: 트리거 클립을 켜고 끈다. 끌 때 모으던 클립까지 저장한다
+    """
+
+    def __init__(self, args, pipe, cam_names: list[str], scale: float, clipper=None, id_watch=None):
+        self.args, self.pipe = args, pipe
+        self.cam_names, self.scale = cam_names, scale
+        self.clipper, self.id_watch = clipper, id_watch
+        self.recorder = None
+        self.record_stats: list[dict] = []
+        self.trigger_stats: list[dict] = []
+        self.message = ""
+
+    def apply(self, cmd: dict, file_recording: bool) -> None:
+        for k, v in cmd.items():
+            if k == "view":
+                if v == self.pipe.view:
+                    continue
+                if self.recorder is not None or file_recording:
+                    self.message = "녹화 중에는 화면 종류를 바꾸지 않습니다(동영상 크기가 바뀜)"
+                    continue
+                self.pipe.set_view(v)
+                self.message = f"화면 {v}"
+            elif k == "record":
+                self._record(v == "start")
+            elif k == "triggers":
+                self._triggers(v == "on")
+            print(f"[web] 명령 {k}={v}: {self.message}", flush=True)
+
+    def _record(self, on: bool) -> None:
+        from realityview.recorder import VideoRecorder
+
+        if on and self.recorder is None:
+            fps = float(max(1, round(self.pipe.fps or 15.0)))
+            path = os.path.join(self.args.web_record_dir, time.strftime("web_%Y%m%d_%H%M%S.mp4"))
+            self.recorder = VideoRecorder(path, fps)
+            self.message = f"녹화 시작 {os.path.basename(path)}"
+        elif not on and self.recorder is not None:
+            self.record_stats.append(self.recorder.close())
+            self.recorder = None
+            self.message = "녹화 멈춤"
+
+    def _triggers(self, on: bool) -> None:
+        if on and self.clipper is None:
+            self.clipper, self.id_watch = make_clipper(self.args, self.cam_names, self.scale)
+            self.message = "트리거 클립 켬"
+        elif not on and self.clipper is not None:
+            self.trigger_stats.append(self.clipper.close())
+            self.clipper = self.id_watch = None
+            self.message = "트리거 클립 끔"
+
+    def close(self) -> None:
+        if self.recorder is not None:
+            self.record_stats.append(self.recorder.close())
+            self.recorder = None
+
+
+def make_web(args, temp_fn, monitor, sim: bool):
+    """--web 포트에 웹 화면을 연다. 온도는 과열 감시가 켜져 있으면 그 값을, 아니면 따로 5초마다 읽는다."""
+    from realityview.thermal import default_readers, read_soc_temp
+    from realityview.webui import StatusSampler, WebUI
+
+    readers = {"soc": read_soc_temp} if sim else default_readers(hailo_fn=temp_fn, dxm1=True)
+    sampler = StatusSampler(readers, interval=5.0, disk_path=os.path.dirname(args.web_record_dir) or ".",
+                            state_fn=monitor.state if monitor is not None else None)
+    token = os.environ.get(args.web_token_env) or None
+    web = WebUI(args.web, bind=args.web_bind, fps=args.web_fps, width=args.web_width, token=token, sampler=sampler)
+    print(f"웹 조작 화면: 포트 {web.port}" + (" (토큰 사용)" if token else ""), flush=True)
+    return web.start()
 
 
 # ---------------------------------------------------------------------------
@@ -407,6 +538,7 @@ def make_dxm1_backend(npu: dict, timer: StageTimer, det: bool, labels: dict | No
         det_format=npu.get("dx_det_format", "yolov8"),
         input_rgb=bool(npu.get("dx_input_rgb", True)),
         seg_channels_first=bool(npu.get("dx_seg_channels_first", True)),
+        seg_num_classes=npu.get("seg_num_classes"),
         labels=labels,
     )
 
@@ -508,6 +640,11 @@ def main() -> None:
     trig_lo, trig_hi = parse_score_range(ap, args.trigger_score)
 
     cams, grid, cfg = load_config(args.config)
+    if args.det_round is not None or args.shadow_round is not None:
+        # 회차를 명령줄로 고른다(설정 파일은 그대로). export_npu.py 가 출력하는 섀도 비교 명령이 쓴다
+        from realityview.model_rounds import apply_round_overrides
+
+        cfg = apply_round_overrides(cfg, args.det_round, args.shadow_round)
     if args.bev_res:
         grid = dataclasses.replace(grid, res=float(args.bev_res))
     npu = cfg.get("npu", {})
@@ -581,6 +718,7 @@ def main() -> None:
                 score_thr=float(det_npu.get("score_thr", 0.4)),
                 road_classes=npu.get("road_classes", [0]),
                 seg_every=int(npu.get("seg_every", 3)),
+                seg_num_classes=npu.get("seg_num_classes"),
                 timer=timer,
                 labels=det_labels,
             )
@@ -638,7 +776,8 @@ def main() -> None:
 
         backend = gate = ThermalGateBackend(backend)
     if det_round is not None or shadow is not None:
-        print(f"검출 모델 회차: 기본 {det_round} ({args.backend})"
+        det_path = det_npu.get("det_hef" if args.backend == "hailo" else "dx_det_model")
+        print(f"검출 모델 회차: 기본 {det_round} ({args.backend}, {det_path})"
               + (f", 섀도 {shadow.shadow_round} ({shadow.shadow_path})" if shadow is not None else ""), flush=True)
 
     pipe = RealityViewPipeline(
@@ -652,7 +791,8 @@ def main() -> None:
         seg_every=int(npu.get("seg_every", 3)),
         scale=float((cfg.get("scene") or {}).get("scale", 1.0)),  # 모형 설정은 scene.scale (없으면 실차 1.0)
         view=args.view,
-        view3d=make_view3d_config(args, cfg) if args.view != "bev" else None,
+        # 웹 화면이 켜져 있으면 실행 중에 3D로 바꿀 수 있게 설정을 늘 넘긴다(렌더러는 필요할 때 만든다)
+        view3d=make_view3d_config(args, cfg) if (args.view != "bev" or args.web) else None,
         ground_every=args.view3d_ground_every,
         tracker=args.tracker,
         vehicle_center=args.vehicle_center,
@@ -662,6 +802,11 @@ def main() -> None:
         traffic_lights=TrafficLightConfig() if args.traffic_lights else None,
         calib_monitor=make_calib_monitor_config(args),
     )
+    if args.view3d_test_tracks > 0:
+        from realityview.render3d import demo_tracks
+
+        pipe.test_tracks_3d = demo_tracks(args.view3d_test_tracks, pipe.scale)
+        print(f"시험용 가짜 트랙 {args.view3d_test_tracks}개를 3D 화면에 더합니다", flush=True)
     if args.backend == "sim":
         pipe.ego_speed = world.ego_speed  # 시뮬레이션은 자차 속도를 안다(실차는 CAN이나 GPS 연결 전까지 모름)
     if args.skew_comp and not args.sync:
@@ -699,18 +844,13 @@ def main() -> None:
         latency = LatencyRecorder([c.name for c in cams], warmup=args.warmup)
     recorder = None
     rec_stats = None
-    clipper = None
+    clipper = id_watch = None
     trig_stats = None
     cam_names = [c.name for c in cams]
-    if args.trigger_clips:
-        from realityview.triggers import TrackIdWatcher, TriggerClipper, ambiguous_event, mismatch_event
+    from realityview.triggers import ambiguous_event, mismatch_event
 
-        clipper = TriggerClipper(
-            args.trigger_dir, cam_names, pre_s=args.trigger_pre, post_s=args.trigger_post,
-            cooldown_s=args.trigger_cooldown, max_buffer_mb=args.trigger_buffer_mb,
-        )
-        scale = float((cfg.get("scene") or {}).get("scale", 1.0))
-        id_watch = TrackIdWatcher(switch_dist=args.trigger_switch_dist * scale)
+    if args.trigger_clips:
+        clipper, id_watch = make_clipper(args, cam_names, pipe.scale)
         if shadow is None:
             print("트리거 클립: 두 NPU 불일치(npu_mismatch) 트리거는 --shadow 를 같이 줄 때만 동작합니다", flush=True)
     health = None
@@ -741,6 +881,12 @@ def main() -> None:
         readers = default_readers(hailo_fn=temp_fn, dxm1=True, hailo_standalone=temp_fn is None and world is None)
         monitor = ThermalMonitor(config_from_args(args), readers, csv_path=args.thermal_csv).start()
         controller = ThermalController(monitor, pipe, gate, det_on_dxm1=args.backend == "dxm1")
+
+    # ---- 휴대폰 조작 화면(옵션) ----
+    web = webctl = None
+    if args.web:
+        webctl = WebControl(args, pipe, cam_names, pipe.scale, clipper, id_watch)
+        web = make_web(args, temp_fn, monitor, sim=world is not None)
 
     # ---- 안전 종료(옵션): 신호 파일이나 ACC GPIO 가 꺼짐을 알리면 루프를 끝낸다 ----
     power_loss = {"reason": None}
@@ -812,6 +958,17 @@ def main() -> None:
                 draw_warnings(out.dashboard, out.calib_warnings)  # 화면 왼쪽 아래에 보정 점검 경고
             if monitor is not None:
                 draw_label(out.dashboard, monitor.state())  # 화면 오른쪽 위에 과열 단계 표시
+            # 웹 조작 화면(옵션): 쌓인 버튼 명령을 적용하고, 완성된 대시보드를 넘기고, 상태를 갱신한다
+            if web is not None:
+                for cmd in web.take_commands():
+                    webctl.apply(cmd, file_recording=bool(args.save) or recorder is not None)
+                clipper, id_watch = webctl.clipper, webctl.id_watch
+                web.publish(out.dashboard)
+                if webctl.recorder is not None:
+                    webctl.recorder.submit(out.dashboard)
+                web.update_status(fps=pipe.fps, view=pipe.view, frames=n, recording=webctl.recorder is not None,
+                                  record_file=os.path.basename(webctl.recorder.path) if webctl.recorder else None,
+                                  triggers=clipper is not None, message=webctl.message)
             done_ns = time.monotonic_ns()  # 대시보드 완성 시각(녹화, 화면 표시 전)
             # 지연 기록(--profile이고 센서 타임스탬프가 있을 때만)
             if latency is not None:
@@ -880,6 +1037,14 @@ def main() -> None:
             health.close()
         if watcher is not None:
             watcher.close()
+        web_summary = None
+        if web is not None:
+            # 웹 녹화와 웹에서 켠 트리거를 닫고 서버를 멈춘다. 트리거는 아래 clipper 정리가 닫는다
+            webctl.close()
+            clipper = webctl.clipper
+            web.close()
+            web_summary = {"stats": dict(web.stats), "records": webctl.record_stats, "triggers": webctl.trigger_stats}
+            print(f"web_summary={json.dumps(web_summary, ensure_ascii=False)}", flush=True)
         if monitor is not None:
             print(f"thermal_summary={json.dumps(monitor.close(), ensure_ascii=False)}", flush=True)
             if gate is not None:
@@ -909,7 +1074,11 @@ def main() -> None:
         if args.profile:
             extra = {"det_frames": det_frames, "det_total": det_total, "record": rec_stats,
                      "triggers": trig_stats, "shadow": shadow.summary() if shadow is not None else None,
-                     "sync": sync_summary}
+                     "sync": sync_summary, "web": web_summary,
+                     "view3d_test_tracks": args.view3d_test_tracks,
+                     # 세부 수준 수는 기존 3D 렌더러에만 있다. v15 렌더러(RendererV15)에는 없으므로 None
+                     "view3d_lod_counts": (list(pipe.r3d.lod_counts)
+                                           if getattr(pipe.r3d, "lod_counts", None) is not None else None)}
             if latency is not None:
                 extra["latency"] = latency.summary()
             rep = profile_report(args, timer, pipe, health_start, loop, extra)

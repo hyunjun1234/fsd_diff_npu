@@ -124,6 +124,33 @@ def _image_input(path: str, shape: list[int], resize: bool = False) -> np.ndarra
     return np.ascontiguousarray(x.reshape(shape))
 
 
+def summarize_ppu(outs, score_thr: float = 0.25) -> dict:
+    """PPU 검출 출력((1, N, 32) uint8 또는 빈 (0, 0))을 DeviceBoundingBox_t 로 읽어 형식을 정리한다.
+
+    상자 수, 필드 이름, 점수와 좌표 범위, 클래스 번호 분포, score_thr 이상을 CPU NMS 한 뒤 남는 수를 적는다.
+    좌표(x, y 중심, w, h)가 모델 입력(640) 픽셀인지는 범위로 본다.
+    """
+    from realityview.detectors import PPU_DEVICE_SCORE_THR, batched_nms, ppu_boxes
+
+    raw = np.asarray(outs[0])
+    b = ppu_boxes(raw)
+    rep: dict = {"n_outputs": len(outs), "raw_shape": list(raw.shape), "raw_dtype": str(raw.dtype),
+                 "fields": list(b.dtype.names), "n_boxes": int(len(b)), "device_score_thr": PPU_DEVICE_SCORE_THR}
+    if len(b) == 0:
+        return rep
+    for k in ("x", "y", "w", "h", "score"):
+        rep[f"{k}_range"] = [round(float(b[k].min()), 4), round(float(b[k].max()), 4)]
+    for k in ("layer_idx", "box_idx"):
+        rep[f"{k}_values"] = sorted(int(v) for v in np.unique(b[k]))
+    labels, counts = np.unique(b["label"], return_counts=True)
+    rep["label_counts_top5"] = {int(lab): int(c) for lab, c in sorted(zip(labels, counts), key=lambda t: -t[1])[:5]}
+    m = b["score"] >= score_thr
+    boxes = np.stack([b["x"] - b["w"] / 2, b["y"] - b["h"] / 2, b["x"] + b["w"] / 2, b["y"] + b["h"] / 2], 1)[m]
+    keep = batched_nms(boxes.astype(np.float32), b["score"][m].astype(np.float32), b["label"][m].astype(np.int64), 0.45)
+    rep[f"after_nms_at_{score_thr:g}"] = int(len(keep))
+    return rep
+
+
 def probe_model(path: str, loops: int, image: str | None = None, resize: bool = False) -> dict:
     from dx_engine import InferenceEngine
 
@@ -152,6 +179,9 @@ def probe_model(path: str, loops: int, image: str | None = None, resize: bool = 
         # ---- 동기 실행 ----
         y = ie.run(x)
         rep["run_output"] = _describe(y)
+        if rep["is_ppu"]:
+            # PPU 모델: 상자 구조체 형식을 정리한다(정보 조회의 shape [8400]과 실제 출력이 다르므로)
+            rep["ppu_summary"] = summarize_ppu(y)
 
         # ---- 비동기 실행 + wait ----
         jid = ie.run_async(x, user_arg="probe")

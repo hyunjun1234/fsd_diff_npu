@@ -102,6 +102,45 @@ def seg_to_road_mask(
     return cv2.resize(mask, (out_hw[1], out_hw[0]), interpolation=cv2.INTER_NEAREST)
 
 
+def check_seg_classes(
+    seg_out: np.ndarray, num_classes: int | None, road_classes: Sequence[int], channels_first: bool
+) -> None:
+    """세그 출력이 설정의 클래스 수(npu.seg_num_classes)와 맞는지 확인한다. None이면 확인하지 않는다.
+
+    재학습 도로 세그(training/train_seg.py, road_first)는 (1, 2, H, W) 로짓(0 도로, 1 그 밖)을 내고,
+    공식 BiSeNetV2 는 19 클래스 번호 맵을 낸다. 클래스 수를 잘못 알거나 채널 축 설정(dx_seg_channels_first)이
+    틀리면 argmax 가 엉뚱한 축에서 돌아 오류 없이 이상한 마스크가 나오므로, 첫 출력에서 한 번 막는다.
+    """
+    if num_classes is None:
+        return
+    n = int(num_classes)
+    bad = [c for c in road_classes if not 0 <= int(c) < n]
+    if bad:
+        raise ValueError(f"road_classes {list(road_classes)} 에 클래스 수({n})를 벗어난 번호가 있습니다: {bad}")
+    seg = np.asarray(seg_out)
+    if seg.ndim == 4 and seg.shape[0] == 1:
+        seg = seg[0]  # 배치 축
+    if seg.ndim == 3 and np.issubdtype(seg.dtype, np.integer) and seg.shape[0] == 1:
+        seg = seg[0]  # DX-M1 (1,H,W) 정수 클래스 맵(공식 BiSeNetV2)
+    if seg.ndim == 3 and seg.shape[-1] == 1 and not channels_first:
+        seg = seg[..., 0]  # Hailo (H,W,1) 클래스 맵
+    if seg.ndim == 2 or np.issubdtype(seg.dtype, np.integer):
+        # 클래스 번호 맵: 가장 큰 번호가 클래스 수보다 작아야 한다
+        top = int(seg.max()) if seg.size else 0
+        if top >= n:
+            raise ValueError(f"세그 출력(클래스 번호 맵 {list(np.shape(seg_out))})에 번호 {top} 이 있어 "
+                             f"seg_num_classes {n} 와 맞지 않습니다")
+        return
+    if seg.ndim != 3:
+        raise ValueError(f"세그 출력 모양을 해석할 수 없습니다: {list(np.shape(seg_out))}")
+    c = seg.shape[0] if channels_first else seg.shape[-1]
+    if c != n:
+        raise ValueError(
+            f"세그 로짓 {list(np.shape(seg_out))} 의 채널 수 {c} 가 seg_num_classes {n} 와 다릅니다. "
+            f"채널 축 설정(channels_first={channels_first}, DX-M1 은 npu.dx_seg_channels_first)이나 클래스 수를 확인하세요."
+        )
+
+
 # ---------------------------------------------------------------------------
 # Hailo
 # ---------------------------------------------------------------------------
@@ -168,6 +207,7 @@ class HailoBackend:
         seg_every: int = 3,  # 세그는 N 프레임마다 한 번(도로는 천천히 변한다)
         timer: StageTimer | None = None,  # 단계별 시간 측정(기본 꺼짐)
         labels: dict | None = None,  # 남길 클래스(번호 → 이름). None이면 COCO_KEEP
+        seg_num_classes: int | None = None,  # 세그 출력 클래스 수(재학습 도로 세그는 2). None이면 확인 안 함
     ):
         from hailo_platform import HailoSchedulingAlgorithm, VDevice  # type: ignore
 
@@ -189,6 +229,8 @@ class HailoBackend:
         self.score_thr = score_thr
         self.road_classes = tuple(road_classes)
         self.seg_every = max(1, seg_every)
+        self.seg_num_classes = seg_num_classes
+        self._seg_checked = False  # 첫 세그 출력에서 한 번만 클래스 수를 확인
         self._frame_idx = 0
         self._last_masks: list[np.ndarray | None] = []
 
@@ -233,6 +275,9 @@ class HailoBackend:
                     th, tw = self.seg.input_hw
                     batch = np.stack([cv2.resize(cv2.cvtColor(f, cv2.COLOR_BGR2RGB), (tw, th)) for f in frames])
                     sout = self.seg.infer(batch)[self.seg.output_names[0]]
+                    if not self._seg_checked:
+                        check_seg_classes(sout[0], self.seg_num_classes, self.road_classes, channels_first=False)
+                        self._seg_checked = True
                     self._last_masks = [
                         seg_to_road_mask(sout[i], frames[i].shape[:2], self.road_classes) for i in range(len(frames))
                     ]
@@ -653,6 +698,7 @@ class DXM1Backend:
         seg_channels_first: bool = True,  # 세그 로짓이 (1,C,H,W)면 True. dx_engine 출력은 NCHW로 확인함
         engine_factory=None,  # 시험용 가짜 엔진. None이면 dx_engine
         depth_model: str | None = None,  # 단안 깊이 .dxnn(선택). 있으면 estimate_depth()를 쓸 수 있다
+        seg_num_classes: int | None = None,  # 세그 출력 클래스 수(재학습 도로 세그는 2). None이면 확인 안 함
     ):
         if not det_model and not seg_model and not depth_model:
             raise ValueError(
@@ -675,6 +721,8 @@ class DXM1Backend:
         self.input_rgb = input_rgb
         self.max_det = max_det
         self.seg_channels_first = seg_channels_first
+        self.seg_num_classes = seg_num_classes
+        self._seg_checked = False  # 첫 세그 출력에서 한 번만 클래스 수를 확인
         self.det: DxModel | None = None
         self.seg: DxModel | None = None
         self.depth: DxModel | None = None
@@ -741,6 +789,9 @@ class DXM1Backend:
         if self.seg is None:
             raise RuntimeError("세그 모델(dx_seg_model)이 없습니다")
         outs = self.seg.run_many(self._prepare_seg(frames))
+        if not self._seg_checked and outs:
+            check_seg_classes(outs[0][0], self.seg_num_classes, self.road_classes, self.seg_channels_first)
+            self._seg_checked = True
         return [
             dx_seg_to_road_mask(o[0], f.shape[:2], self.road_classes, self.seg_channels_first)
             for o, f in zip(outs, frames)
